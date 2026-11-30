@@ -2531,3 +2531,31 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     .ad-spot-circle { width: 120px; height: 120px; }
     .ad-nav-search { width: 135px; }
 }
+/* === KHÔI PHỤC NGÔI SAO MÀU VÀNG & KHUNG ĐÁNH GIÁ SÁNG RÕ === */
+.bg-warning.bg-opacity-10 {
+    background-color: #FFFBEB !important;
+    border-color: #FDE68A !important;
+    color: #000000 !important;
+}
+
+.op-stars i,
+.op-stars i.text-warning,
+#reviewStarPicker .star-picker-btn.active,
+#reviewStarPicker .star-picker-btn.hovered,
+#revSummaryAvg,
+#productReviewsModal .modal-header .bi-star-half,
+#revBreakdownBars .bi-star-fill {
+    color: #F59E0B !important;
+}
+
+#reviewStarPicker .star-picker-btn {
+    color: #CBD5E1 !important;
+}
+
+#reviewStarLabel {
+    color: #B45309 !important;
+}
+
+.rating-bar-fill {
+    background: linear-gradient(90deg, #F59E0B, #FBBF24) !important;
+}
