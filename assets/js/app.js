@@ -369,7 +369,7 @@ function ensureQuickAuthModal() {
     <div class="modal fade" id="quickAuthModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg overflow-hidden">
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #065F46, #0F172A);">
+                <div class="modal-header text-white" style="background: #000000;">
                     <div>
                         <h6 class="modal-title fw-bold mb-0"><i class="bi bi-person-lock text-warning me-2"></i>Đăng nhập để tiếp tục</h6>
                         <small class="opacity-75" id="quickAuthReason">Vui lòng đăng nhập hoặc tạo tài khoản Khách hàng</small>
@@ -566,23 +566,17 @@ function handleQuickRegister(e) {
 // =========================================================
 const OPENPITCH_DEFAULT_SVG_LOGO = `
 <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="openPitch Logo">
-  <defs>
-    <linearGradient id="opBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22C55E"/>
-      <stop offset="100%" stop-color="#047857"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="url(#opBg)"/>
-  <rect x="9" y="13" width="46" height="38" rx="5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-opacity="0.92"/>
-  <line x1="32" y1="13" x2="32" y2="51" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0.85"/>
-  <path d="M9 24 H16 V40 H9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0.85"/>
-  <path d="M55 24 H48 V40 H55" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-opacity="0.85"/>
-  <circle cx="32" cy="32" r="9.5" fill="#064E3B" stroke="#FFFFFF" stroke-width="2.5"/>
-  <polygon points="32,26 37,29.6 35.1,35.4 28.9,35.4 27,29.6" fill="#FFFFFF"/>
+  <rect width="64" height="64" fill="#000000"/>
+  <g fill="#FFFFFF">
+    <polygon points="14,48 22,48 29,34 21,34"/>
+    <polygon points="26,48 34,48 45,25 37,25"/>
+    <polygon points="38,48 46,48 59,16 51,16"/>
+  </g>
 </svg>`;
 
 document.addEventListener("DOMContentLoaded", () => {
     window.__LAST_TENANT_ID = getActiveTenantId();
+    try { initAdidasAnnouncementBar(); } catch (e) {}
     try { initResponsiveSidebar(); } catch (e) {}
     try { applyRoleBasedSidebar(); } catch (e) {}
     try { syncBrandLogo(); } catch (e) {}
@@ -903,16 +897,15 @@ function showToast(message, type = "success") {
     }
 
     const styles = {
-        success: { bg: "#15803D", icon: "bi-check-circle-fill" },
-        danger:  { bg: "#DC2626", icon: "bi-exclamation-octagon-fill" },
-        warning: { bg: "#D97706", icon: "bi-exclamation-triangle-fill" },
-        info:    { bg: "#0284C7", icon: "bi-info-circle-fill" }
+        success: { cls: "op-toast-success", icon: "bi-check-lg" },
+        danger:  { cls: "op-toast-danger",  icon: "bi-exclamation-octagon-fill" },
+        warning: { cls: "op-toast-warning", icon: "bi-exclamation-triangle-fill" },
+        info:    { cls: "op-toast-info",    icon: "bi-info-circle-fill" }
     };
     const cfg = styles[type] || styles.info;
 
     const toast = document.createElement("div");
-    toast.className = "op-toast";
-    toast.style.backgroundColor = cfg.bg;
+    toast.className = `op-toast ${cfg.cls}`;
     toast.innerHTML = `<i class="bi ${cfg.icon} fs-5"></i><span>${message}</span>`;
     container.appendChild(toast);
 
@@ -1097,4 +1090,18 @@ function exportSavedDataForGithub() {
 
     const storeCount = 1 + Object.keys(tenantDbs).length;
     showToast(`Đã tải saved-data.js (${storeCount} cửa hàng & ${accounts.length} tài khoản)! Chép đè vào assets/js/saved-data.js rồi git push.`, "success");
+}
+
+function initAdidasAnnouncementBar() {
+    const main = document.querySelector(".main-content");
+    if (!main || main.querySelector(".ad-announcement-bar")) return;
+    const store = getActiveStoreInfo();
+    const bar = document.createElement("div");
+    bar.className = "ad-announcement-bar";
+    bar.innerHTML = `
+        <span class="ad-three-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>${(store && store.name ? store.name : "OPENPITCH").toUpperCase()} &nbsp;•&nbsp; ĐẶT SÂN NHANH &nbsp;•&nbsp; CỬA HÀNG THỂ THAO CHÍNH HÃNG</span>
+        <span class="ad-three-stripes d-none d-md-inline-flex" aria-hidden="true"><i></i><i></i><i></i></span>
+    `;
+    main.insertBefore(bar, main.firstChild);
 }

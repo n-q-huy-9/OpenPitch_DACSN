@@ -457,8 +457,8 @@
                 data: {
                     labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'],
                     datasets: [
-                        { label: 'Tiền thuê sân (Đã thu)', data: pitchByDay, backgroundColor: '#16A34A', borderRadius: 6 },
-                        { label: 'Tiền bán nước & phụ kiện', data: salesByDay, backgroundColor: '#0EA5E9', borderRadius: 6 }
+                        { label: 'Tiền thuê sân (Đã thu)', data: pitchByDay, backgroundColor: '#000000', borderRadius: 0 },
+                        { label: 'Tiền bán nước & phụ kiện', data: salesByDay, backgroundColor: '#A3A3A3', borderRadius: 0 }
                     ]
                 },
                 options: { responsive: true, plugins: { legend: { position: 'top' } } }
@@ -475,7 +475,7 @@
                     ],
                     datasets: [{
                         data: [pitchPaidRev, foodDrinkRev, accessoryRev],
-                        backgroundColor: ['#16A34A', '#0EA5E9', '#F59E0B']
+                        backgroundColor: ['#000000', '#767677', '#D4D4D4']
                     }]
                 }
             });

@@ -78,25 +78,260 @@
 
     <!-- MAIN CONTENT -->
     <div class="main-content">
-        <header class="topbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 sticky-top" id="posTopbar">
-            <div>
-                <h5 class="mb-0 fw-bold" id="posPageTitle">Quản Lý Hàng Hóa, Khuyến Mãi &amp; Bán Hàng (POS)</h5>
-                <small class="text-muted" id="posPageSub">Bấm vào ảnh để xem album nhiều góc chụp • Hỗ trợ danh mục tùy chỉnh, chọn size &amp; cảnh báo HSD</small>
-            </div>
-            <div class="d-flex flex-wrap gap-2" id="posAdminActions">
-                <button class="btn btn-warning text-dark btn-sm px-3 fw-semibold" onclick="openItemPromoModal()">
-                    <i class="bi bi-tags-fill me-1"></i> Chọn món khuyến mãi
-                </button>
-                <button class="btn btn-outline-primary btn-sm px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#promoModal">
-                    <i class="bi bi-ticket-perforated-fill me-1"></i> Tạo Voucher hóa đơn
-                </button>
-                <button class="btn btn-pitch btn-sm px-3 py-2" onclick="openProductFormModal()">
-                    <i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm
-                </button>
+        <!-- THANH ĐIỀU HƯỚNG FLAGSHIP DARK PHONG CÁCH ADIDAS -->
+        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar" style="background: #0B0B0B !important; border-bottom: 1px solid #262626 !important;">
+            <div class="ad-flagship-nav-inner w-100">
+                <div class="d-flex flex-column">
+                    <div class="ad-nav-links" id="flagshipQuickNav">
+                        <button type="button" class="ad-nav-link is-sale" onclick="jumpToCatalogFilter('promo')">BLACK FRIDAY SALE</button>
+                        <button type="button" class="ad-nav-link" onclick="jumpToCatalogFilter('all')">TẤT CẢ</button>
+                        <button type="button" class="ad-nav-link" onclick="jumpToCatalogFilter('Phụ kiện')">GIÀY &amp; PHỤ KIỆN</button>
+                        <button type="button" class="ad-nav-link" onclick="jumpToWardrobe3D()">ÁO ĐẤU 3D</button>
+                        <button type="button" class="ad-nav-link" onclick="jumpToCatalogFilter('Nước uống')">NƯỚC UỐNG</button>
+                        <button type="button" class="ad-nav-link" onclick="jumpToCatalogFilter('Đồ ăn')">ĐỒ ĂN</button>
+                    </div>
+                    <small class="d-none" id="posPageTitle">Cửa Hàng Thể Thao openPitch</small>
+                    <small class="d-none" id="posPageSub">Flagship Store</small>
+                </div>
+
+                <div class="ad-nav-tools">
+                    <div class="ad-nav-search d-none d-md-flex">
+                        <input type="text" id="flagshipSearchSync" placeholder="tìm kiếm sản phẩm..." oninput="syncFlagshipSearch(this.value)">
+                        <i class="bi bi-search text-white small"></i>
+                    </div>
+                    <button type="button" class="ad-nav-icon-btn" title="Tài khoản" onclick="handleHeaderUserClick()">
+                        <i class="bi bi-person"></i>
+                    </button>
+                    <button type="button" class="ad-nav-icon-btn" title="Sản phẩm yêu thích" onclick="filterWishlistQuick()">
+                        <i class="bi bi-heart"></i>
+                        <span class="ad-nav-badge" id="navWishCount">0</span>
+                    </button>
+                    <button type="button" class="ad-nav-icon-btn" title="Xem giỏ hàng / hóa đơn" onclick="scrollToPosBill()">
+                        <i class="bi bi-bag"></i>
+                        <span class="ad-nav-badge" id="navCartCount">0</span>
+                    </button>
+                </div>
             </div>
         </header>
 
-        <main class="p-4">
+        <!-- THANH CÔNG CỤ QUẢN TRỊ (CHỈ HIỆN VỚI CHỦ WEB & ADMIN POS) -->
+        <div class="bg-white border-bottom border-dark px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2" id="posAdminActions">
+            <div class="small fw-bold text-uppercase" style="letter-spacing: 0.05em;">
+                <i class="bi bi-sliders me-1"></i> Bảng Điều Khiển Bán Hàng (POS &amp; Khuyến Mãi)
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-warning btn-sm px-3" onclick="openItemPromoModal()">
+                    <i class="bi bi-tags-fill me-1"></i> Chọn món khuyến mãi
+                </button>
+                <button class="btn btn-outline-dark btn-sm px-3" data-bs-toggle="modal" data-bs-target="#promoModal">
+                    <i class="bi bi-ticket-perforated-fill me-1"></i> Tạo Voucher hóa đơn
+                </button>
+                <button class="btn btn-pitch btn-sm px-3" onclick="openProductFormModal()">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm
+                </button>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             PHẦN TRƯNG BÀY FLAGSHIP PHONG CÁCH ADIDAS VIETNAM
+             ========================================================= -->
+        <section class="ad-flagship-showcase" id="adidasFlagshipShowcase">
+            <!-- 1. BLACK FRIDAY 4-COLUMN HERO -->
+            <div class="ad-bf-section">
+                <div class="ad-bf-grid">
+                    <div class="ad-bf-hero-card">
+                        <div>
+                            <div class="ad-bf-title">BLACK FRIDAY |<br>BÙNG NỔ ƯU ĐÃI</div>
+                            <p class="ad-bf-desc">
+                                Giảm đến 50% cho các sản phẩm thể thao, giày sân cỏ, áo đấu chính hãng &amp; đồ uống tại sân, đồng thời nhận thêm 10% ưu đãi Voucher khi thanh toán.
+                            </p>
+                        </div>
+                        <button type="button" class="ad-bf-cta" onclick="jumpToCatalogFilter('promo')">
+                            <span>MUA TẤT CẢ ƯU ĐÃI</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="ad-bf-cat-card" onclick="jumpToCatalogFilter('Phụ kiện')">
+    <div class="ad-bf-inset-photo">
+        <img src="assets/img/Giay_DJa_Bong_San_Co_Tu_Nhien_F50_MESSI_ELITE_Be_IH1892_HM4.avif" alt="Giày bóng đá sân cỏ" onerror="handleFlagshipImgFallback(this, 'boots')">
+    </div>
+    <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> GIÀY SÂN CỎ</span>
+</div>
+
+                    <div class="ad-bf-cat-card" onclick="jumpToWardrobe3D()">
+                        <div class="ad-bf-inset-photo">
+                            <img src="assets/img/AO_THUN_MESSI_HOUSE_OF_TIRO_trang_KH0334_HM10.avif" alt="Áo đấu bóng đá chính hãng" onerror="handleFlagshipImgFallback(this, 'jersey')">
+                        </div>
+                        <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> ÁO ĐẤU 3D</span>
+                    </div>
+
+                    <div class="ad-bf-cat-card" onclick="jumpToCatalogFilter('all')">
+                        <div class="ad-bf-inset-photo">
+                            <img src="assets/img/phukienbongda.jpg" alt="Bóng thi đấu và phụ kiện" onerror="handleFlagshipImgFallback(this, 'ball')">
+                        </div>
+                        <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> BÓNG &amp; PHỤ KIỆN</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. ROYAL BLUE EDITORIAL 4-CARD STRIP -->
+            <div class="ad-editorial-section">
+                <div class="ad-editorial-grid">
+                    <div class="ad-ed-card" onclick="jumpToCatalogFilter('promo')">
+                        <div class="ad-ed-visual has-stripes">
+                            <div class="ad-ed-headline">
+                                <div style="font-size: 1.05rem; letter-spacing: 0.16em;">SIZE CUỐI</div>
+                                <div style="font-size: 1.15rem; margin-top: 4px;">GIẢM NGAY</div>
+                                <span class="ad-ed-big-num">50%</span>
+                            </div>
+                        </div>
+                        <div class="ad-ed-caption">
+                            <div class="ad-ed-caption-title">SIZE CUỐI - GIẢM NGAY 50%</div>
+                            <span class="ad-ed-link">Mua ngay</span>
+                        </div>
+                    </div>
+
+                    <div class="ad-ed-card" onclick="jumpToWardrobe3D()">
+                        <div class="ad-ed-visual has-stripes">
+                            <div class="ad-ed-headline" style="font-size: 2rem;">
+                                THỜI TRANG<br>CHẤT, GU XỊN
+                            </div>
+                        </div>
+                        <div class="ad-ed-caption">
+                            <div class="ad-ed-caption-title">GIÁ TREO ÁO ĐẤU 3D TƯƠNG TÁC</div>
+                            <span class="ad-ed-link">Khám phá ngay</span>
+                        </div>
+                    </div>
+
+                    <div class="ad-ed-card" onclick="jumpToCatalogFilter('Phụ kiện')">
+                        <div class="ad-ed-visual is-photo">
+                            <img src="assets/img/sp07.jpg" alt="Dép thể thao hồi phục" onerror="handleFlagshipImgFallback(this, 'slides')">
+                        </div>
+                        <div class="ad-ed-caption">
+                            <div class="ad-ed-caption-title">Dép &amp; Phụ kiện từ 15.000đ</div>
+                            <span class="ad-ed-link">Mua ngay</span>
+                        </div>
+                    </div>
+
+                    <div class="ad-ed-card" onclick="jumpToCatalogFilter('all')">
+                        <div class="ad-ed-visual is-photo">
+                            <img src="assets/img/giaytocdo.jpg" alt="Giày bóng đá tốc độ" onerror="handleFlagshipImgFallback(this, 'cleats')">
+                        </div>
+                        <div class="ad-ed-caption">
+                            <div class="ad-ed-caption-title">Giày tốc độ sân cỏ nhân tạo</div>
+                            <span class="ad-ed-link">Mua ngay</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. OPENPITCH COLLABORATIONS ARCHIVE BANNER + LIVE COUNTDOWN -->
+            <div class="ad-archive-banner">
+                <div class="ad-archive-bg-title">
+                    OPENPITCH &nbsp; COLLABORATIONS<br>
+                    <span class="ad-three-stripes me-2" style="height: 28px; color: #2D2D2A;"><i></i><i></i><i></i></span>
+                    ARCHIVE
+                </div>
+                <div class="ad-archive-overlay">
+                    <span class="ad-black-pill is-timer" id="archiveCountdownText">KẾT THÚC TRONG 01 : 56 : 02</span>
+                    <span class="ad-black-pill">OPENPITCH COLLABORATIONS ARCHIVE</span>
+                    <div class="ad-black-copy">
+                        Quyền truy cập bộ sưu tập phiên bản giới hạn gồm Giày thi đấu, Áo Argentina &amp; Phụ kiện tuyển chọn với ưu đãi trực tiếp ngay hôm nay.
+                    </div>
+                    <button type="button" class="ad-cta-arrow-btn" onclick="scrollToArchiveCarousel()">
+                        <span>KHÁM PHÁ</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. ARCHIVE HORIZONTAL PRODUCT CAROUSEL (LIVE TỪ KHO SẢN PHẨM CỦA BẠN) -->
+            <div class="ad-carousel-section" id="archiveCarouselSection">
+                <div class="ad-carousel-head">
+                    <div class="ad-dark-pill-tabs" id="archiveFilterTabs">
+                        <button type="button" class="ad-dark-tab active" onclick="setArchiveTab('all', this)">Archive Sale</button>
+                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('promo', this)">Đang Giảm Giá</button>
+                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('gear', this)">Giày &amp; Áo Đấu</button>
+                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('canteen', this)">Đồ Uống &amp; Đồ Ăn</button>
+                    </div>
+                    <button type="button" class="btn btn-link text-white small fw-bold text-uppercase p-0" style="text-underline-offset: 4px;" onclick="jumpToCatalogFilter('all')">
+                        Xem tất cả
+                    </button>
+                </div>
+
+                <div class="ad-carousel-wrap">
+                    <button type="button" class="ad-carousel-arrow prev" onclick="scrollArchiveCarousel(-320)" title="Sản phẩm trước">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div class="ad-carousel-track" id="archiveCarouselTrack"></div>
+                    <button type="button" class="ad-carousel-arrow next" onclick="scrollArchiveCarousel(320)" title="Sản phẩm tiếp theo">
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. FULL-WIDTH LIFESTYLE LOOKBOOK HERO -->
+            <div class="ad-lifestyle-hero">
+                <img src="assets/img/ckwc2022.jpg" alt="openPitch Turf Classic Lifestyle" class="ad-lifestyle-bg" onerror="handleFlagshipImgFallback(this, 'lifestyle')">
+                <div class="ad-lifestyle-content">
+                    <div class="d-flex flex-column align-items-start gap-2" style="max-width: 440px;">
+                        <span class="ad-black-pill">GIÀY &amp; PHONG CÁCH SÂN CỎ</span>
+                        <div class="ad-black-copy">
+                            Thiết kế tối giản chuẩn bóng đá hiện đại — kết hợp hoàn hảo từ sân cỏ nhân tạo đến phong cách dạo phố mỗi ngày.
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            <button type="button" class="ad-cta-arrow-btn" onclick="jumpToCatalogFilter('all')">
+                                <span>MUA NGAY</span> <i class="bi bi-arrow-right"></i>
+                            </button>
+                            <button type="button" class="ad-cta-arrow-btn" onclick="jumpToWardrobe3D()">
+                                <span>XEM GIÁ TREO 3D</span> <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ad-lifestyle-giant">TURF CLASSIC</div>
+                </div>
+            </div>
+
+            <!-- 6. CIRCULAR SPOTLIGHT ROW -->
+            <div class="ad-spotlight-section">
+                <div class="ad-spotlight-grid">
+                    <div class="ad-spot-item" onclick="jumpToCatalogFilter('all')">
+                        <div class="ad-spot-circle">
+                            <img src="assets/img/SnapInsta-Ai_3993842198863379922.jpg" alt="Messi Edition" onerror="handleFlagshipImgFallback(this, 'spot1')">
+                        </div>
+                        <div class="ad-spot-label">MESSI EDITION</div>
+                    </div>
+                    <div class="ad-spot-item" onclick="jumpToWardrobe3D()">
+                        <div class="ad-spot-circle">
+                            <img src="assets/img/svd.jpg" alt="Match Kits" onerror="handleFlagshipImgFallback(this, 'spot2')">
+                        </div>
+                        <div class="ad-spot-label">MATCH KITS</div>
+                    </div>
+                    <div class="ad-spot-item" onclick="jumpToCatalogFilter('Phụ kiện')">
+                        <div class="ad-spot-circle">
+                            <img src="assets/img/flagship_boots.png" alt="Turf Classic" onerror="handleFlagshipImgFallback(this, 'boots')">
+                        </div>
+                        <div class="ad-spot-label">TURF CLASSIC</div>
+                    </div>
+                    <div class="ad-spot-item" onclick="jumpToCatalogFilter('promo')">
+                        <div class="ad-spot-circle">
+                            <img src="assets/img/flagship_cleats.png" alt="Speed Pro" onerror="handleFlagshipImgFallback(this, 'cleats')">
+                        </div>
+                        <div class="ad-spot-label">SPEED PRO</div>
+                    </div>
+                    <div class="ad-spot-item" onclick="jumpToCatalogFilter('Nước uống')">
+                        <div class="ad-spot-circle">
+                            <img src="assets/img/flagship_ball.png" alt="Match Gear" onerror="handleFlagshipImgFallback(this, 'ball')">
+                        </div>
+                        <div class="ad-spot-label">MATCH GEAR</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU VỰC MUA SẮM CHI TIẾT, GIÁ TREO 3D & HÓA ĐƠN POS -->
+        <main class="p-4" id="shopCatalogSection">
             <!-- BANNER THÔNG BÁO MÓN ĂN SẮP HẾT HẠN (BÁO TRƯỚC 1 NGÀY) -->
             <div id="posFoodExpiryBanner" class="food-alert-banner p-3 mb-3 d-none"></div>
 
@@ -108,10 +343,60 @@
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="cat-scroll-strip flex-grow-1" id="categoryFilterBar"></div>
 
-                            <div class="input-group input-group-sm" style="max-width: 225px; min-width: 170px;">
-                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                                <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm nhanh món hàng..." oninput="renderProducts()">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <div class="pos-view-switch" role="group" aria-label="Chế độ trưng bày">
+                                    <button type="button" class="pos-view-btn active" id="btnViewGrid" onclick="setPosViewMode('grid')" title="Xem dạng lưới thẻ sản phẩm">
+                                        <i class="bi bi-grid-3x3-gap-fill"></i> Lưới
+                                    </button>
+                                    <button type="button" class="pos-view-btn" id="btnViewRail" onclick="setPosViewMode('rail')" title="Xem dạng giá treo quần áo 3D hoạt hình">
+                                        <i class="bi bi-stars text-warning"></i> Giá treo 3D
+                                    </button>
+                                </div>
+
+                                <div class="input-group input-group-sm" style="max-width: 210px; min-width: 155px;">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm nhanh món hàng..." oninput="renderProducts()">
+                                </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- GIÁ TREO QUẦN ÁO 3D TƯƠNG TÁC (INTERACTIVE WARDROBE RAIL) -->
+                    <div id="wardrobeRailSection" class="wardrobe-card mb-3 d-none">
+                        <div class="wardrobe-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-stars me-1"></i>Tủ treo đồ 3D
+                                </span>
+                                <span class="text-muted d-none d-sm-inline" id="wardrobeCountLabel">0 sản phẩm trên thanh treo</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="form-check form-switch mb-0 small">
+                                    <input class="form-check-input" type="checkbox" id="wardrobeOnlyApparelToggle" checked onchange="renderProducts()">
+                                    <label class="form-check-label text-secondary fw-semibold" for="wardrobeOnlyApparelToggle">Chỉ treo quần áo</label>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(-1)" title="Món trước">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(1)" title="Món tiếp theo">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wardrobe-stage-scroll" id="wardrobeStageScroll">
+                            <div class="wardrobe-stage-inner" id="wardrobeStageInner">
+                                <div class="wardrobe-bracket wardrobe-bracket-left"></div>
+                                <div class="wardrobe-rail-bar"></div>
+                                <div class="wardrobe-bracket wardrobe-bracket-right"></div>
+                                <div id="wardrobeItemsLayer"></div>
+                            </div>
+                        </div>
+
+                        <div class="wardrobe-caption-bar" id="wardrobeCaptionBar">
+                            <div class="text-muted small">Di chuột vào sản phẩm trên thanh treo để xoay mặt trước · Bấm vào để hạ xuống xem &amp; mua</div>
                         </div>
                     </div>
 
@@ -174,6 +459,68 @@
                 </div>
             </div>
         </main>
+        <!-- DẢI ĐĂNG KÝ HỘI VIÊN & FOOTER CHUẨN ADIDAS -->
+        <section class="ad-member-banner">
+            <h3 class="ad-member-title">TRỞ THÀNH HỘI VIÊN OPENPITCH &amp; HƯỞNG ƯU ĐÃI 10%</h3>
+            <button type="button" class="ad-member-btn" onclick="handleMemberBannerClick()">
+                <span>ĐĂNG KÝ MIỄN PHÍ</span>
+                <i class="bi bi-arrow-right"></i>
+            </button>
+        </section>
+
+        <footer class="ad-footer">
+            <div class="row g-4">
+                <div class="col-6 col-md-2">
+                    <div class="ad-footer-title">SẢN PHẨM</div>
+                    <ul class="ad-footer-list">
+                        <li><a onclick="jumpToCatalogFilter('Phụ kiện')">Giày bóng đá</a></li>
+                        <li><a onclick="jumpToWardrobe3D()">Quần áo đấu 3D</a></li>
+                        <li><a onclick="jumpToCatalogFilter('Nước uống')">Nước bù khoáng</a></li>
+                        <li><a onclick="jumpToCatalogFilter('Đồ ăn')">Đồ ăn nhanh</a></li>
+                        <li><a onclick="jumpToCatalogFilter('promo')">Hàng khuyến mãi</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="ad-footer-title">DỊCH VỤ SÂN</div>
+                    <ul class="ad-footer-list">
+                        <li><a href="bookings.html">Đặt lịch sân 5 / 7</a></li>
+                        <li><a href="pitches.html">Bảng giá khung giờ</a></li>
+                        <li><a href="tournaments.html">Tổ chức giải đấu C1</a></li>
+                        <li><a onclick="scrollToPosBill()">Giỏ hàng trực tuyến</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="ad-footer-title">BỘ SƯU TẬP</div>
+                    <ul class="ad-footer-list">
+                        <li><a onclick="jumpToCatalogFilter('all')">Messi Tango Edition</a></li>
+                        <li><a onclick="jumpToWardrobe3D()">Argentina Match Kits</a></li>
+                        <li><a onclick="jumpToCatalogFilter('promo')">Collaborations Archive</a></li>
+                        <li><a onclick="jumpToCatalogFilter('Phụ kiện')">Turf Classic &amp; Speed</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="ad-footer-title">HỖ TRỢ KHÁCH HÀNG</div>
+                    <ul class="ad-footer-list">
+                        <li><a href="bookings.html">Tra cứu giờ trống</a></li>
+                        <li><a onclick="handleMemberBannerClick()">Tài khoản hội viên</a></li>
+                        <li><a onclick="jumpToCatalogFilter('promo')">Mã Voucher ưu đãi</a></li>
+                        <li><a onclick="scrollToArchiveCarousel()">Đánh giá sản phẩm</a></li>
+                    </ul>
+                </div>
+                <div class="col-12 col-md-2">
+                    <div class="ad-footer-title">THEO DÕI CHÚNG TÔI</div>
+                    <div class="d-flex gap-3 fs-5 mt-2">
+                        <a href="#" class="text-white" onclick="event.preventDefault()"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white" onclick="event.preventDefault()"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white" onclick="event.preventDefault()"><i class="bi bi-tiktok"></i></a>
+                        <a href="#" class="text-white" onclick="event.preventDefault()"><i class="bi bi-youtube"></i></a>
+                    </div>
+                    <div class="small text-secondary mt-3" style="font-size: 0.72rem;">
+                        © 2026 openPitch Flagship Store.<br>Hệ thống Sân bóng &amp; Thể thao.
+                    </div>
+                </div>
+            </div>
+        </footer>
     </div>
 
     <!-- MODAL 1: ALBUM ẢNH & XEM CHI TIẾT SẢN PHẨM (BẤM VÀO ẢNH SẼ MỞ) -->
@@ -679,6 +1026,11 @@
         const DEFAULT_SHOE_SELECTED = ["40", "41", "42", "43", "44", "45"];
 
         let currentCat = 'all';
+        let posViewMode = 'grid'; // 'grid' | 'rail'
+        let wardrobeItemsState = [];
+        let wardrobeActiveIdx = -1;
+        let wardrobeRafId = null;
+        let wardrobeLastRenderedList = [];
         let cart = [];
         let cardSelectedSize = {}; // Lưu size đang chọn trên từng thẻ sản phẩm
         let selectedPromoIds = new Set();
@@ -900,9 +1252,27 @@
             renderProducts();
         }
 
+        function isApparelProduct(p) {
+            if (!p) return false;
+            if (p.sizeType === 'apparel') return true;
+            if (Array.isArray(p.sizes) && p.sizes.some(s => /^(XS|S|M|L|XL|XXL|XXXL)$/i.test(String(s).trim()))) return true;
+            const hay = `${p.name || ''} ${p.category || ''}`.toLowerCase();
+            return /(áo|quần|jersey|shirt|hoodie|khoác|thun|bộ|bib|kit|đồng phục|trang phục|đồ đá)/.test(hay);
+        }
+
+        function setPosViewMode(mode) {
+            posViewMode = mode === 'rail' ? 'rail' : 'grid';
+            const btnG = document.getElementById('btnViewGrid');
+            const btnR = document.getElementById('btnViewRail');
+            if (btnG) btnG.classList.toggle('active', posViewMode === 'grid');
+            if (btnR) btnR.classList.toggle('active', posViewMode === 'rail');
+            renderProducts();
+        }
+
         function renderProducts() {
             const db = getPitchData();
             const grid = document.getElementById('productGrid');
+            const railSec = document.getElementById('wardrobeRailSection');
             const keyword = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
             grid.innerHTML = '';
 
@@ -915,6 +1285,17 @@
                 if (currentCat === 'promo') return Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo;
                 return p.category === currentCat;
             });
+
+            if (posViewMode === 'rail') {
+                grid.classList.add('d-none');
+                railSec.classList.remove('d-none');
+                renderWardrobeRail(list);
+                return;
+            } else {
+                stopWardrobePhysics();
+                railSec.classList.add('d-none');
+                grid.classList.remove('d-none');
+            }
 
             if (list.length === 0) {
                 grid.innerHTML = `
@@ -1048,6 +1429,370 @@
                 `;
             });
         }
+
+// ==================== GIÁ TREO QUẦN ÁO 3D HOẠT HÌNH (SPRING PHYSICS) ====================
+        function opClamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function opSmooth(edge0, edge1, x) {
+            const t = opClamp((x - edge0) / (edge1 - edge0), 0, 1);
+            return t * t * (3 - 2 * t);
+        }
+
+        function stopWardrobePhysics() {
+            if (wardrobeRafId) {
+                cancelAnimationFrame(wardrobeRafId);
+                wardrobeRafId = null;
+            }
+        }
+
+        function getHangerSvgMarkup(uid = 0) {
+            return `
+                <svg class="wardrobe-hanger-svg" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- Móc kim loại vắt qua thanh treo -->
+                    <path d="M56 17 C56 9 60 5 64 5 C69 5 72 9 72 13 C72 17 68 20 60 22 L60 27" stroke="#64748B" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- Khung vai móc gỗ tự nhiên -->
+                    <path d="M60 26 L14 48 C10 50 11 54 16 54 L104 54 C109 54 110 50 106 48 L60 26 Z" fill="url(#woodGrad_${uid})" stroke="#92400E" stroke-opacity="0.35" stroke-width="1.2"/>
+                    <path d="M22 48 L98 48" stroke="#FDE68A" stroke-opacity="0.45" stroke-width="1.2"/>
+                    <defs>
+                        <linearGradient id="woodGrad_${uid}" x1="14" y1="26" x2="106" y2="54" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#D9A066"/>
+                            <stop offset="50%" stop-color="#C68642"/>
+                            <stop offset="100%" stop-color="#A66B2E"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `;
+        }
+
+        function renderWardrobeRail(filteredList) {
+            stopWardrobePhysics();
+            const onlyApparel = document.getElementById('wardrobeOnlyApparelToggle')?.checked;
+            let railList = onlyApparel ? filteredList.filter(isApparelProduct) : [...filteredList];
+
+            // Nếu đang lọc "Chỉ treo quần áo" mà danh mục hiện tại không có áo nào, tự nhắc thân thiện
+            const layer = document.getElementById('wardrobeItemsLayer');
+            const stageInner = document.getElementById('wardrobeStageInner');
+            const countLabel = document.getElementById('wardrobeCountLabel');
+            const captionBar = document.getElementById('wardrobeCaptionBar');
+
+            if (railList.length === 0) {
+                wardrobeItemsState = [];
+                wardrobeLastRenderedList = [];
+                wardrobeActiveIdx = -1;
+                countLabel.innerText = '0 sản phẩm trên thanh treo';
+                stageInner.style.width = '100%';
+                layer.innerHTML = `
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 pt-5 text-center text-muted">
+                        <i class="bi bi-stars fs-1 mb-2 opacity-50"></i>
+                        <div class="fw-semibold mb-1">Chưa có mẫu quần áo nào trong danh mục này để treo lên giá!</div>
+                        <div class="small mb-3">Bạn có thể tắt nút <strong>"Chỉ treo quần áo"</strong> ở góc trên để treo mọi sản phẩm, hoặc thêm mẫu áo mới.</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="document.getElementById('wardrobeOnlyApparelToggle').checked=false; renderProducts();">
+                                Treo tất cả sản phẩm đang lọc
+                            </button>
+                            ${canManage('pos') ? `<button type="button" class="btn btn-pitch btn-sm" onclick="openProductFormModal()">+ Thêm mẫu áo mới</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                captionBar.innerHTML = `<div class="small text-muted">Chọn danh mục có quần áo (VD: Áo đấu, Lionel Messi) để trải nghiệm giá treo 3D.</div>`;
+                return;
+            }
+
+            wardrobeLastRenderedList = railList;
+            countLabel.innerText = `${railList.length} mẫu đang treo trên thanh`;
+
+            // Tính độ rộng thanh treo để vừa đẹp và đủ không gian đẩy sang hai bên khi mở áo
+            const baseSlotGap = 86;
+            const stageScroll = document.getElementById('wardrobeStageScroll');
+            const availableW = Math.max(580, (stageScroll ? stageScroll.clientWidth - 52 : 760));
+            const neededW = Math.max(availableW, railList.length * baseSlotGap + 240);
+            stageInner.style.width = neededW + 'px';
+
+            layer.innerHTML = '';
+            wardrobeItemsState = [];
+
+            const totalRestingSpan = (railList.length - 1) * baseSlotGap;
+            const startX = (neededW - totalRestingSpan) / 2;
+
+            railList.forEach((p, idx) => {
+                const imgs = getProductImages(p);
+                const coverSrc = imgs[0] || '';
+                const hasDisc = Number(p.discountPercent || 0) > 0;
+                const effPrice = getEffectiveSellPrice(p);
+                const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+                if (sizes.length > 0 && (!cardSelectedSize[p.id] || !sizes.includes(cardSelectedSize[p.id]))) {
+                    cardSelectedSize[p.id] = sizes[0];
+                }
+
+                const el = document.createElement('div');
+                el.className = 'wardrobe-item';
+                el.dataset.idx = idx;
+
+                const imgSideMarkup = coverSrc
+                    ? `<img src="${coverSrc}" alt="${p.name}" draggable="false" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', false)">`
+                    : `<div class="product-img-fallback"><i class="bi ${p.icon || 'bi-person-badge'}"></i></div>`;
+
+                const imgFrontMarkup = coverSrc
+                    ? `<img src="${coverSrc}" alt="${p.name}" draggable="false" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', false)">`
+                    : `<div class="product-img-fallback rounded-3 border" style="width:160px;height:190px;"><i class="bi ${p.icon || 'bi-person-badge'}"></i></div>`;
+
+                const shortPrice = effPrice >= 1000000
+                    ? (effPrice / 1000000).toFixed(effPrice % 1000000 === 0 ? 0 : 1) + 'tr'
+                    : (effPrice >= 1000 ? Math.round(effPrice / 1000) + 'k' : effPrice + 'đ');
+
+                el.innerHTML = `
+                    <div class="wardrobe-hanger-pivot">
+                        ${getHangerSvgMarkup(idx)}
+                        <div class="wardrobe-tag">
+                            <span class="wardrobe-tag-price ${hasDisc ? 'is-promo' : ''}">${shortPrice}</span>
+                            ${hasDisc ? `<span class="wardrobe-tag-badge">-${p.discountPercent}%</span>` : ''}
+                        </div>
+                        <div class="wardrobe-garment-box">
+                            <div class="wardrobe-side">${imgSideMarkup}</div>
+                            <div class="wardrobe-front">${imgFrontMarkup}</div>
+                        </div>
+                        <div class="wardrobe-floor-shadow"></div>
+                    </div>
+                `;
+
+                // Tương tác Desktop (di chuột xoay mặt trước)
+                el.addEventListener('mouseenter', () => {
+                    focusWardrobeItem(idx);
+                });
+
+                // Click: nếu chưa mở (mobile chạm lần 1) thì xoay mặt trước; nếu đã mở thì hạ xuống xem album & mua!
+                el.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    if (wardrobeActiveIdx !== idx) {
+                        focusWardrobeItem(idx);
+                    } else {
+                        takeDownWardrobeItem(idx);
+                    }
+                });
+
+                layer.appendChild(el);
+
+                const baseX = startX + idx * baseSlotGap;
+                wardrobeItemsState.push({
+                    idx,
+                    prod: p,
+                    el,
+                    pivot: el.querySelector('.wardrobe-hanger-pivot'),
+                    tag: el.querySelector('.wardrobe-tag'),
+                    side: el.querySelector('.wardrobe-side'),
+                    front: el.querySelector('.wardrobe-front'),
+                    shadow: el.querySelector('.wardrobe-floor-shadow'),
+                    baseX,
+                    x: baseX,
+                    xv: 0,
+                    p: 0,      // tiến độ xoay 0 (nghiêng) -> 1 (mặt trước)
+                    pv: 0,     // vận tốc lò xo xoay
+                    sway: 0,   // góc đung đưa của móc treo
+                    swayV: 0
+                });
+            });
+
+            // Click ra khoảng trống trên tường thì khép áo về trạng thái treo gọn
+            stageInner.onclick = () => {
+                wardrobeActiveIdx = -1;
+                updateWardrobeCaption();
+                ensureWardrobeLoop();
+            };
+
+            // Mặc định mở sẵn chiếc áo ở giữa (hoặc chiếc đầu tiên) để vừa vào đã thấy sống động như ảnh mẫu!
+            const initialFocus = railList.length >= 3 ? Math.min(2, Math.floor(railList.length / 2)) : 0;
+            wardrobeActiveIdx = initialFocus;
+            wardrobeItemsState.forEach((it, i) => {
+                it.el.classList.toggle('is-active', i === wardrobeActiveIdx);
+            });
+            updateWardrobeCaption();
+            ensureWardrobeLoop();
+        }
+
+        function focusWardrobeItem(idx) {
+            if (idx < 0 || idx >= wardrobeItemsState.length) return;
+            const prevIdx = wardrobeActiveIdx;
+            wardrobeActiveIdx = idx;
+
+            wardrobeItemsState.forEach((it, i) => {
+                it.el.classList.toggle('is-active', i === idx);
+                // Tạo xung lực đung đưa tự nhiên khi móc áo được chạm vào
+                if (i === idx && prevIdx !== idx) {
+                    it.swayV += (prevIdx < idx ? -1.8 : 1.8);
+                }
+            });
+
+            // Tự động cuộn mượt để chiếc áo đang chọn nằm gọn giữa tầm mắt nếu thanh treo dài
+            const scrollWrap = document.getElementById('wardrobeStageScroll');
+            const activeItem = wardrobeItemsState[idx];
+            if (scrollWrap && activeItem && scrollWrap.scrollWidth > scrollWrap.clientWidth + 10) {
+                const targetScroll = Math.max(0, activeItem.baseX - scrollWrap.clientWidth / 2);
+                scrollWrap.scrollTo({ left: targetScroll, behavior: 'smooth' });
+            }
+
+            updateWardrobeCaption();
+            ensureWardrobeLoop();
+        }
+
+        function stepWardrobeFocus(delta) {
+            if (wardrobeItemsState.length === 0) return;
+            const next = wardrobeActiveIdx === -1
+                ? 0
+                : (wardrobeActiveIdx + delta + wardrobeItemsState.length) % wardrobeItemsState.length;
+            focusWardrobeItem(next);
+        }
+
+        function takeDownWardrobeItem(idx) {
+            const it = wardrobeItemsState[idx];
+            if (!it || !it.prod) return;
+            it.el.classList.add('is-taking-down');
+            it.pivot.style.transform = `translateY(16px) scale(1.04)`;
+            setTimeout(() => {
+                it.el.classList.remove('is-taking-down');
+                openProductAlbum(it.prod.id);
+                ensureWardrobeLoop();
+            }, 210);
+        }
+
+        function selectWardrobeSize(prodId, size) {
+            cardSelectedSize[prodId] = size;
+            updateWardrobeCaption();
+        }
+
+        function updateWardrobeCaption() {
+            const bar = document.getElementById('wardrobeCaptionBar');
+            if (!bar) return;
+            const it = wardrobeItemsState[wardrobeActiveIdx];
+            if (!it || !it.prod) {
+                bar.innerHTML = `
+                    <div class="fw-semibold text-dark small mb-1">Giá treo quần áo tương tác openPitch</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Di chuột vào một mẫu áo để xoay mặt trước · Bấm vào áo để hạ xuống xem album &amp; mua hàng</div>
+                `;
+                return;
+            }
+
+            const p = it.prod;
+            const hasDisc = Number(p.discountPercent || 0) > 0;
+            const effPrice = getEffectiveSellPrice(p);
+            const rt = getProductRatingStats(p);
+            const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+            const activeSize = cardSelectedSize[p.id] || (sizes[0] || '');
+
+            const sizesHtml = sizes.length > 0
+                ? `<div class="d-inline-flex flex-wrap align-items-center justify-content-center gap-1 ms-2">
+                       ${sizes.map(sz => `
+                           <button type="button" class="size-chip ${activeSize === sz ? 'active' : ''}"
+                               onclick="selectWardrobeSize('${p.id}', '${sz.replace(/'/g, "\\'")}')">${sz}</button>
+                       `).join('')}
+                   </div>`
+                : '';
+
+            bar.innerHTML = `
+                <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-1">
+                    <span class="fw-bold text-dark fs-6">${p.name}</span>
+                    <span class="text-muted">•</span>
+                    ${hasDisc
+                        ? `<span class="fw-bold text-danger fs-6">${formatVND(effPrice)}</span><del class="text-muted small">${formatVND(p.sellPrice)}</del>`
+                        : `<span class="fw-bold text-success fs-6">${formatVND(p.sellPrice)}</span>`
+                    }
+                    ${rt.count > 0 ? `<span class="badge bg-warning-subtle text-dark border border-warning-subtle">${renderStarsHtml(rt.avg)} ${rt.avgDisplay} (${rt.count})</span>` : ''}
+                </div>
+                <div class="text-muted mb-2" style="font-size: 0.76rem;">
+                    Di chuột vào áo để xoay mặt trước · Bấm trực tiếp vào áo để hạ xuống xem album (${getProductImages(p).length} ảnh)
+                    ${sizesHtml}
+                </div>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn btn-outline-dark btn-sm px-3" onclick="openProductAlbum('${p.id}')">
+                        <i class="bi bi-images me-1"></i> Hạ xuống xem Album
+                    </button>
+                    <button type="button" class="btn btn-pitch btn-sm px-3" onclick="addToCart('${p.id}', '${activeSize.replace(/'/g, "\\'")}')">
+                        <i class="bi bi-cart-plus-fill me-1"></i> Thêm vào giỏ ${activeSize ? '(Size ' + activeSize + ')' : ''}
+                    </button>
+                    ${canManage('pos') ? `<button type="button" class="btn btn-outline-secondary btn-sm px-2" onclick="openProductFormModal('${p.id}')"><i class="bi bi-pencil-square me-1"></i>Sửa</button>` : ''}
+                </div>
+            `;
+        }
+
+        function turnWardrobeItem(it, target) {
+            // Công thức vật lý lò xo giảm chấn tạo độ xoay mượt mà sống động
+            it.pv = (it.pv + (target - it.p) * 0.08) * 0.72;
+            it.p += it.pv;
+            const e = opClamp(it.p, 0, 1);
+            const fade = opSmooth(0.18, 0.72, e);
+
+            // Tính độ đẩy các móc lân cận sang hai bên khi 1 chiếc áo quay mặt trước ra
+            let pushOffset = 0;
+            if (wardrobeActiveIdx !== -1 && it.idx !== wardrobeActiveIdx) {
+                const activeItem = wardrobeItemsState[wardrobeActiveIdx];
+                const expand = activeItem ? opClamp(activeItem.p, 0, 1) * 76 : 0;
+                pushOffset = it.idx < wardrobeActiveIdx ? -expand : expand;
+            }
+            const targetX = it.baseX + pushOffset;
+            const prevX = it.x;
+            it.xv = (it.xv + (targetX - it.x) * 0.1) * 0.74;
+            it.x += it.xv;
+
+            // Móc treo đung đưa nhẹ theo quán tính chuyển động ngang
+            const dx = it.x - prevX;
+            it.swayV = (it.swayV + (-dx * 0.22 - it.sway * 0.12)) * 0.82;
+            it.sway = opClamp(it.sway + it.swayV, -11, 11);
+
+            it.el.style.transform = `translate3d(${it.x.toFixed(2)}px, 0, 0)`;
+            it.pivot.style.transform = `rotateZ(${it.sway.toFixed(2)}deg)`;
+
+            // Mặt nghiêng xoay khuất & mờ dần
+            it.side.style.transform = `rotateY(${(e * 78).toFixed(2)}deg) scaleX(${(1 - e * 0.22).toFixed(3)})`;
+            it.side.style.opacity = (1 - fade).toFixed(3);
+
+            // Mặt trước xoay ra đối diện khách & hiện rõ dần
+            it.front.style.transform = `rotateY(${((1 - e) * -78).toFixed(2)}deg) scale(${(0.88 + e * 0.12).toFixed(3)})`;
+            it.front.style.opacity = fade.toFixed(3);
+
+            // Nhãn giá giấy đung đưa nhẹ & dịch ra bên vai áo khi xoay ra
+            const tagShiftX = e * 56;
+            const tagTilt = it.sway * 1.45 - it.pv * 18;
+            it.tag.style.transform = `translateX(${tagShiftX.toFixed(1)}px) rotateZ(${opClamp(tagTilt, -18, 18).toFixed(2)}deg)`;
+
+            // Bóng sàn co giãn theo bề rộng áo
+            it.shadow.style.width = `${Math.round(46 + e * 108)}px`;
+            it.shadow.style.opacity = (0.45 + e * 0.45).toFixed(2);
+
+            return (
+                Math.abs(target - it.p) > 0.001 ||
+                Math.abs(it.pv) > 0.001 ||
+                Math.abs(targetX - it.x) > 0.2 ||
+                Math.abs(it.xv) > 0.1 ||
+                Math.abs(it.sway) > 0.05 ||
+                Math.abs(it.swayV) > 0.05
+            );
+        }
+
+        function ensureWardrobeLoop() {
+            if (wardrobeRafId) return;
+            const tick = () => {
+                let moving = false;
+                for (let i = 0; i < wardrobeItemsState.length; i++) {
+                    const target = i === wardrobeActiveIdx ? 1 : 0;
+                    if (turnWardrobeItem(wardrobeItemsState[i], target)) {
+                        moving = true;
+                    }
+                }
+                if (moving && posViewMode === 'rail') {
+                    wardrobeRafId = requestAnimationFrame(tick);
+                } else {
+                    wardrobeRafId = null;
+                }
+            };
+            wardrobeRafId = requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('resize', () => {
+            if (posViewMode === 'rail' && wardrobeLastRenderedList.length > 0) {
+                renderWardrobeRail(wardrobeLastRenderedList);
+            }
+        });
 
         // ==================== ALBUM ẢNH SẢN PHẨM (LIGHTBOX) ====================
         function openProductAlbum(prodId, startIdx = 0) {
@@ -1822,6 +2567,7 @@
                 document.getElementById('cartDiscountAmount').innerText = '-0đ';
                 document.getElementById('cartTotalAmount').innerText = '0đ';
                 warnEl.classList.add('d-none');
+                if (typeof updateNavBadges === 'function') updateNavBadges();
                 return;
             }
 
@@ -1856,6 +2602,7 @@
             } else {
                 warnEl.classList.add('d-none');
             }
+            if (typeof updateNavBadges === 'function') updateNavBadges();
         }
 
         function checkoutPOS() {
@@ -2316,6 +3063,213 @@
             showToast(`Đã tạo mã Voucher "${code}" thành công!`, 'success');
         }
 
+// ==================== FLAGSHIP STORE ENGINE (CAROUSEL, WISHLIST, COUNTDOWN) ====================
+        let activeArchiveTab = 'all';
+        let wishlistIds = new Set(JSON.parse(localStorage.getItem('OPENPITCH_WISHLIST') || '[]'));
+
+        function handleFlagshipImgFallback(imgEl, slotKey) {
+            const src = imgEl.getAttribute('src') || '';
+            if (!imgEl.dataset.triedJpg && src.endsWith('.png')) {
+                imgEl.dataset.triedJpg = '1';
+                imgEl.src = src.replace(/\.png$/, '.jpg');
+                return;
+            }
+            // Nếu chưa chép ảnh flagship vào assets/img/, tự lấy ảnh thật có sẵn trong kho sản phẩm
+            const db = getPitchData();
+            const prods = db.products || [];
+            const pickImg = (matcher, fallbackIdx) => {
+                const found = prods.find(p => matcher(p) && getProductImages(p).length > 0);
+                if (found) return getProductImages(found)[0];
+                const fb = prods[fallbackIdx] || prods.find(p => getProductImages(p).length > 0);
+                return fb ? getProductImages(fb)[0] : '';
+            };
+
+            let replacement = '';
+            if (slotKey === 'boots' || slotKey === 'cleats') replacement = pickImg(p => /giày|boot|tango|tất/i.test(p.name), 7);
+            else if (slotKey === 'jersey' || slotKey === 'spot2') replacement = pickImg(p => /áo|jersey|bib/i.test(p.name), 8);
+            else if (slotKey === 'ball' || slotKey === 'slides') replacement = pickImg(p => /băng|phụ kiện|tất|bib/i.test(p.name + p.category), 6);
+            else replacement = pickImg(p => /áo|giày/i.test(p.name), 0);
+
+            if (replacement && imgEl.dataset.usedDbFallback !== '1') {
+                imgEl.dataset.usedDbFallback = '1';
+                imgEl.src = replacement;
+            } else {
+                imgEl.style.display = 'none';
+            }
+        }
+
+        function syncFlagshipSearch(val) {
+            const mainSearch = document.getElementById('posSearchInput');
+            if (mainSearch) mainSearch.value = val;
+            renderProducts();
+            if (val.trim().length > 0) {
+                document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function jumpToCatalogFilter(cat) {
+            setPosViewMode('grid');
+            const db = getPitchData();
+            const cats = db.categories || [];
+            if (cat === 'all' || cat === 'promo' || cats.includes(cat)) {
+                filterCategory(cat);
+            } else {
+                filterCategory('all');
+            }
+            document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function jumpToWardrobe3D() {
+            currentCat = 'all';
+            renderCategoryBar();
+            setPosViewMode('rail');
+            document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function scrollToArchiveCarousel() {
+            document.getElementById('archiveCarouselSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function scrollToPosBill() {
+            document.getElementById('posBillCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function handleHeaderUserClick() {
+            const u = getCurrentUser();
+            if (!u) {
+                openQuickLoginModal('Đăng nhập để đặt mua hàng và nhận ưu đãi hội viên');
+            } else {
+                showToast(`Đang đăng nhập: ${u.fullName} (${getRoleLabel(u.roleCode)})`, 'info');
+            }
+        }
+
+        function handleMemberBannerClick() {
+            const u = getCurrentUser();
+            if (u) {
+                showToast(`Bạn đã là hội viên openPitch (${u.fullName})! Chọn mã Voucher trong giỏ hàng để giảm 10%.`, 'success');
+                scrollToPosBill();
+            } else {
+                openQuickLoginModal('Đăng ký hội viên miễn phí để nhận ưu đãi 10% đơn hàng đầu tiên');
+            }
+        }
+
+        function toggleWishlist(prodId, ev) {
+            if (ev) ev.stopPropagation();
+            if (wishlistIds.has(prodId)) {
+                wishlistIds.delete(prodId);
+                showToast('Đã bỏ khỏi danh sách yêu thích.', 'info');
+            } else {
+                wishlistIds.add(prodId);
+                showToast('Đã lưu vào danh sách yêu thích!', 'success');
+            }
+            try { localStorage.setItem('OPENPITCH_WISHLIST', JSON.stringify([...wishlistIds])); } catch (e) {}
+            updateNavBadges();
+            renderArchiveCarousel();
+        }
+
+        function filterWishlistQuick() {
+            if (wishlistIds.size === 0) {
+                showToast('Bạn chưa lưu sản phẩm yêu thích nào. Bấm biểu tượng trái tim trên sản phẩm để lưu!', 'info');
+                return;
+            }
+            scrollToArchiveCarousel();
+            showToast(`Bạn đang có ${wishlistIds.size} sản phẩm trong danh sách yêu thích.`, 'info');
+        }
+
+        function updateNavBadges() {
+            const cartQty = cart.reduce((s, it) => s + Number(it.qty || 0), 0);
+            const cEl = document.getElementById('navCartCount');
+            const wEl = document.getElementById('navWishCount');
+            if (cEl) cEl.innerText = cartQty;
+            if (wEl) wEl.innerText = wishlistIds.size;
+        }
+
+        function setArchiveTab(tab, btn) {
+            activeArchiveTab = tab;
+            document.querySelectorAll('#archiveFilterTabs .ad-dark-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderArchiveCarousel();
+        }
+
+        function scrollArchiveCarousel(delta) {
+            const track = document.getElementById('archiveCarouselTrack');
+            if (track) track.scrollBy({ left: delta, behavior: 'smooth' });
+        }
+
+        function renderArchiveCarousel() {
+            const track = document.getElementById('archiveCarouselTrack');
+            if (!track) return;
+            const db = getPitchData();
+            let list = [...(db.products || [])];
+
+            if (activeArchiveTab === 'promo') {
+                list = list.filter(p => Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo);
+            } else if (activeArchiveTab === 'gear') {
+                list = list.filter(p => p.category !== 'Nước uống' && p.category !== 'Đồ ăn');
+            } else if (activeArchiveTab === 'canteen') {
+                list = list.filter(p => p.category === 'Nước uống' || p.category === 'Đồ ăn');
+            }
+
+            if (list.length === 0) {
+                track.innerHTML = `<div class="text-secondary small py-4 px-2">Chưa có sản phẩm nào trong nhóm này.</div>`;
+                return;
+            }
+
+            track.innerHTML = list.map(p => {
+                const imgs = getProductImages(p);
+                const cover = imgs[0] || '';
+                const hasDisc = Number(p.discountPercent || 0) > 0;
+                const effPrice = getEffectiveSellPrice(p);
+                const wished = wishlistIds.has(p.id);
+                const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+                const defaultSize = cardSelectedSize[p.id] || sizes[0] || '';
+
+                return `
+                    <div class="ad-carousel-card" onclick="openProductAlbum('${p.id}')">
+                        <div class="ad-carousel-img-box">
+                            ${cover
+                                ? `<img src="${cover}" alt="${p.name}" loading="lazy" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', false)">`
+                                : `<div class="product-img-fallback"><i class="bi ${p.icon || 'bi-box-seam'}"></i></div>`
+                            }
+                            <button type="button" class="ad-wish-btn ${wished ? 'is-wished' : ''}" title="Yêu thích" onclick="toggleWishlist('${p.id}', event)">
+                                <i class="bi ${wished ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                            </button>
+                        </div>
+                        <div class="ad-carousel-body">
+                            ${hasDisc
+                                ? `<div class="ad-c-price-sale">${formatVND(effPrice)}</div>
+                                   <div class="ad-c-orig"><del>${formatVND(p.sellPrice)}</del> Giá gốc <span class="text-danger fw-bold">-${p.discountPercent}%</span></div>`
+                                : `<div class="ad-c-price-reg">${formatVND(p.sellPrice)}</div>`
+                            }
+                            <div class="ad-c-name">${p.name}</div>
+                            <div class="ad-c-cat mb-2">${p.category} • Kho: ${p.stock}</div>
+                            <button type="button" class="btn btn-outline-light btn-sm w-100 mt-auto py-1" style="font-size: 0.72rem; letter-spacing: 0.06em;"
+                                onclick="event.stopPropagation(); addToCart('${p.id}', '${defaultSize.replace(/'/g, "\\'")}')">
+                                + THÊM VÀO GIỎ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Đồng hồ đếm ngược chiến dịch Collaborations Archive
+        (function startArchiveCountdown() {
+            let totalSec = 1 * 3600 + 56 * 60 + 2;
+            const updateTimer = () => {
+                const el = document.getElementById('archiveCountdownText');
+                if (!el) return;
+                const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+                const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+                const s = String(totalSec % 60).padStart(2, '0');
+                el.innerText = `KẾT THÚC TRONG ${h} : ${m} : ${s}`;
+                totalSec = totalSec > 0 ? totalSec - 1 : 7200;
+            };
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        })();
+
+
         function applyPosRoleUI() {
             const isPosMgr = canManage('pos');
             const user = getCurrentUser();
@@ -2352,8 +3306,10 @@
 
             renderCategoryBar();
             renderCustomerAndVoucherOptions();
+            renderArchiveCarousel();
             renderProducts();
             renderCart();
+            updateNavBadges();
             syncStickyPositions();
         }
 
