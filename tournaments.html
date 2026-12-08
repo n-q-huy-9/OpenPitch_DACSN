@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -10,7 +9,7 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
         .hero-tournament {
-            background: linear-gradient(135deg, #064E3B 0%, #15803D 60%, #16A34A 100%);
+            background: #000000;
             border-radius: 16px;
             color: #fff;
             position: relative;
@@ -497,7 +496,7 @@
     <div class="modal fade" id="rulesModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow-lg overflow-hidden">
-                <div class="modal-header text-white" style="background: linear-gradient(135deg, #064E3B, #0F172A);">
+                <div class="modal-header text-white" style="background: #000000;">
                     <div>
                         <h5 class="modal-title fw-bold mb-0">
                             <i class="bi bi-journal-bookmark-fill text-warning me-2"></i>BẢNG THỂ LỆ GIẢI ĐẤU
@@ -1519,11 +1518,19 @@
         }
 
         function deleteTeam(id) {
-            if (!confirm("Xóa đội này khỏi giải đấu?")) return;
-            const db = getPitchData();
-            db.tournaments.teams = db.tournaments.teams.filter(x => x.id !== id);
-            savePitchData(db);
-            renderAll();
+            opConfirm({
+                title: "Xóa đội bóng",
+                message: "Bạn có chắc chắn muốn xóa đội bóng này khỏi giải đấu?",
+                confirmText: "Xóa đội",
+                danger: true
+            }).then(ok => {
+                if (!ok) return;
+                const db = getPitchData();
+                db.tournaments.teams = db.tournaments.teams.filter(x => x.id !== id);
+                savePitchData(db);
+                renderAll();
+                showToast("Đã xóa đội bóng khỏi giải đấu.", "info");
+            });
         }
 
         function quickGenerateTeams(count) {

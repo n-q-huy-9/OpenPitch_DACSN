@@ -13,7 +13,7 @@ function getTodayISO() {
 }
 
 function addDaysISO(days) {
-    const dt = new Date(); 
+    const dt = new Date();
     dt.setDate(dt.getDate() + days);
     const y = dt.getFullYear();
     const m = String(dt.getMonth() + 1).padStart(2, "0");
@@ -122,9 +122,36 @@ function getDaysSince(isoDate) {
 // - Đồ ăn: cảnh báo trước 1 ngày hết hạn (daysToExpiry <= 1)
 // - Nước uống / hàng khác có HSD: cảnh báo trước 15 ngày (daysToExpiry <= 15)
 // - Hàng tồn lâu / sắp lỗi thời: >= 30 ngày không phát sinh lượt bán
+// ==================== HỖ TRỢ ĐA DANH MỤC (MULTI-CATEGORY) ====================
+function getProductCategories(product) {
+    if (!product) return [];
+    const raw = [];
+    if (Array.isArray(product.categories) && product.categories.length > 0) {
+        product.categories.forEach(c => {
+            const s = String(c || "").trim();
+            if (s && !raw.some(x => x.toLowerCase() === s.toLowerCase())) raw.push(s);
+        });
+    }
+    if (raw.length === 0 && product.category) {
+        const s = String(product.category).trim();
+        if (s) raw.push(s);
+    }
+    return raw.length > 0 ? raw : ["Phụ kiện"];
+}
+
+function productHasCategory(product, catName) {
+    const target = String(catName || "").trim().toLowerCase();
+    if (!target) return false;
+    return getProductCategories(product).some(c => c.toLowerCase() === target);
+}
+
+function formatProductCategories(product, sep = " • ") {
+    return getProductCategories(product).join(sep);
+}
+
 function getProductStatus(product) {
     const stock = Number(product.stock || 0);
-    const isFood = product.category === "Đồ ăn";
+    const isFood = productHasCategory(product, "Đồ ăn");
     const isLowStock = stock <= Number(product.minStock || 0);
     const daysToExpiry = getDaysUntil(product.expiryDate);
     const expiryThreshold = isFood ? 1 : 15;
@@ -497,10 +524,28 @@ function getPitchData(forceTenantId = null) {
         if (!Array.isArray(p.sizes)) { p.sizes = []; migrated = true; }
         if (!Array.isArray(p.reviews)) { p.reviews = []; migrated = true; }
         if (!p.sizeType) { p.sizeType = p.sizes.length > 0 ? "custom" : "none"; migrated = true; }
-        if (p.category && !parsed.categories.includes(p.category)) {
-            parsed.categories.push(p.category);
+        if (!Array.isArray(p.categories) || p.categories.length === 0) {
+            p.categories = p.category ? [String(p.category).trim()] : ["Phụ kiện"];
+            migrated = true;
+        } else {
+            const cleanedCats = [];
+            p.categories.forEach(c => {
+                const s = String(c || "").trim();
+                if (s && !cleanedCats.some(x => x.toLowerCase() === s.toLowerCase())) cleanedCats.push(s);
+            });
+            if (cleanedCats.length === 0) cleanedCats.push(p.category || "Phụ kiện");
+            if (cleanedCats.length !== p.categories.length) { p.categories = cleanedCats; migrated = true; }
+        }
+        if (p.category !== p.categories[0]) {
+            p.category = p.categories[0];
             migrated = true;
         }
+        p.categories.forEach(c => {
+            if (c && !parsed.categories.includes(c)) {
+                parsed.categories.push(c);
+                migrated = true;
+            }
+        });
     });
 
     window.__OPENPITCH_MEM_DBS[tenantId] = parsed;
@@ -609,7 +654,7 @@ function getPosOrderTotal(db, order) {
         netItemsTotal += subNet;
         cost += costPrice * qty;
 
-        if (prod && (prod.category === "Nước uống" || prod.category === "Đồ ăn")) rawFoodDrink += subNet;
+        if (prod && (productHasCategory(prod, "Nước uống") || productHasCategory(prod, "Đồ ăn"))) rawFoodDrink += subNet;
         else rawAccessory += subNet;
     });
 
@@ -650,9 +695,66 @@ function resetDemoData() {
     const msg = isMain
         ? "Khôi phục lại dữ liệu mẫu gốc cho Hệ thống chính?"
         : "Làm sạch toàn bộ dữ liệu cửa hàng này về trạng thái trống (0 dữ liệu)?";
-    if (confirm(msg)) {
+    const doReset = () => {
         const fresh = isMain ? buildDefaultData() : buildEmptyTenantData(getActiveStoreNameSafe(tenantId));
         savePitchData(fresh, tenantId);
         location.reload();
+    };
+    if (typeof opConfirm === "function") {
+        opConfirm({ title: "Xác nhận đặt lại dữ liệu", message: msg, confirmText: "Xác nhận", danger: true }).then(ok => {
+            if (ok) doReset();
+        });
+    } else if (confirm(msg)) {
+        doReset();
     }
+}
+
+// ==================== HELPER ĐƯỜNG DẪN SẢN PHẨM & GIỎ HÀNG ĐỒNG BỘ ====================
+function getProductDetailUrl(productId) {
+    return `product.html?id=${encodeURIComponent(productId)}`;
+}
+
+function getCollectionUrl(cat, title = "", view = "") {
+    const params = new URLSearchParams();
+    if (cat) params.set("cat", cat);
+    if (title) params.set("title", title);
+    if (view) params.set("view", view);
+    return `collection.html?${params.toString()}`;
+}
+
+function getRelatedProducts(db, product, limit = 4) {
+    if (!db || !product) return [];
+    const all = (db.products || []).filter(p => p.id !== product.id);
+    const targetCats = getProductCategories(product).map(c => c.toLowerCase());
+    const sharesCat = (p) => getProductCategories(p).some(c => targetCats.includes(c.toLowerCase()));
+    const sameCat = all.filter(sharesCat);
+    const others = all.filter(p => !sharesCat(p));
+    return [...sameCat, ...others].slice(0, limit);
+}
+
+// Giỏ hàng dùng chung toàn hệ thống (lưu bền theo từng cửa hàng tenantId)
+function getCartStorageKey(forceTenantId = null) {
+    const tid = forceTenantId || resolveActiveTenantId();
+    return (!tid || tid === "main") ? "OPENPITCH_CART_main" : `OPENPITCH_CART_${tid}`;
+}
+
+function loadSharedCart(forceTenantId = null) {
+    try {
+        const raw = localStorage.getItem(getCartStorageKey(forceTenantId));
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveSharedCart(cartList, forceTenantId = null) {
+    try {
+        localStorage.setItem(getCartStorageKey(forceTenantId), JSON.stringify(cartList || []));
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent("openpitch:cart-updated", { detail: { cart: cartList || [] } }));
+}
+
+function getSharedCartCount(forceTenantId = null) {
+    return loadSharedCart(forceTenantId).reduce((sum, it) => sum + Number(it.qty || 0), 0);
 }

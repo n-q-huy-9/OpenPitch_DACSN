@@ -583,6 +583,9 @@ document.addEventListener("DOMContentLoaded", () => {
     try { syncSidebarUserSession(); } catch (e) {}
     try { syncSidebarAlertBadge(); } catch (e) {}
     try { initUniversalHorizontalScroll(); } catch (e) {}
+    try { initBackToTopButton(); } catch (e) {}
+    try { initScrollReveal(); } catch (e) {}
+    try { initMobileBottomNav(); } catch (e) {}
 });
 
 function applyRoleBasedSidebar() {
@@ -668,7 +671,8 @@ function applyRoleBasedSidebar() {
     }
 
         navList.innerHTML = items.map(it => {
-            const act = currentFile === it.href ? " active" : "";
+            const isShopSubpage = (currentFile === "collection.html" || currentFile === "product.html") && it.href === "pos-products.html";
+            const act = (currentFile === it.href || isShopSubpage) ? " active" : "";
             if (it.hasBadge) {
                 return `
                     <li class="nav-item">
@@ -918,10 +922,16 @@ function showToast(message, type = "success") {
 }
 
 function logoutSystem() {
-    if (confirm("Bạn có chắc chắn muốn đăng xuất khỏi hệ thống openPitch?")) {
+    opConfirm({
+        title: "Đăng xuất hệ thống",
+        message: "Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc openPitch hiện tại?",
+        confirmText: "Đăng xuất",
+        danger: true
+    }).then(ok => {
+        if (!ok) return;
         localStorage.removeItem("OPENPITCH_SESSION");
         window.location.href = "login.html";
-    }
+    });
 }
 
 // =========================================================
@@ -1104,4 +1114,228 @@ function initAdidasAnnouncementBar() {
         <span class="ad-three-stripes d-none d-md-inline-flex" aria-hidden="true"><i></i><i></i><i></i></span>
     `;
     main.insertBefore(bar, main.firstChild);
+}
+
+// =========================================================
+// HỘP THOẠI XÁC NHẬN & NHẬP LIỆU CHUẨN ADIDAS (THAY CONFIRM/PROMPT)
+// =========================================================
+function ensureOpDialogModal() {
+    if (document.getElementById("opDialogModal")) return;
+    const html = `
+    <div class="modal fade" id="opDialogModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white py-2 px-3">
+                    <h6 class="modal-title fw-bold mb-0" id="opDialogTitle">Xác nhận</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <p class="small text-secondary mb-2" id="opDialogMessage"></p>
+                    <div id="opDialogInputWrap" class="d-none">
+                        <input type="text" id="opDialogInput" class="form-control form-control-sm">
+                        <div id="opDialogInputErr" class="op-field-error d-none"></div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2 px-3 bg-light">
+                    <button type="button" class="btn btn-light btn-sm" id="opDialogCancelBtn" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-pitch btn-sm px-3" id="opDialogOkBtn">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", html);
+}
+
+function opConfirm({ title = "Xác nhận thao tác", message = "Bạn có chắc chắn muốn tiếp tục?", confirmText = "Xác nhận", cancelText = "Hủy", danger = false } = {}) {
+    if (typeof bootstrap === "undefined") {
+        return Promise.resolve(window.confirm(message));
+    }
+    ensureOpDialogModal();
+    return new Promise(resolve => {
+        const modalEl = document.getElementById("opDialogModal");
+        const titleEl = document.getElementById("opDialogTitle");
+        const msgEl = document.getElementById("opDialogMessage");
+        const inputWrap = document.getElementById("opDialogInputWrap");
+        const okBtn = document.getElementById("opDialogOkBtn");
+        const cancelBtn = document.getElementById("opDialogCancelBtn");
+
+        titleEl.innerText = title;
+        msgEl.innerText = message;
+        inputWrap.classList.add("d-none");
+        okBtn.innerText = confirmText;
+        okBtn.className = danger ? "btn btn-danger btn-sm px-3" : "btn btn-pitch btn-sm px-3";
+        cancelBtn.innerText = cancelText;
+
+        let settled = false;
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        const cleanup = () => {
+            okBtn.onclick = null;
+            modalEl.removeEventListener("hidden.bs.modal", onHidden);
+        };
+        const onHidden = () => {
+            cleanup();
+            if (!settled) { settled = true; resolve(false); }
+        };
+        okBtn.onclick = () => {
+            settled = true;
+            cleanup();
+            modal.hide();
+            resolve(true);
+        };
+        modalEl.addEventListener("hidden.bs.modal", onHidden, { once: true });
+        modal.show();
+    });
+}
+
+function opPrompt({ title = "Nhập thông tin", message = "", defaultValue = "", placeholder = "", inputType = "text", min = null, confirmText = "Lưu thay đổi" } = {}) {
+    if (typeof bootstrap === "undefined") {
+        return Promise.resolve(window.prompt(message, defaultValue));
+    }
+    ensureOpDialogModal();
+    return new Promise(resolve => {
+        const modalEl = document.getElementById("opDialogModal");
+        const titleEl = document.getElementById("opDialogTitle");
+        const msgEl = document.getElementById("opDialogMessage");
+        const inputWrap = document.getElementById("opDialogInputWrap");
+        const inputEl = document.getElementById("opDialogInput");
+        const errEl = document.getElementById("opDialogInputErr");
+        const okBtn = document.getElementById("opDialogOkBtn");
+        const cancelBtn = document.getElementById("opDialogCancelBtn");
+
+        titleEl.innerText = title;
+        msgEl.innerText = message;
+        inputWrap.classList.remove("d-none");
+        inputEl.type = inputType;
+        inputEl.value = defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : "";
+        inputEl.placeholder = placeholder;
+        inputEl.classList.remove("is-invalid");
+        errEl.classList.add("d-none");
+        okBtn.innerText = confirmText;
+        okBtn.className = "btn btn-pitch btn-sm px-3";
+        cancelBtn.innerText = "Hủy";
+
+        let settled = false;
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        const submitVal = () => {
+            const val = inputEl.value.trim();
+            if (inputType === "number") {
+                if (val === "" || isNaN(val) || (min !== null && Number(val) < min)) {
+                    inputEl.classList.add("is-invalid");
+                    errEl.innerText = min !== null ? `Vui lòng nhập số hợp lệ (≥ ${min}).` : "Vui lòng nhập số hợp lệ.";
+                    errEl.classList.remove("d-none");
+                    inputEl.focus();
+                    return;
+                }
+            }
+            settled = true;
+            cleanup();
+            modal.hide();
+            resolve(val);
+        };
+
+        const onKey = (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); submitVal(); }
+        };
+        const cleanup = () => {
+            okBtn.onclick = null;
+            inputEl.removeEventListener("keydown", onKey);
+            modalEl.removeEventListener("hidden.bs.modal", onHidden);
+        };
+        const onHidden = () => {
+            cleanup();
+            if (!settled) { settled = true; resolve(null); }
+        };
+
+        okBtn.onclick = submitVal;
+        inputEl.addEventListener("keydown", onKey);
+        modalEl.addEventListener("hidden.bs.modal", onHidden, { once: true });
+        modal.show();
+        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 220);
+    });
+}
+
+// =========================================================
+// SCROLL REVEAL, BACK-TO-TOP & MOBILE BOTTOM NAVIGATION
+// =========================================================
+function initBackToTopButton() {
+    if (document.querySelector(".login-panel") || document.getElementById("opBackToTop")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "opBackToTop";
+    btn.className = "op-back-top";
+    btn.title = "Lên đầu trang";
+    btn.setAttribute("aria-label", "Lên đầu trang");
+    btn.innerHTML = `<i class="bi bi-arrow-up"></i>`;
+    btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.body.appendChild(btn);
+
+    const onScroll = () => btn.classList.toggle("is-visible", window.scrollY > 340);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+}
+
+function initScrollReveal() {
+    if (typeof IntersectionObserver !== "function") return;
+    const targets = document.querySelectorAll(".card-custom, .ad-bf-cat-card, .ad-ed-card, .ad-spot-item, .pitch-card");
+    if (targets.length === 0) return;
+
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" });
+
+    targets.forEach(el => {
+        if (!el.classList.contains("op-reveal")) {
+            el.classList.add("op-reveal");
+            io.observe(el);
+        }
+    });
+}
+
+function initMobileBottomNav() {
+    if (!document.querySelector(".sidebar") || document.getElementById("opMobileBottomNav")) return;
+    document.body.classList.add("has-mobile-nav");
+    const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const cartCount = typeof getSharedCartCount === "function" ? getSharedCartCount() : 0;
+
+    const nav = document.createElement("nav");
+    nav.id = "opMobileBottomNav";
+    nav.className = "op-mobile-bottom-nav";
+    nav.setAttribute("aria-label", "Điều hướng nhanh trên di động");
+
+    const homeHref = canManage("dashboard") ? "index.html" : "pitches.html";
+    const homeLabel = canManage("dashboard") ? "Doanh thu" : "Sân bóng";
+    const homeIcon = canManage("dashboard") ? "bi-bar-chart-line-fill" : "bi-grid-1x2";
+    const isShopActive = ["pos-products.html", "collection.html", "product.html"].includes(file);
+
+    nav.innerHTML = `
+        <a href="${homeHref}" class="op-mbn-item ${file === homeHref ? 'active' : ''}">
+            <i class="bi ${homeIcon}"></i><span>${homeLabel}</span>
+        </a>
+        <a href="bookings.html" class="op-mbn-item ${file === 'bookings.html' ? 'active' : ''}">
+            <i class="bi bi-calendar2-week"></i><span>Lịch sân</span>
+        </a>
+        <a href="pos-products.html" class="op-mbn-item ${isShopActive ? 'active' : ''}">
+            <i class="bi bi-bag-heart"></i><span>Cửa hàng</span>
+            <span class="op-mbn-badge ${cartCount > 0 ? '' : 'd-none'}" id="mbnCartBadge">${cartCount}</span>
+        </a>
+        <a href="tournaments.html" class="op-mbn-item ${file === 'tournaments.html' ? 'active' : ''}">
+            <i class="bi bi-trophy"></i><span>Giải đấu</span>
+        </a>
+    `;
+    document.body.appendChild(nav);
+
+    window.addEventListener("openpitch:cart-updated", () => {
+        const badge = document.getElementById("mbnCartBadge");
+        if (!badge || typeof getSharedCartCount !== "function") return;
+        const c = getSharedCartCount();
+        badge.innerText = c;
+        badge.classList.toggle("d-none", c <= 0);
+    });
 }

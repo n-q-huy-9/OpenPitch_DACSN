@@ -425,9 +425,9 @@
                                     : `<div class="inv-thumb-fallback"><i class="bi ${p.icon || 'bi-box-seam'}"></i></div>`
                                 }
                                 <div>
-                                    <div class="fw-bold">${p.name}</div>
+                                    <a href="product.html?id=${encodeURIComponent(p.id)}" class="fw-bold text-dark text-decoration-none product-title-link">${p.name}</a>
                                     <div class="text-muted" style="font-size: 0.74rem;">
-                                        ${p.id} • ${p.category} • <i class="bi bi-truck"></i> ${getSupplierName(db, p.supplierId)}
+                                        ${p.id} • ${formatProductCategories(p, ', ')} • <i class="bi bi-truck"></i> ${getSupplierName(db, p.supplierId)}
                                     </div>
                                     ${Array.isArray(p.sizes) && p.sizes.length > 0 ? `<div class="text-primary fw-semibold" style="font-size: 0.71rem;"><i class="bi bi-rulers me-1"></i>Size: ${p.sizes.join(', ')}</div>` : ''}
                                 </div>

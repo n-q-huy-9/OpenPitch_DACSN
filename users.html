@@ -498,16 +498,24 @@
             const list = getSystemAccounts();
             const acc = list.find(a => a.id === accId);
             if (!acc || acc.roleCode === 'super_admin') return;
-            if (!confirm(`Xóa vĩnh viễn tài khoản "${acc.fullName}" (${acc.username}) và dữ liệu cửa hàng riêng của họ?`)) return;
-            if (acc.tenantId && acc.tenantId !== 'main') {
-                try { localStorage.removeItem(getTenantStorageKey(acc.tenantId)); } catch (e) {}
-                if (localStorage.getItem('OPENPITCH_SELECTED_TENANT') === acc.tenantId) {
-                    localStorage.setItem('OPENPITCH_SELECTED_TENANT', 'main');
+            opConfirm({
+                title: 'Xóa tài khoản & cửa hàng',
+                message: `Xóa vĩnh viễn tài khoản "${acc.fullName}" (${acc.username}) cùng kho dữ liệu riêng của họ?`,
+                confirmText: 'Xóa vĩnh viễn',
+                danger: true
+            }).then(ok => {
+                if (!ok) return;
+                if (acc.tenantId && acc.tenantId !== 'main') {
+                    try { localStorage.removeItem(getTenantStorageKey(acc.tenantId)); } catch (e) {}
+                    try { localStorage.removeItem(getCartStorageKey(acc.tenantId)); } catch (e) {}
+                    if (localStorage.getItem('OPENPITCH_SELECTED_TENANT') === acc.tenantId) {
+                        localStorage.setItem('OPENPITCH_SELECTED_TENANT', 'main');
+                    }
                 }
-            }
-            saveSystemAccounts(list.filter(a => a.id !== accId));
-            renderAccountsTable();
-            showToast(`Đã xóa tài khoản ${acc.fullName}.`, 'info');
+                saveSystemAccounts(list.filter(a => a.id !== accId));
+                renderAccountsTable();
+                showToast(`Đã xóa tài khoản ${acc.fullName}.`, 'info');
+            });
         }
 
         renderAccountsTable();

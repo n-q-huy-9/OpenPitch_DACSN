@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bộ Sưu Tập - openPitch Flagship Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar d-flex flex-column p-3">
+        <a href="index.html" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
+            <div class="bg-success p-2 d-flex align-items-center justify-content-center">
+                <i class="bi bi-dribbble fs-4 text-white"></i>
+            </div>
+            <div>
+                <h5 class="mb-0 fw-bold">openPitch</h5>
+                <small class="text-secondary" style="font-size: 0.75rem;">Quản lý sân bóng phong trào</small>
+            </div>
+        </a>
+
+        <ul class="nav nav-pills flex-column mb-auto"></ul>
+
+        <div class="p-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
+            <div class="d-flex align-items-center gap-2 text-white">
+                <i class="bi bi-person-circle fs-4"></i>
+                <div class="small text-truncate">
+                    <div class="fw-semibold text-truncate" id="sidebarUserName">Khách vãng lai</div>
+                    <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chế độ xem tự do</span>
+                </div>
+            </div>
+        </div>
+        <button type="button" onclick="logoutSystem()" class="btn btn-outline-danger btn-sm w-100">
+            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+        </button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar" style="background: #0B0B0B !important; border-bottom: 1px solid #262626 !important;">
+            <div class="ad-flagship-nav-inner w-100">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <a href="pos-products.html" class="col-back-btn">
+                        <i class="bi bi-arrow-left"></i> QUAY LẠI CỬA HÀNG
+                    </a>
+                    <div class="small text-uppercase d-none d-md-flex align-items-center gap-2" style="letter-spacing: 0.08em; font-size: 0.74rem;">
+                        <a href="pos-products.html" class="text-secondary text-decoration-none">CỬA HÀNG</a>
+                        <span class="text-secondary">/</span>
+                        <span class="text-white fw-bold" id="colBreadcrumbName">BỘ SƯU TẬP</span>
+                    </div>
+                </div>
+
+                <div class="ad-nav-tools">
+                    <div class="ad-nav-search d-none d-sm-flex">
+                        <input type="text" placeholder="tìm trong mục này..." oninput="syncColHeaderSearch(this.value)">
+                        <i class="bi bi-search text-white small"></i>
+                    </div>
+                    <button type="button" class="ad-nav-icon-btn" title="Copy link trang bộ sưu tập" onclick="copyCurrentCollectionLink()">
+                        <i class="bi bi-link-45deg fs-5"></i>
+                    </button>
+                    <button type="button" class="ad-nav-icon-btn" title="Xem giỏ hàng" onclick="scrollToPosBill()">
+                        <i class="bi bi-bag"></i>
+                        <span class="ad-nav-badge" id="navCartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO BANNER RIÊNG CỦA BỘ SƯU TẬP -->
+        <section class="col-hero-banner">
+            <img id="colHeroBgImg" src="" alt="" class="col-hero-bg" style="display: none;">
+            <div class="col-hero-inner">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="ad-black-pill border border-white">OPENPITCH EXCLUSIVE COLLECTION</span>
+                        <span class="badge bg-white text-dark fw-bold" id="colHeroCount">0 SẢN PHẨM</span>
+                    </div>
+                    <h1 class="col-hero-title" id="colHeroTitle">BỘ SƯU TẬP</h1>
+                    <p class="col-hero-desc" id="colHeroDesc"></p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="ad-bf-cta" onclick="setPosViewMode('rail')">
+                        <i class="bi bi-stars"></i><span>GIÁ TREO 3D</span>
+                    </button>
+                    <button type="button" class="ad-bf-cta" onclick="copyCurrentCollectionLink()">
+                        <i class="bi bi-share"></i><span>COPY LINK TRANG</span>
+                    </button>
+                    <button type="button" id="colHeroAddProdBtn" class="ad-bf-cta bg-white text-dark d-none" onclick="openAddProductForThisCollection()">
+                        <i class="bi bi-plus-lg"></i><span>THÊM SẢN PHẨM VÀO MỤC NÀY</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <main class="p-4">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-8">
+                    <div class="pos-filter-sticky" id="posStickyFilterBar">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="cat-scroll-strip flex-grow-1" id="categoryFilterBar"></div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <select class="form-select form-select-sm" style="width: 145px;" onchange="onSortChange(this.value)" title="Sắp xếp sản phẩm">
+                                    <option value="default">Mặc định</option>
+                                    <option value="price_asc">Giá: Thấp → Cao</option>
+                                    <option value="price_desc">Giá: Cao → Thấp</option>
+                                    <option value="rating">Đánh giá cao nhất</option>
+                                    <option value="discount">Giảm giá sâu nhất</option>
+                                </select>
+
+                                <div class="pos-view-switch" role="group">
+                                    <button type="button" class="pos-view-btn active" id="btnViewGrid" onclick="setPosViewMode('grid')">
+                                        <i class="bi bi-grid-3x3-gap-fill"></i> Lưới
+                                    </button>
+                                    <button type="button" class="pos-view-btn" id="btnViewRail" onclick="setPosViewMode('rail')">
+                                        <i class="bi bi-stars text-warning"></i> Giá treo 3D
+                                    </button>
+                                </div>
+
+                                <div class="input-group input-group-sm" style="max-width: 190px;">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm tên món..." oninput="renderProducts()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="wardrobeRailSection" class="wardrobe-card mb-3 d-none">
+                        <div class="wardrobe-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-dark text-white"><i class="bi bi-stars me-1"></i>Tủ treo đồ 3D</span>
+                                <span class="text-muted d-none d-sm-inline" id="wardrobeCountLabel">0 sản phẩm trên thanh treo</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="form-check form-switch mb-0 small">
+                                    <input class="form-check-input" type="checkbox" id="wardrobeOnlyApparelToggle" checked onchange="renderProducts()">
+                                    <label class="form-check-label text-secondary fw-semibold" for="wardrobeOnlyApparelToggle">Chỉ treo quần áo</label>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(-1)"><i class="bi bi-chevron-left"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(1)"><i class="bi bi-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wardrobe-stage-scroll" id="wardrobeStageScroll">
+                            <div class="wardrobe-stage-inner" id="wardrobeStageInner">
+                                <div class="wardrobe-bracket wardrobe-bracket-left"></div>
+                                <div class="wardrobe-rail-bar"></div>
+                                <div class="wardrobe-bracket wardrobe-bracket-right"></div>
+                                <div id="wardrobeItemsLayer"></div>
+                            </div>
+                        </div>
+                        <div class="wardrobe-caption-bar" id="wardrobeCaptionBar"></div>
+                    </div>
+
+                    <div class="row g-3" id="productGrid"></div>
+                </div>
+
+                <!-- CỘT PHẢI: GIỎ HÀNG ĐỒNG BỘ -->
+                <div class="col-lg-4">
+                    <div class="card card-custom p-3 pos-bill" id="posBillCard">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                            <h6 class="fw-bold mb-0" id="posBillTitle"><i class="bi bi-bag-check-fill me-1"></i> Giỏ hàng của bạn</h6>
+                            <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0" onclick="clearCart()">Xóa hết</button>
+                        </div>
+
+                        <div id="posStaffOrderControls">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Khách hàng / Gắn vào sân đang đặt:</label>
+                                <select id="posCustomerSelect" class="form-select form-select-sm"></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold"><i class="bi bi-laptop me-1"></i> Hình thức mua hàng:</label>
+                                <select id="posChannelSelect" class="form-select form-select-sm">
+                                    <option value="online">Mua Online trên Web (Điện thoại / Laptop — Có đánh giá)</option>
+                                    <option value="counter">Mua trực tiếp tại quầy</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="posCustomerBuyerBox" class="mb-3 p-2 px-3 bg-light border small d-none"></div>
+                        <div id="cartItemsContainer" class="mb-3" style="max-height: 270px; overflow-y: auto;"></div>
+
+                        <div class="mb-3 pt-2 border-top">
+                            <label class="form-label small fw-semibold"><i class="bi bi-ticket-perforated me-1"></i> Voucher giảm giá hóa đơn:</label>
+                            <select id="posVoucherSelect" class="form-select form-select-sm" onchange="renderCart()"></select>
+                            <div id="voucherWarningHint" class="text-danger small mt-1 d-none" style="font-size: 0.76rem;"></div>
+                        </div>
+
+                        <div class="border-top pt-2 small">
+                            <div class="d-flex justify-content-between text-muted mb-1">
+                                <span>Tạm tính (Giá gốc):</span>
+                                <span id="cartGrossAmount">0đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between text-danger mb-1">
+                                <span>Giảm giá KM (Món KM / Voucher):</span>
+                                <span id="cartDiscountAmount">-0đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3 pt-2 border-top">
+                                <span class="fw-bold fs-6">Thực thu:</span>
+                                <h4 class="fw-bold text-dark mb-0" id="cartTotalAmount">0đ</h4>
+                            </div>
+                            <button type="button" class="btn btn-pitch w-100 py-2" id="posCheckoutBtn" onclick="checkoutPOS()">
+                                <i class="bi bi-check2-circle me-1"></i> Thanh toán &amp; Xuất kho
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section class="col-other-bar">
+            <div class="small text-secondary text-uppercase fw-bold mb-2" style="letter-spacing: 0.1em; font-size: 0.72rem;">Khám phá bộ sưu tập khác</div>
+            <div class="d-flex flex-wrap gap-2" id="otherCollectionsStrip"></div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/saved-data.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/shop-engine.js"></script>
+    <script>
+        const colParams = new URLSearchParams(window.location.search);
+        const colParamCat = (colParams.get('cat') || '').trim();
+        const colParamQuery = (colParams.get('q') || '').trim();
+        const colParamTitle = (colParams.get('title') || '').trim();
+        const colParamDesc = (colParams.get('desc') || '').trim();
+        const colParamBanner = (colParams.get('banner') || '').trim();
+        const colParamView = (colParams.get('view') || '').trim().toLowerCase();
+        const colParamProdId = (colParams.get('id') || '').trim();
+
+        // Nếu ai mở link cũ ?id=SP01 thì chuyển thẳng sang trang chi tiết sản phẩm mới product.html?id=SP01
+        if (colParamProdId) {
+            window.location.replace(getProductDetailUrl(colParamProdId));
+        }
+
+        let currentSort = 'default';
+        let collectionSubFilter = 'all';
+
+        function syncStickyPositions() {
+            const topbar = document.getElementById('posTopbar');
+            const filterBar = document.getElementById('posStickyFilterBar');
+            const billCard = document.getElementById('posBillCard');
+            if (!topbar) return;
+            const h = topbar.offsetHeight;
+            if (filterBar) filterBar.style.top = (h + 8) + 'px';
+            if (billCard) billCard.style.top = (h + 12) + 'px';
+        }
+        window.addEventListener('resize', syncStickyPositions);
+
+        function getCollectionTitle() {
+            if (colParamTitle) return colParamTitle;
+            if (colParamCat && colParamCat !== 'all' && colParamCat !== 'promo') return colParamCat;
+            if (colParamCat === 'promo') return 'KHUYẾN MÃI & ƯU ĐÃI';
+            if (colParamQuery) return colParamQuery.toUpperCase();
+            return 'TẤT CẢ BỘ SƯU TẬP';
+        }
+
+        function getCollectionSubtitle() {
+            if (colParamDesc) return colParamDesc;
+            if (colParamCat === 'promo') return 'Tổng hợp các sản phẩm đang áp dụng giảm giá và xả kho chính hãng tại openPitch.';
+            if (colParamCat && colParamCat !== 'all') return `Khám phá trọn bộ sản phẩm chính hãng thuộc bộ sưu tập ${colParamCat} — xem chi tiết, chọn size, đánh giá sao và đặt mua ngay.`;
+            if (colParamQuery) return `Các sản phẩm nổi bật theo chủ đề "${colParamQuery}" tại cửa hàng thể thao openPitch.`;
+            return 'Toàn bộ sản phẩm chính hãng tại cửa hàng thể thao openPitch.';
+        }
+
+        function matchCollectionProduct(p, db) {
+            const pCatsText = getProductCategories(p).join(' ');
+            if (colParamQuery) {
+                const tokens = colParamQuery.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+                const hay = `${p.name || ''} ${pCatsText} ${p.promoLabel || ''}`.toLowerCase();
+                if (tokens.length > 0 && !tokens.some(tk => hay.includes(tk))) return false;
+            }
+            if (colParamCat && colParamCat !== 'all') {
+                if (colParamCat === 'promo') return Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo;
+                const target = colParamCat.toLowerCase();
+                const hasExact = (db.products || []).some(x => productHasCategory(x, target));
+                if (hasExact) return productHasCategory(p, target);
+                return `${p.name || ''} ${pCatsText}`.toLowerCase().includes(target);
+            }
+            return true;
+        }
+
+        function renderCollectionHero(db, baseItems) {
+            const title = getCollectionTitle();
+            document.title = `${title} - openPitch Flagship Store`;
+            document.getElementById('colHeroTitle').innerText = title;
+            document.getElementById('colHeroDesc').innerText = getCollectionSubtitle();
+            document.getElementById('colBreadcrumbName').innerText = title;
+            document.getElementById('colHeroCount').innerText = `${baseItems.length} SẢN PHẨM`;
+
+            let heroSrc = colParamBanner;
+            if (!heroSrc) {
+                const withImg = baseItems.find(p => getProductImages(p).length > 0);
+                if (withImg) heroSrc = getProductImages(withImg)[0];
+            }
+            const bgImg = document.getElementById('colHeroBgImg');
+            if (heroSrc) {
+                bgImg.src = heroSrc;
+                bgImg.style.display = 'block';
+                bgImg.onerror = function() {
+                    if (!this.dataset.triedJpg && this.src.endsWith('.png')) {
+                        this.dataset.triedJpg = '1';
+                        this.src = this.src.replace(/\.png$/, '.jpg');
+                    } else this.style.display = 'none';
+                };
+            } else {
+                bgImg.style.display = 'none';
+            }
+            document.getElementById('colHeroAddProdBtn').classList.toggle('d-none', !canManage('pos'));
+        }
+
+        function openAddProductForThisCollection() {
+            const db = getPitchData();
+            let targetCat = '';
+            if (colParamCat && colParamCat !== 'all' && colParamCat !== 'promo') {
+                if (!db.categories) db.categories = ['Nước uống', 'Đồ ăn', 'Phụ kiện'];
+                const existing = db.categories.find(c => c.toLowerCase() === colParamCat.toLowerCase());
+                if (existing) targetCat = existing;
+                else {
+                    db.categories.push(colParamCat);
+                    savePitchData(db);
+                    targetCat = colParamCat;
+                    showToast(`Đã tự động tạo danh mục "${colParamCat}"!`, 'info');
+                }
+            }
+            openProductFormModal('', targetCat);
+        }
+
+        function copyCurrentCollectionLink() {
+            const url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast('Đã copy đường link trang bộ sưu tập này!', 'success'))
+                    .catch(() => opPrompt({ title: 'Copy link bộ sưu tập', defaultValue: url, confirmText: 'Đóng' }));
+            } else {
+                opPrompt({ title: 'Copy link bộ sưu tập', defaultValue: url, confirmText: 'Đóng' });
+            }
+        }
+
+        function renderOtherCollectionsStrip(db) {
+            const box = document.getElementById('otherCollectionsStrip');
+            const cats = db.categories || [];
+            let html = `
+                <a href="pos-products.html" class="col-other-chip"><i class="bi bi-house-door me-1"></i> Trang chủ Cửa hàng</a>
+                <a href="collection.html?cat=promo&title=KHUYẾN%20MÃI%20HOT" class="col-other-chip ${colParamCat === 'promo' ? 'active' : ''}"><i class="bi bi-fire text-danger me-1"></i> Đang khuyến mãi</a>`;
+            cats.forEach(c => {
+                html += `<a href="${getCollectionUrl(c, c.toUpperCase())}" class="col-other-chip ${colParamCat.toLowerCase() === c.toLowerCase() ? 'active' : ''}">${escapeHtml(c)}</a>`;
+            });
+            box.innerHTML = html;
+        }
+
+        function renderCategoryBar() {
+            document.getElementById('categoryFilterBar').innerHTML = `
+                <button type="button" class="btn cat-chip ${collectionSubFilter === 'all' ? 'active' : ''}" onclick="setCollectionSubFilter('all')">Tất cả trong mục này</button>
+                <button type="button" class="btn cat-chip cat-chip-promo ${collectionSubFilter === 'promo' ? 'active' : ''}" onclick="setCollectionSubFilter('promo')"><i class="bi bi-fire text-danger me-1"></i>Đang giảm giá</button>
+                <button type="button" class="btn cat-chip ${collectionSubFilter === 'in_stock' ? 'active' : ''}" onclick="setCollectionSubFilter('in_stock')">Còn hàng</button>`;
+        }
+
+        function setCollectionSubFilter(mode) { collectionSubFilter = mode; renderCategoryBar(); renderProducts(); }
+        function onSortChange(val) { currentSort = val; renderProducts(); }
+        function selectCardSize(prodId, size) { cardSelectedSize[prodId] = size; renderProducts(); }
+        function setPosViewMode(mode) {
+            posViewMode = mode === 'rail' ? 'rail' : 'grid';
+            document.getElementById('btnViewGrid')?.classList.toggle('active', posViewMode === 'grid');
+            document.getElementById('btnViewRail')?.classList.toggle('active', posViewMode === 'rail');
+            renderProducts();
+        }
+        function syncColHeaderSearch(val) { document.getElementById('posSearchInput').value = val; renderProducts(); }
+        function scrollToPosBill() { document.getElementById('posBillCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+        function renderProducts() {
+            const db = getPitchData();
+            const grid = document.getElementById('productGrid');
+            const railSec = document.getElementById('wardrobeRailSection');
+            const keyword = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
+
+            syncSidebarAlertBadge();
+            const baseItems = (db.products || []).filter(p => matchCollectionProduct(p, db));
+            renderCollectionHero(db, baseItems);
+            renderOtherCollectionsStrip(db);
+
+            let list = baseItems.filter(p => {
+                if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
+                if (collectionSubFilter === 'promo') return Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo;
+                if (collectionSubFilter === 'in_stock') return Number(p.stock || 0) > 0;
+                return true;
+            });
+
+            if (currentSort === 'price_asc') list.sort((a, b) => getEffectiveSellPrice(a) - getEffectiveSellPrice(b));
+            else if (currentSort === 'price_desc') list.sort((a, b) => getEffectiveSellPrice(b) - getEffectiveSellPrice(a));
+            else if (currentSort === 'rating') list.sort((a, b) => getProductRatingStats(b).avg - getProductRatingStats(a).avg);
+            else if (currentSort === 'discount') list.sort((a, b) => Number(b.discountPercent || 0) - Number(a.discountPercent || 0));
+
+            if (posViewMode === 'rail') {
+                grid.classList.add('d-none');
+                railSec.classList.remove('d-none');
+                renderWardrobeRail(list);
+                return;
+            }
+            stopWardrobePhysics();
+            railSec.classList.add('d-none');
+            grid.classList.remove('d-none');
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="card card-custom p-5 text-center text-muted">
+                            <i class="bi bi-box2 fs-1 mb-2 text-dark"></i>
+                            <h6 class="fw-bold text-dark mb-1">CHƯA CÓ SẢN PHẨM NÀO TRONG "${escapeHtml(getCollectionTitle())}"</h6>
+                            <div class="small mb-3">${canManage('pos') ? 'Bấm nút bên dưới để thêm sản phẩm đầu tiên vào bộ sưu tập này.' : 'Bộ sưu tập đang được cập nhật sản phẩm mới!'}</div>
+                            <div class="d-flex justify-content-center flex-wrap gap-2">
+                                ${canManage('pos') ? `<button type="button" class="btn btn-pitch btn-sm px-3" onclick="openAddProductForThisCollection()"><i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm</button>` : ''}
+                                <a href="pos-products.html" class="btn btn-outline-dark btn-sm px-3">← Quay lại Cửa hàng chính</a>
+                            </div>
+                        </div>
+                    </div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => buildProductCardHtml(p)).join('');
+        }
+
+        function applyCollectionRoleUI() {
+            syncCartPanelRoleUI();
+            if (colParamView === 'rail') {
+                posViewMode = 'rail';
+                document.getElementById('btnViewGrid')?.classList.remove('active');
+                document.getElementById('btnViewRail')?.classList.add('active');
+            }
+            renderCategoryBar();
+            renderCustomerAndVoucherOptions();
+            renderProducts();
+            renderCart();
+            updateNavBadges(false);
+            syncStickyPositions();
+        }
+
+        window.onShopDataChanged = renderProducts;
+        window.onAuthStateChanged = applyCollectionRoleUI;
+
+        ensureShopModals();
+        applyCollectionRoleUI();
+    </script>
+</body>
+</html>

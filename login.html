@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
         .login-banner {
-            background: radial-gradient(circle at 20% 20%, #16A34A 0%, #065F46 45%, #0F172A 100%);
+            background: #000000;
             min-height: 100vh;
             color: #fff;
             position: relative;
@@ -21,7 +21,7 @@
             width: 420px;
             height: 420px;
             border-radius: 50%;
-            background: rgba(34, 197, 94, 0.14);
+            background: rgba(255, 255, 255, 0.05);
             bottom: -140px;
             right: -120px;
             pointer-events: none;
@@ -65,14 +65,14 @@
             transition: all 0.2s ease;
         }
         .btn-info-circle:hover {
-            background: #16A34A;
-            border-color: #16A34A;
+            background: #000000;
+            border-color: #000000;
             color: #fff;
             transform: scale(1.08);
         }
         .form-control:focus {
-            border-color: #16A34A;
-            box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.15);
+            border-color: #000000;
+            box-shadow: 0 0 0 1px #000000;
         }
     </style>
 </head>
@@ -231,6 +231,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div id="regModalAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Họ và tên</label>
                         <input type="text" id="regFullName" class="form-control" placeholder="VD: Nguyễn Văn An" required>
@@ -270,6 +271,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div id="forgotModalAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Email / SĐT đã đăng ký</label>
                         <input type="text" id="forgotUsername" class="form-control form-control-sm" placeholder="khachhang@openpitch.vn" required>
@@ -390,7 +392,7 @@
             const password = document.getElementById("regPassword").value;
 
             if (accounts.some(a => a.username.toLowerCase() === username || (phone && a.phone === phone))) {
-                alert("Email hoặc Số điện thoại này đã tồn tại trong hệ thống!");
+                const ra = document.getElementById("regModalAlert"); ra.innerText = "Email hoặc Số điện thoại này đã tồn tại trong hệ thống!"; ra.classList.remove("d-none");
                 return;
             }
 
@@ -412,6 +414,7 @@
 
             document.getElementById("loginUsername").value = username;
             document.getElementById("loginPassword").value = password;
+            document.getElementById("regModalAlert").classList.add("d-none");
             bootstrap.Modal.getInstance(document.getElementById("registerModal")).hide();
             e.target.reset();
             showAlert("Đăng ký tài khoản Khách hàng thành công! Bạn có thể bấm Đăng nhập ngay.", "success");
@@ -425,7 +428,7 @@
 
             const acc = accounts.find(a => a.username.toLowerCase() === target || a.phone === target);
             if (!acc) {
-                alert("Không tìm thấy tài khoản này trong hệ thống!");
+                const fa = document.getElementById("forgotModalAlert"); fa.innerText = "Không tìm thấy tài khoản này trong hệ thống!"; fa.classList.remove("d-none");
                 return;
             }
 
@@ -433,6 +436,7 @@
             saveSystemAccounts(accounts);
             renderQuickAccounts();
 
+            document.getElementById("forgotModalAlert").classList.add("d-none");
             bootstrap.Modal.getInstance(document.getElementById("forgotModal")).hide();
             e.target.reset();
             showAlert("Đã cập nhật mật khẩu mới thành công!", "success");

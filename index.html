@@ -230,13 +230,21 @@
 
         function editOpeningFund() {
             const db = getPitchData();
-            const val = prompt("Nhập số dư quỹ tiền mặt đầu kỳ trước khi dùng phần mềm (VNĐ):", db.openingCashFund || 0);
-            if (val !== null && val.trim() !== '' && !isNaN(val) && Number(val) >= 0) {
-                db.openingCashFund = Number(val);
-                savePitchData(db);
-                renderDashboard();
-                showToast("Đã cập nhật số dư quỹ đầu kỳ!", "success");
-            }
+            opPrompt({
+                title: "Cập nhật Quỹ tiền mặt đầu kỳ",
+                message: "Nhập số dư quỹ tiền mặt đầu kỳ trước khi dùng phần mềm (VNĐ):",
+                defaultValue: db.openingCashFund || 0,
+                inputType: "number",
+                min: 0,
+                confirmText: "Lưu số dư"
+            }).then(val => {
+                if (val !== null && val !== '' && !isNaN(val) && Number(val) >= 0) {
+                    db.openingCashFund = Number(val);
+                    savePitchData(db);
+                    renderDashboard();
+                    showToast("Đã cập nhật số dư quỹ đầu kỳ!", "success");
+                }
+            });
         }
 
         function renderDashboard() {

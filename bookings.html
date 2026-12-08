@@ -8,52 +8,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
-        .schedule-table th, .schedule-table td {
-            vertical-align: top;
-            min-width: 190px;
-        }
-        .time-col {
-            min-width: 140px !important;
-            width: 140px;
-            background-color: #F8FAFC;
-        }
-        .slot-empty {
-            border: 1.5px dashed #CBD5E1;
-            border-radius: 10px;
-            padding: 12px 8px;
-            text-align: center;
-            color: #64748B;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .slot-empty:hover {
-            border-color: #16A34A;
-            background-color: #F0FDF4;
-            color: #15803D;
-        }
-        .booking-card {
-            border-radius: 10px;
-            padding: 10px 12px;
-            cursor: pointer;
-            border-left: 4px solid;
-            transition: transform 0.12s ease;
-            margin-bottom: 6px;
-        }
-        .booking-card:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-        }
-        .booking-booked { background: #E0F2FE; border-color: #0284C7; }
-        .booking-playing { background: #DCFCE7; border-color: #16A34A; }
-        .booking-tournament { background: #FEF3C7; border-color: #D97706; }
-        .slot-maintenance {
-            background: #F1F5F9;
-            border-radius: 10px;
-            padding: 14px 8px;
-            text-align: center;
-            color: #94A3B8;
-            font-size: 0.8rem;
-        }
+        .schedule-table th, .schedule-table td { vertical-align: top; min-width: 190px; }
+        .time-col { min-width: 140px !important; width: 140px; }
+        .slot-empty { padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+        .booking-card { padding: 10px 12px; cursor: pointer; border-left: 4px solid #000000; transition: transform 0.12s ease; margin-bottom: 6px; }
+        .booking-card:hover { transform: translateY(-1px); }
+        .slot-maintenance { padding: 14px 8px; text-align: center; font-size: 0.8rem; }
     </style>
 </head>
 <body>
@@ -622,13 +582,21 @@
 
         function deleteBooking() {
             const id = document.getElementById('bkId').value;
-            if (!id || !confirm('Bạn chắc chắn muốn hủy lịch đặt sân này?')) return;
-            const db = getPitchData();
-            db.bookings = db.bookings.filter(b => b.id !== id);
-            savePitchData(db);
-            bookingModal.hide();
-            renderSchedule();
-            showToast(`Đã hủy lịch đặt #${id}.`, 'info');
+            if (!id) return;
+            opConfirm({
+                title: 'Hủy lịch đặt sân',
+                message: `Bạn chắc chắn muốn hủy lịch đặt sân #${id}?`,
+                confirmText: 'Hủy lịch',
+                danger: true
+            }).then(ok => {
+                if (!ok) return;
+                const db = getPitchData();
+                db.bookings = db.bookings.filter(b => b.id !== id);
+                savePitchData(db);
+                bookingModal.hide();
+                renderSchedule();
+                showToast(`Đã hủy lịch đặt #${id}.`, 'info');
+            });
         }
 
         function applyBookingsRoleUI() {
