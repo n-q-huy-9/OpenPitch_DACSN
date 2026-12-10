@@ -178,6 +178,10 @@ function getSystemAccounts() {
 
 function saveSystemAccounts(list) {
     window.__OPENPITCH_MEM_ACCOUNTS = list;
+    if (typeof safeSetLocalStorage === "function") {
+        safeSetLocalStorage("OPENPITCH_ACCOUNTS", list);
+        return;
+    }
     try {
         localStorage.setItem("OPENPITCH_ACCOUNTS", JSON.stringify(list));
     } catch (e) {}
@@ -635,40 +639,40 @@ function applyRoleBasedSidebar() {
             items.push({ href: "tournaments.html", icon: "bi-trophy", label: "Giải đấu phong trào" });
         }
 
-    // Hiển thị hộp Cửa hàng / Bộ chuyển cửa hàng trên Sidebar
-    const existingStoreBox = sidebar.querySelector("#sidebarStoreBox");
-    if (existingStoreBox) existingStoreBox.remove();
+        // Hiển thị hộp Cửa hàng / Bộ chuyển cửa hàng trên Sidebar
+        const existingStoreBox = sidebar.querySelector("#sidebarStoreBox");
+        if (existingStoreBox) existingStoreBox.remove();
 
-    const activeStore = getActiveStoreInfo();
-    const allStores = getAllStores();
-    const storeBox = document.createElement("div");
-    storeBox.id = "sidebarStoreBox";
-    storeBox.className = "px-2 py-2 mb-3 rounded-3";
-    storeBox.style.cssText = "background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);";
+        const activeStore = getActiveStoreInfo();
+        const allStores = getAllStores();
+        const storeBox = document.createElement("div");
+        storeBox.id = "sidebarStoreBox";
+        storeBox.className = "px-2 py-2 mb-3 rounded-3";
+        storeBox.style.cssText = "background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);";
 
-    if (role === "admin") {
-        storeBox.innerHTML = `
-            <div class="text-secondary" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                <i class="bi bi-shop text-success me-1"></i>Cửa hàng của bạn (Dữ liệu riêng)
-            </div>
-            <div class="text-white fw-bold small text-truncate mt-1" title="${activeStore.name}">${activeStore.name}</div>
-        `;
-    } else {
-        const visibleStores = role === "super_admin" ? allStores : allStores.filter(s => s.active);
-        const labelTxt = role === "super_admin" ? "Không gian dữ liệu đang xem" : "Chọn Cụm sân / Cửa hàng";
-        storeBox.innerHTML = `
-            <label class="text-secondary d-block mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                <i class="bi bi-buildings text-success me-1"></i>${labelTxt}
-            </label>
-            <select class="form-select form-select-sm bg-dark text-white border-secondary" style="font-size: 0.78rem;" onchange="switchActiveTenant(this.value)">
-                ${visibleStores.map(s => `<option value="${s.tenantId}" ${s.tenantId === activeStore.tenantId ? 'selected' : ''}>${s.isMain ? '★ ' : '🏪 '}${s.name}${!s.active ? ' (Đã khóa)' : ''}</option>`).join("")}
-            </select>
-        `;
-    }
+        if (role === "admin") {
+            storeBox.innerHTML = `
+                <div class="text-secondary" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="bi bi-shop text-success me-1"></i>Cửa hàng của bạn (Dữ liệu riêng)
+                </div>
+                <div class="text-white fw-bold small text-truncate mt-1" title="${activeStore.name}">${activeStore.name}</div>
+            `;
+        } else {
+            const visibleStores = role === "super_admin" ? allStores : allStores.filter(s => s.active);
+            const labelTxt = role === "super_admin" ? "Không gian dữ liệu đang xem" : "Chọn Cụm sân / Cửa hàng";
+            storeBox.innerHTML = `
+                <label class="text-secondary d-block mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="bi bi-buildings text-success me-1"></i>${labelTxt}
+                </label>
+                <select class="form-select form-select-sm bg-dark text-white border-secondary" style="font-size: 0.78rem;" onchange="switchActiveTenant(this.value)">
+                    ${visibleStores.map(s => `<option value="${s.tenantId}" ${s.tenantId === activeStore.tenantId ? 'selected' : ''}>${s.isMain ? '★ ' : '🏪 '}${s.name}${!s.active ? ' (Đã khóa)' : ''}</option>`).join("")}
+                </select>
+            `;
+        }
 
-    if (brandLink && brandLink.parentNode === sidebar) {
-        brandLink.insertAdjacentElement("afterend", storeBox);
-    }
+        if (brandLink && brandLink.parentNode === sidebar) {
+            brandLink.insertAdjacentElement("afterend", storeBox);
+        }
 
         navList.innerHTML = items.map(it => {
             const isShopSubpage = (currentFile === "collection.html" || currentFile === "product.html") && it.href === "pos-products.html";
@@ -785,10 +789,22 @@ function openLogoUploader() {
         input.addEventListener("change", (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageToDataURL(file, 256, 0.88, (dataUrl) => {
-                localStorage.setItem("OPENPITCH_CUSTOM_LOGO", dataUrl);
-                syncBrandLogo();
-                showToast("Đã cập nhật logo openPitch mới cho toàn bộ hệ thống!", "success");
+            compressImageToDataURL(file, 256, 0.82, (dataUrl) => {
+                const saved = typeof safeSetLocalStorage === "function"
+                    ? safeSetLocalStorage("OPENPITCH_CUSTOM_LOGO", dataUrl)
+                    : (() => {
+                        try {
+                            localStorage.setItem("OPENPITCH_CUSTOM_LOGO", dataUrl);
+                            return true;
+                        } catch (err) {
+                            showToast("Bộ nhớ trình duyệt đã đầy, không thể lưu logo mới!", "danger");
+                            return false;
+                        }
+                    })();
+                if (saved) {
+                    syncBrandLogo();
+                    showToast("Đã cập nhật logo openPitch mới cho toàn bộ hệ thống!", "success");
+                }
             });
             e.target.value = "";
         });
@@ -810,27 +826,49 @@ function handleProductImgError(imgEl, iconClass, isThumb = false) {
     imgEl.replaceWith(fallback);
 }
 
-function compressImageToDataURL(file, maxWidth = 480, quality = 0.82, callback) {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
+// Nén ảnh tối ưu dung lượng (ưu tiên WebP, tự fallback về JPEG nền trắng)
+function compressImageToDataURL(file, maxWidth = 640, quality = 0.75, callback) {
+    if (typeof compressImageForStorage === "function") {
+        compressImageForStorage(file, maxWidth, quality)
+            .then(dataUrl => {
+                if (typeof callback === "function") callback(dataUrl);
+            })
+            .catch(() => {
+                showToast("Không thể đọc tệp ảnh này, vui lòng chọn file ảnh hợp lệ!", "danger");
+            });
+        return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let dataUrl = canvas.toDataURL("image/webp", quality);
+        if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.src = ev.target.result;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        if (typeof callback === "function") callback(dataUrl);
     };
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        showToast("Không thể đọc tệp ảnh này, vui lòng chọn file ảnh hợp lệ!", "danger");
+    };
+    img.src = objectUrl;
 }
 
 function syncSidebarUserSession() {

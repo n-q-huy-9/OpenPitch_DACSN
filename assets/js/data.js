@@ -118,10 +118,6 @@ function getDaysSince(isoDate) {
     return Math.max(0, Math.round((today - past) / (1000 * 60 * 60 * 24)));
 }
 
-// Đánh giá 3 cấp độ cảnh báo tồn kho:
-// - Đồ ăn: cảnh báo trước 1 ngày hết hạn (daysToExpiry <= 1)
-// - Nước uống / hàng khác có HSD: cảnh báo trước 15 ngày (daysToExpiry <= 15)
-// - Hàng tồn lâu / sắp lỗi thời: >= 30 ngày không phát sinh lượt bán
 // ==================== HỖ TRỢ ĐA DANH MỤC (MULTI-CATEGORY) ====================
 function getProductCategories(product) {
     if (!product) return [];
@@ -149,6 +145,10 @@ function formatProductCategories(product, sep = " • ") {
     return getProductCategories(product).join(sep);
 }
 
+// Đánh giá 3 cấp độ cảnh báo tồn kho:
+// - Đồ ăn: cảnh báo trước 1 ngày hết hạn (daysToExpiry <= 1)
+// - Nước uống / hàng khác có HSD: cảnh báo trước 15 ngày (daysToExpiry <= 15)
+// - Hàng tồn lâu / sắp lỗi thời: >= 30 ngày không phát sinh lượt bán
 function getProductStatus(product) {
     const stock = Number(product.stock || 0);
     const isFood = productHasCategory(product, "Đồ ăn");
@@ -340,7 +340,6 @@ function buildDefaultData() {
 }
 
 // Khởi tạo dữ liệu TRỐNG HOÀN TOÀN cho mỗi cửa hàng / cụm sân Admin mới tạo
-// (Đầy đủ tính năng: Lịch sân, Sân bóng, POS, Kho, Doanh thu, Giải đấu — nhưng 0 dữ liệu)
 function buildEmptyTenantData(storeName = "Cửa hàng mới") {
     const template = buildDefaultData();
     return {
@@ -395,6 +394,120 @@ function getActiveStoreNameSafe(tenantId) {
         if (info && info.name) return info.name;
     }
     return tenantId === "main" ? "openPitch (Hệ thống chính)" : "Cửa hàng mới";
+}
+
+// ==================== TIỆN ÍCH NÉN ẢNH & BẢO VỆ LOCALSTORAGE ====================
+function getLocalStorageUsageKB() {
+    try {
+        let totalBytes = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || "";
+            const v = localStorage.getItem(k) || "";
+            totalBytes += (k.length + v.length) * 2;
+        }
+        return Math.round(totalBytes / 1024);
+    } catch (e) {
+        return 0;
+    }
+}
+
+/**
+ * Lưu dữ liệu an toàn vào localStorage, cảnh báo sớm khi gần đầy và bắt QuotaExceededError
+ */
+function safeSetLocalStorage(key, value, options = {}) {
+    const warnThresholdKB = options.warnThresholdKB || 4096;
+    const silent = Boolean(options.silent);
+
+    try {
+        const serialized = typeof value === "string" ? value : JSON.stringify(value);
+        const itemSizeKB = Math.round(new Blob([serialized]).size / 1024);
+
+        localStorage.setItem(key, serialized);
+
+        const totalUsageKB = getLocalStorageUsageKB();
+        if (!silent && (itemSizeKB > warnThresholdKB || totalUsageKB > warnThresholdKB)) {
+            console.warn(`[openPitch] Dung lượng localStorage đang cao (~${totalUsageKB} KB / ~5120 KB).`);
+            if (!window.__OPENPITCH_QUOTA_WARNED && typeof showToast === "function") {
+                window.__OPENPITCH_QUOTA_WARNED = true;
+                showToast(
+                    `Bộ nhớ trình duyệt đang cao (~${totalUsageKB} KB / 5MB). Nên dùng ảnh tĩnh (assets/img/...) để tránh đầy bộ nhớ.`,
+                    "warning"
+                );
+            }
+        }
+        return true;
+    } catch (err) {
+        const isQuotaError = Boolean(
+            err &&
+            (err.name === "QuotaExceededError" ||
+                err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+                err.code === 22 ||
+                err.code === 1014)
+        );
+
+        if (!silent) {
+            if (isQuotaError) {
+                const msg = options.quotaMessage ||
+                    "Bộ nhớ trình duyệt (localStorage ~5MB) đã đầy nên không thể lưu thêm dữ liệu/ảnh.\n" +
+                    "Hãy dùng ảnh đường dẫn tĩnh (assets/img/...) hoặc xóa bớt ảnh nặng rồi thử lại.";
+                if (typeof showToast === "function") {
+                    showToast("Bộ nhớ trình duyệt (~5MB) đã đầy! Hãy dùng ảnh trong assets/img/ hoặc xóa bớt ảnh nặng.", "danger");
+                }
+                alert(msg);
+            } else {
+                console.error("[openPitch] Lỗi lưu dữ liệu:", err);
+            }
+        }
+        return false;
+    }
+}
+
+/**
+ * Nén và thu gọn ảnh bằng <canvas> trước khi lưu localStorage
+ * Ưu tiên WebP, tự động fallback về JPEG nền trắng nếu trình duyệt không hỗ trợ xuất WebP
+ */
+function compressImageForStorage(file, maxWidth = 800, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Ưu tiên WebP để dung lượng nhẹ nhất
+            let dataUrl = canvas.toDataURL("image/webp", quality);
+
+            // Fallback về JPEG nếu trình duyệt không hỗ trợ xuất WebP từ canvas
+            if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+
+            resolve(dataUrl);
+        };
+
+        img.onerror = (err) => {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+        };
+
+        img.src = objectUrl;
+    });
 }
 
 function getPitchData(forceTenantId = null) {
@@ -453,7 +566,7 @@ function getPitchData(forceTenantId = null) {
             fresh = buildEmptyTenantData(getActiveStoreNameSafe(tenantId));
         }
         window.__OPENPITCH_MEM_DBS[tenantId] = fresh;
-        try { localStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {}
+        safeSetLocalStorage(storageKey, fresh, { silent: true });
         return fresh;
     }
 
@@ -550,7 +663,7 @@ function getPitchData(forceTenantId = null) {
 
     window.__OPENPITCH_MEM_DBS[tenantId] = parsed;
     if (migrated) {
-        try { localStorage.setItem(storageKey, JSON.stringify(parsed)); } catch (e) {}
+        safeSetLocalStorage(storageKey, parsed, { silent: true });
     }
     return parsed;
 }
@@ -560,15 +673,13 @@ function savePitchData(data, forceTenantId = null) {
     const storageKey = getTenantStorageKey(tenantId);
     if (!window.__OPENPITCH_MEM_DBS) window.__OPENPITCH_MEM_DBS = {};
     window.__OPENPITCH_MEM_DBS[tenantId] = data;
-    try {
-        localStorage.setItem(storageKey, JSON.stringify(data));
-        return true;
-    } catch (err) {
-        if (typeof showToast === "function") {
-            showToast("Đã lưu tạm trong phiên hiện tại (Bộ nhớ trình duyệt đã đầy dung lượng ảnh).", "warning");
-        }
-        return true;
-    }
+
+    return safeSetLocalStorage(storageKey, data, {
+        warnThresholdKB: 4096,
+        quotaMessage:
+            "Bộ nhớ trình duyệt (localStorage ~5MB) đã đầy nên không thể lưu thêm dữ liệu/ảnh.\n" +
+            "Hãy chuyển ảnh sang thư mục assets/img/... hoặc xóa bớt ảnh nặng rồi thử lại."
+    });
 }
 
 // Đọc nhanh thống kê quy mô của 1 cửa hàng bất kỳ (hiển thị trong bảng quản lý của Chủ web)
@@ -749,9 +860,7 @@ function loadSharedCart(forceTenantId = null) {
 }
 
 function saveSharedCart(cartList, forceTenantId = null) {
-    try {
-        localStorage.setItem(getCartStorageKey(forceTenantId), JSON.stringify(cartList || []));
-    } catch (e) {}
+    safeSetLocalStorage(getCartStorageKey(forceTenantId), cartList || [], { silent: true });
     window.dispatchEvent(new CustomEvent("openpitch:cart-updated", { detail: { cart: cartList || [] } }));
 }
 
