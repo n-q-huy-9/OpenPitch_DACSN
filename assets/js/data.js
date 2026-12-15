@@ -118,6 +118,191 @@ function getDaysSince(isoDate) {
     return Math.max(0, Math.round((today - past) / (1000 * 60 * 60 * 24)));
 }
 
+// ==================== TIỆN ÍCH DÙNG CHUNG (ID DUY NHẤT, CHỐNG HTML INJECTION) ====================
+// ID cũ dạng "NK" + 3 số cuối của Date.now() rất dễ trùng (chỉ 1000 giá trị) -> findIndex/filter nhầm bản ghi.
+let __opIdSeq = 0;   // bộ đếm theo phiên: đảm bảo không trùng dù sinh nhiều ID trong cùng 1 mili-giây
+function genId(prefix = "ID") {
+    const t = Date.now().toString(36).toUpperCase();
+    const r = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const s = (++__opIdSeq).toString(36).toUpperCase();
+    return `${prefix}${t}${r}${s}`;
+}
+
+function escapeHtml(str) {
+    return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// ==================== LÔ HÀNG & NGUYÊN TẮC FEFO (HẾT HẠN TRƯỚC - XUẤT TRƯỚC) ====================
+// Mỗi sản phẩm có mảng lots: { lotId, qty, expiryDate, costPrice, importDate, supplierId }
+// - product.stock       = tổng qty các lô (luôn đồng bộ, các trang cũ vẫn đọc stock như bình thường)
+// - product.expiryDate  = HSD của lô còn hàng gần hết hạn nhất (dùng để hiển thị)
+// - Lô không có HSD (expiryDate = "") luôn được xuất sau cùng.
+function isLotExpired(lot) {
+    return Boolean(lot && lot.expiryDate) && getDaysUntil(lot.expiryDate) < 0;
+}
+
+function sortLotsFEFO(lots) {
+    return [...(lots || [])].sort((a, b) => {
+        const ea = a.expiryDate || "9999-12-31";
+        const eb = b.expiryDate || "9999-12-31";
+        if (ea !== eb) return ea < eb ? -1 : 1;
+        const ia = a.importDate || "";
+        const ib = b.importDate || "";
+        if (ia !== ib) return ia < ib ? -1 : 1;
+        return String(a.lotId).localeCompare(String(b.lotId));
+    });
+}
+
+// Dữ liệu cũ chưa có lô: tạo "lô tồn đầu kỳ" từ tồn kho + HSD hiện có (không bịa lịch sử lô)
+function buildLegacyLots(p) {
+    const q = Math.max(0, Math.floor(Number(p && p.stock) || 0));
+    if (q <= 0) return [];
+    return [{
+        lotId: "LOT-OPEN-" + p.id,
+        qty: q,
+        expiryDate: p.expiryDate || "",
+        costPrice: Number(p.costPrice) || 0,
+        importDate: "",
+        supplierId: p.supplierId || ""
+    }];
+}
+
+// Chỉ đọc (không ghi vào sản phẩm) - dùng cho getProductStatus / hiển thị
+function getProductLotsView(p) {
+    if (p && Array.isArray(p.lots)) return p.lots;
+    return buildLegacyLots(p);
+}
+
+function syncProductFromLots(p) {
+    p.lots = (p.lots || []).filter(l => Number(l.qty) > 0);
+    p.stock = p.lots.reduce((s, l) => s + Number(l.qty), 0);
+    const withExp = sortLotsFEFO(p.lots).filter(l => l.expiryDate);
+    p.expiryDate = withExp.length > 0 ? withExp[0].expiryDate : "";
+    return p;
+}
+
+function ensureProductLots(p) {
+    if (!p) return [];
+    if (!Array.isArray(p.lots)) {
+        p.lots = buildLegacyLots(p);
+        syncProductFromLots(p);
+    }
+    return p.lots;
+}
+
+// Đối soát: nếu ai đó sửa p.stock trực tiếp (code cũ) thì ép lô khớp lại để không lệch số liệu
+function reconcileProductLots(p) {
+    if (!Array.isArray(p.lots)) return false;
+    const sum = p.lots.reduce((s, l) => s + Math.max(0, Number(l.qty) || 0), 0);
+    const stock = Math.max(0, Math.floor(Number(p.stock) || 0));
+    if (sum === stock) return false;
+    if (stock > sum) {
+        p.lots.push({ lotId: "LOT-ADJ-" + Date.now().toString(36).toUpperCase(), qty: stock - sum, expiryDate: "", costPrice: Number(p.costPrice) || 0, importDate: getTodayISO(), supplierId: p.supplierId || "" });
+    } else {
+        let over = sum - stock;
+        sortLotsFEFO(p.lots).reverse().forEach(l => {
+            if (over <= 0) return;
+            const cut = Math.min(l.qty, over);
+            l.qty -= cut;
+            over -= cut;
+        });
+    }
+    syncProductFromLots(p);
+    return true;
+}
+
+function migrateDbLots(db) {
+    let changed = false;
+    (db.products || []).forEach(p => {
+        if (!Array.isArray(p.lots)) { ensureProductLots(p); changed = true; }
+        else if (reconcileProductLots(p)) changed = true;
+    });
+    return changed;
+}
+
+function getSellableStock(p) {
+    return getProductLotsView(p)
+        .filter(l => Number(l.qty) > 0 && !isLotExpired(l))
+        .reduce((s, l) => s + Number(l.qty), 0);
+}
+
+function getExpiredStock(p) {
+    return getProductLotsView(p)
+        .filter(l => Number(l.qty) > 0 && isLotExpired(l))
+        .reduce((s, l) => s + Number(l.qty), 0);
+}
+
+// Nhập thêm 1 lô mới (không ghi đè HSD của các lô cũ)
+function addStockLot(p, { qty, expiryDate = "", costPrice = 0, supplierId = "", importDate = null, lotId = null }) {
+    ensureProductLots(p);
+    const lot = {
+        lotId: lotId || genId("LOT"),
+        qty: Math.max(0, Math.floor(Number(qty) || 0)),
+        expiryDate: expiryDate || "",
+        costPrice: Number(costPrice) || 0,
+        importDate: importDate || getTodayISO(),
+        supplierId: supplierId || ""
+    };
+    p.lots.push(lot);
+    syncProductFromLots(p);
+    return lot;
+}
+
+// Xuất kho theo FEFO. Mặc định chỉ lấy lô CÒN HẠN (bán hàng); includeExpired=true khi xuất hủy / kiểm kê.
+function consumeStockFEFO(p, qty, opts = {}) {
+    const need0 = Math.floor(Number(qty) || 0);
+    ensureProductLots(p);
+    const pool = sortLotsFEFO(p.lots).filter(l => Number(l.qty) > 0 && (opts.includeExpired || !isLotExpired(l)));
+    const available = pool.reduce((s, l) => s + Number(l.qty), 0);
+    if (need0 <= 0) return { ok: false, reason: "qty", available, consumed: [], cost: 0, avgCost: 0 };
+    if (available < need0) return { ok: false, reason: "insufficient", available, consumed: [], cost: 0, avgCost: 0 };
+
+    let need = need0;
+    const consumed = [];
+    for (const lot of pool) {
+        if (need <= 0) break;
+        const take = Math.min(Number(lot.qty), need);
+        lot.qty = Number(lot.qty) - take;
+        need -= take;
+        consumed.push({ lotId: lot.lotId, qty: take, expiryDate: lot.expiryDate || "", costPrice: Number(lot.costPrice) || 0 });
+    }
+    syncProductFromLots(p);
+    const cost = consumed.reduce((s, c) => s + c.qty * c.costPrice, 0);
+    return { ok: true, consumed, cost, avgCost: Math.round(cost / need0) };
+}
+
+// Xuất hủy toàn bộ lô đã hết hạn của 1 sản phẩm -> trả về số lượng + giá trị hao hụt
+function disposeExpiredLots(p) {
+    ensureProductLots(p);
+    let qty = 0;
+    let cost = 0;
+    p.lots.forEach(l => {
+        if (Number(l.qty) > 0 && isLotExpired(l)) {
+            qty += Number(l.qty);
+            cost += Number(l.qty) * (Number(l.costPrice) || 0);
+            l.qty = 0;
+        }
+    });
+    syncProductFromLots(p);
+    return { qty, cost };
+}
+
+// Mô tả lô để hiển thị: [{ lotId, qty, expiryDate, days, state: 'expired'|'near'|'ok'|'noexp' }]
+function getLotSummary(p) {
+    const isFood = productHasCategory(p, "Đồ ăn");
+    const threshold = isFood ? 1 : 15;
+    return sortLotsFEFO(getProductLotsView(p)).filter(l => Number(l.qty) > 0).map(l => {
+        if (!l.expiryDate) return { ...l, days: null, state: "noexp" };
+        const d = getDaysUntil(l.expiryDate);
+        return { ...l, days: d, state: d < 0 ? "expired" : (d <= threshold ? "near" : "ok") };
+    });
+}
+
 // ==================== HỖ TRỢ ĐA DANH MỤC (MULTI-CATEGORY) ====================
 function getProductCategories(product) {
     if (!product) return [];
@@ -153,19 +338,39 @@ function getProductStatus(product) {
     const stock = Number(product.stock || 0);
     const isFood = productHasCategory(product, "Đồ ăn");
     const isLowStock = stock <= Number(product.minStock || 0);
-    const daysToExpiry = getDaysUntil(product.expiryDate);
     const expiryThreshold = isFood ? 1 : 15;
 
-    const isExpired = daysToExpiry !== null && daysToExpiry < 0 && stock > 0;
-    const isNearExpiry = daysToExpiry !== null && daysToExpiry >= 0 && daysToExpiry <= expiryThreshold && stock > 0;
+    // Xét HSD theo từng lô (FEFO): lô gần hết hạn nhất quyết định cảnh báo
+    const lots = getProductLotsView(product).filter(l => Number(l.qty) > 0);
+    let expiredQty = 0;
+    let nearExpiryQty = 0;
+    let daysToExpiry = null;
+    let nearestLot = null;
+    lots.forEach(l => {
+        if (!l.expiryDate) return;
+        const d = getDaysUntil(l.expiryDate);
+        if (daysToExpiry === null || d < daysToExpiry) { daysToExpiry = d; nearestLot = l; }
+        if (d < 0) expiredQty += Number(l.qty);
+        else if (d <= expiryThreshold) nearExpiryQty += Number(l.qty);
+    });
+
+    const isExpired = expiredQty > 0;
+    const isNearExpiry = nearExpiryQty > 0;
     const isFoodUrgent = isFood && (isNearExpiry || isExpired);
 
-    const daysSinceSold = getDaysSince(product.lastSoldDate);
+    // Hàng chưa từng bán: tính từ ngày nhập lô cũ nhất để vẫn bị cảnh báo "tồn lâu"
+    let lastSold = product.lastSoldDate || "";
+    if (!lastSold) {
+        const imported = lots.map(l => l.importDate).filter(Boolean).sort();
+        lastSold = imported[0] || "";
+    }
+    const daysSinceSold = lastSold ? getDaysSince(lastSold) : 0;
     const isSlowMoving = daysSinceSold >= 30 && stock > 0;
 
     let expiryStatusText = "";
     if (daysToExpiry !== null) {
-        if (daysToExpiry < 0) expiryStatusText = `Đã hết hạn ${Math.abs(daysToExpiry)} ngày!`;
+        const unit = product.unit || "";
+        if (daysToExpiry < 0) expiryStatusText = `Đã hết hạn ${Math.abs(daysToExpiry)} ngày (${expiredQty} ${unit})!`;
         else if (daysToExpiry === 0) expiryStatusText = "Hết hạn hôm nay!";
         else if (daysToExpiry === 1) expiryStatusText = "Hết hạn ngày mai (còn 1 ngày)!";
         else expiryStatusText = `Còn ${daysToExpiry} ngày`;
@@ -181,6 +386,10 @@ function getProductStatus(product) {
         daysToExpiry,
         daysSinceSold,
         expiryStatusText,
+        expiredQty,
+        nearExpiryQty,
+        sellableStock: getSellableStock(product),
+        nearestLot,
         needsPromo: isNearExpiry || isSlowMoving || isExpired
     };
 }
@@ -199,6 +408,7 @@ function getInventoryAlertSummary(db) {
         lowCount: lowItems.length,
         expiryCount: expiryItems.length,
         foodUrgentCount: foodUrgentItems.length,
+        expiredCount: enriched.filter(x => x.st.isExpired).length,
         slowCount: slowItems.length,
         foodUrgentItems,
         alertItems
@@ -542,6 +752,7 @@ function getPitchData(forceTenantId = null) {
 
         if (needSync) {
             const cloned = JSON.parse(JSON.stringify(savedSnapshot));
+            migrateDbLots(cloned);
             window.__OPENPITCH_MEM_DBS[tenantId] = cloned;
             try {
                 localStorage.setItem(storageKey, JSON.stringify(cloned));
@@ -565,6 +776,7 @@ function getPitchData(forceTenantId = null) {
         } else {
             fresh = buildEmptyTenantData(getActiveStoreNameSafe(tenantId));
         }
+        migrateDbLots(fresh);
         window.__OPENPITCH_MEM_DBS[tenantId] = fresh;
         safeSetLocalStorage(storageKey, fresh, { silent: true });
         return fresh;
@@ -661,6 +873,7 @@ function getPitchData(forceTenantId = null) {
         });
     });
 
+    if (migrateDbLots(parsed)) migrated = true;
     window.__OPENPITCH_MEM_DBS[tenantId] = parsed;
     if (migrated) {
         safeSetLocalStorage(storageKey, parsed, { silent: true });
@@ -731,6 +944,13 @@ function getBookingPrice(db, booking) {
     return (slot && slot.isPeak) ? Number(pitch.peakPrice) : Number(pitch.normalPrice);
 }
 
+// Tiền thực thu của 1 lịch sân: đã thanh toán = toàn bộ; chưa thanh toán = tiền đặt cọc (tối đa bằng giá ca)
+function getBookingCollected(db, booking) {
+    const price = getBookingPrice(db, booking);
+    if (booking.paid) return price;
+    return Math.min(price, Math.max(0, Number(booking.deposit) || 0));
+}
+
 function getBookingTimeLabel(db, booking) {
     if (booking.startTime && booking.endTime) {
         return `${booking.startTime} - ${booking.endTime}`;
@@ -789,7 +1009,7 @@ function getPosOrderTotal(db, order) {
 
 function getImportLogCost(db, log) {
     if (log.type !== "IMPORT") return 0;
-    const prod = db.products.find(p => p.name === log.productName);
+    const prod = db.products.find(p => (log.productId && p.id === log.productId) || p.name === log.productName);
     const unitCost = log.costPrice !== undefined
         ? Number(log.costPrice)
         : (prod ? Number(prod.costPrice) : 0);

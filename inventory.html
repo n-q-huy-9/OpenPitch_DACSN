@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Kho Hàng & Nhà Cung Cấp - openPitch</title>
+    <title>Quản Lý Kho Hàng &amp; Nhà Cung Cấp - openPitch</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/style.css">
@@ -13,7 +13,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar d-flex flex-column p-3">
         <a href="index.html" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
-            <div class="bg-success rounded-3 p-2 d-flex align-items-center justify-content-center">
+            <div class="bg-success p-2 d-flex align-items-center justify-content-center">
                 <i class="bi bi-dribbble fs-4 text-white"></i>
             </div>
             <div>
@@ -30,15 +30,15 @@
             <li class="nav-item">
                 <a href="inventory.html" class="nav-link active d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-box-seam me-2"></i> Quản lý kho hàng</span>
-                    <span class="badge bg-danger rounded-pill" id="sidebarAlertCount">0</span>
+                    <span class="badge bg-danger" id="sidebarAlertCount">0</span>
                 </a>
             </li>
             <li class="nav-item"><a href="tournaments.html" class="nav-link"><i class="bi bi-trophy"></i> Quản lý giải đấu</a></li>
         </ul>
 
-        <div class="p-3 rounded-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
+        <div class="p-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
             <div class="d-flex align-items-center gap-2 text-white">
-                <i class="bi bi-person-circle fs-4 text-success"></i>
+                <i class="bi bi-person-circle fs-4"></i>
                 <div class="small text-truncate">
                     <div class="fw-semibold text-truncate" id="sidebarUserName">Chủ sân Quốc Huy</div>
                     <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chủ sân</span>
@@ -58,13 +58,13 @@
                 <small class="text-muted">Nhập hàng từ NCC, theo dõi HSD (đồ ăn báo trước 1 ngày), tồn lâu lỗi thời &amp; xả kho</small>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a href="pos-products.html?openPromo=food" class="btn btn-outline-warning text-dark btn-sm px-3 fw-semibold">
+                <a href="pos-products.html?openPromo=food" class="btn btn-warning btn-sm px-3 fw-semibold">
                     <i class="bi bi-tags-fill me-1"></i> Chọn món khuyến mãi
                 </a>
-                <button class="btn btn-outline-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#supplierModal">
+                <button type="button" class="btn btn-outline-dark btn-sm px-3" data-bs-toggle="modal" data-bs-target="#supplierModal">
                     <i class="bi bi-truck me-1"></i> + Thêm Nhà cung cấp
                 </button>
-                <button class="btn btn-pitch btn-sm px-3 py-2" onclick="openStockModal('')">
+                <button type="button" class="btn btn-pitch btn-sm px-3 py-2" onclick="openStockModal('')">
                     <i class="bi bi-box-arrow-in-down me-1"></i> Lập phiếu Nhập / Xuất kho
                 </button>
             </div>
@@ -80,7 +80,7 @@
                     <div class="card card-custom p-3 h-100">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted small mb-1">Danh mục &amp; Nhà cung cấp</p>
+                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Danh mục &amp; Nhà cung cấp</p>
                                 <h4 class="fw-bold mb-0" id="totalProductsCount">0 mặt hàng</h4>
                                 <small class="text-muted" id="totalSuppliersCount">0 nhà cung cấp</small>
                             </div>
@@ -92,9 +92,9 @@
                     <div class="card card-custom p-3 h-100">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted small mb-1">Tổng giá trị vốn tồn kho</p>
+                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Tổng giá trị vốn tồn kho</p>
                                 <h4 class="fw-bold mb-0 text-success" id="totalInventoryValue">0đ</h4>
-                                <small class="text-muted">Tính theo giá gốc (VAS 02)</small>
+                                <small class="text-muted">Tính theo giá gốc từng lô (VAS 02)</small>
                             </div>
                             <div class="icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-wallet2"></i></div>
                         </div>
@@ -104,7 +104,7 @@
                     <div class="card card-custom p-3 h-100 border-start border-danger border-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted small mb-1">Sắp hết hàng (Cần nhập)</p>
+                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Sắp hết hàng (Cần nhập)</p>
                                 <h4 class="fw-bold mb-0 text-danger" id="lowStockCardCount">0 sản phẩm</h4>
                                 <small class="text-danger">Dưới định mức tồn tối thiểu</small>
                             </div>
@@ -116,7 +116,7 @@
                     <div class="card card-custom p-3 h-100 border-start border-warning border-4">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted small mb-1">Cận HSD / Tồn lâu lỗi thời</p>
+                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Cận HSD / Tồn lâu lỗi thời</p>
                                 <h4 class="fw-bold mb-0 text-warning" id="promoNeededCardCount">0 sản phẩm</h4>
                                 <small class="text-muted">Đồ ăn ≤1n • Nước ≤15n • Tồn ≥30n</small>
                             </div>
@@ -133,12 +133,12 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="fw-bold mb-0">Danh sách Tồn kho &amp; Cảnh báo FEFO</h6>
                             <div class="d-flex flex-wrap align-items-center gap-2">
-                                <input type="text" id="invSearchInput" class="form-control form-control-sm" style="max-width: 180px;" placeholder="Tìm tên hàng..." oninput="renderInventory()">
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <button class="btn btn-outline-secondary active" onclick="setFilter('all', this)">Tất cả</button>
-                                    <button class="btn btn-outline-danger" onclick="setFilter('low', this)">Sắp hết</button>
-                                    <button class="btn btn-outline-warning text-dark" onclick="setFilter('expiry', this)">Sắp hết hạn</button>
-                                    <button class="btn btn-outline-primary" onclick="setFilter('slow', this)">Tồn lâu</button>
+                                <input type="text" id="invSearchInput" class="form-control form-control-sm" style="max-width: 185px;" placeholder="Tìm tên hàng..." oninput="renderInventory()">
+                                <div class="btn-group btn-group-sm" role="group" id="invFilterGroup">
+                                    <button type="button" class="btn btn-outline-dark active" id="fltBtnAll" onclick="setFilter('all', this)">Tất cả</button>
+                                    <button type="button" class="btn btn-outline-danger" id="fltBtnLow" onclick="setFilter('low', this)">Sắp hết</button>
+                                    <button type="button" class="btn btn-outline-warning text-dark" id="fltBtnExpiry" onclick="setFilter('expiry', this)">Sắp hết hạn</button>
+                                    <button type="button" class="btn btn-outline-primary" id="fltBtnSlow" onclick="setFilter('slow', this)">Tồn lâu</button>
                                 </div>
                             </div>
                         </div>
@@ -149,7 +149,7 @@
                                     <tr>
                                         <th>Hàng hóa / Nhà cung cấp</th>
                                         <th>Giá vốn / Bán</th>
-                                        <th>Tồn kho &amp; HSD</th>
+                                        <th>Tồn kho &amp; lô (FEFO)</th>
                                         <th>Cảnh báo &amp; KM</th>
                                         <th class="text-end">Thao tác</th>
                                     </tr>
@@ -164,8 +164,8 @@
                 <div class="col-lg-4 d-flex flex-column gap-4">
                     <div class="card card-custom p-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0"><i class="bi bi-truck text-primary me-1"></i> Danh sách Nhà cung cấp</h6>
-                            <button class="btn btn-outline-primary btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#supplierModal">+ Thêm</button>
+                            <h6 class="fw-bold mb-0"><i class="bi bi-truck me-1"></i> Danh sách Nhà cung cấp</h6>
+                            <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#supplierModal">+ Thêm</button>
                         </div>
                         <div id="suppliersListContainer"></div>
                     </div>
@@ -204,7 +204,7 @@
                             <label class="form-label small fw-semibold">Loại giao dịch kho</label>
                             <select id="stockType" class="form-select" onchange="toggleImportSection()">
                                 <option value="IMPORT">Nhập hàng từ NCC (+)</option>
-                                <option value="EXPORT">Xuất kho / Xuất hủy (-)</option>
+                                <option value="EXPORT">Xuất kho / Xuất hủy (-) — theo FEFO</option>
                             </select>
                         </div>
                         <div class="col-6">
@@ -220,7 +220,7 @@
                                 <select id="stockSupplierSelect" class="form-select"></select>
                             </div>
                             <div class="col-5">
-                                <label class="form-label small fw-semibold">Hạn sử dụng lô mới</label>
+                                <label class="form-label small fw-semibold">HSD của lô mới <span id="stockExpiryReq" class="text-danger d-none">*</span></label>
                                 <input type="date" id="stockExpiryDate" class="form-control">
                             </div>
                         </div>
@@ -234,6 +234,8 @@
                             </div>
                         </div>
                     </div>
+
+                    <div id="stockLotHint" class="small text-muted border p-2 mb-3 bg-light"></div>
 
                     <div class="mb-2">
                         <label class="form-label small fw-semibold">Ghi chú phiếu kho</label>
@@ -298,8 +300,8 @@
 
         function setFilter(filter, btn) {
             currentFilter = filter;
-            document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('#invFilterGroup .btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
             renderInventory();
         }
 
@@ -312,25 +314,24 @@
             const supBox = document.getElementById('suppliersListContainer');
             const keyword = (document.getElementById('invSearchInput').value || '').trim().toLowerCase();
 
-            tbody.innerHTML = '';
-            prodSelect.innerHTML = '';
             supSelect.innerHTML = (db.suppliers || []).length > 0
-                ? db.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+                ? db.suppliers.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('')
                 : `<option value="">-- Chưa có nhà cung cấp --</option>`;
+
             const supCatSel = document.getElementById('supCat');
             if (supCatSel && Array.isArray(db.categories)) {
-                supCatSel.innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+                supCatSel.innerHTML = db.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             }
 
             supBox.innerHTML = (db.suppliers || []).length > 0
                 ? db.suppliers.map(s => `
                     <div class="border-bottom py-2 small">
                         <div class="d-flex justify-content-between align-items-center">
-                            <strong class="text-dark">${s.name}</strong>
-                            <span class="badge bg-light text-secondary border">${s.category}</span>
+                            <strong class="text-dark">${escapeHtml(s.name)}</strong>
+                            <span class="badge bg-light text-secondary border">${escapeHtml(s.category)}</span>
                         </div>
                         <div class="text-muted" style="font-size: 0.75rem;">
-                            <i class="bi bi-telephone me-1"></i>${s.phone} ${s.address ? '• ' + s.address : ''}
+                            <i class="bi bi-telephone me-1"></i>${escapeHtml(s.phone)} ${s.address ? '• ' + escapeHtml(s.address) : ''}
                         </div>
                     </div>
                 `).join('')
@@ -339,10 +340,19 @@
             const summary = getInventoryAlertSummary(db);
             syncSidebarAlertBadge();
 
+            const fltAll = document.getElementById('fltBtnAll');
+            const fltLow = document.getElementById('fltBtnLow');
+            const fltExp = document.getElementById('fltBtnExpiry');
+            const fltSlow = document.getElementById('fltBtnSlow');
+            if (fltAll) fltAll.innerText = `Tất cả (${db.products.length})`;
+            if (fltLow) fltLow.innerText = `Sắp hết (${summary.lowCount})`;
+            if (fltExp) fltExp.innerText = `Sắp hết hạn (${summary.expiryCount})`;
+            if (fltSlow) fltSlow.innerText = `Tồn lâu (${summary.slowCount})`;
+
             const foodBanner = document.getElementById('invFoodExpiryBanner');
             if (summary.foodUrgentItems.length > 0) {
                 const listText = summary.foodUrgentItems
-                    .map(({ p, st }) => `<strong>${p.name}</strong> (HSD: ${formatDateVN(p.expiryDate)} — ${st.expiryStatusText})`)
+                    .map(({ p, st }) => `<strong>${escapeHtml(p.name)}</strong> (HSD lô gần nhất: ${formatDateVN(p.expiryDate)} — ${escapeHtml(st.expiryStatusText)})`)
                     .join(' • ');
                 foodBanner.innerHTML = `
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
@@ -362,10 +372,12 @@
 
             let totalVal = 0;
             const enriched = db.products.map(p => ({ p, st: getProductStatus(p) }));
+            const prodOpts = [];
             enriched.forEach(({ p }) => {
-                totalVal += Number(p.stock) * Number(p.costPrice);
-                prodSelect.innerHTML += `<option value="${p.id}">${p.name} (Tồn: ${p.stock} ${p.unit})</option>`;
+                totalVal += getProductLotsView(p).reduce((s, l) => s + Number(l.qty) * (Number(l.costPrice) || Number(p.costPrice) || 0), 0);
+                prodOpts.push(`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (Tồn: ${p.stock} ${escapeHtml(p.unit)})</option>`);
             });
+            prodSelect.innerHTML = prodOpts.join('');
 
             const visible = enriched.filter(({ p, st }) => {
                 if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
@@ -380,86 +392,90 @@
 
             if (visible.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Không có mặt hàng nào thuộc nhóm lọc này.</td></tr>`;
-            }
+            } else {
+                tbody.innerHTML = visible.map(({ p, st }) => {
+                    const effPrice = getEffectiveSellPrice(p);
+                    const hasDisc = Number(p.discountPercent || 0) > 0;
+                    const unitSafe = escapeHtml(p.unit || '');
+                    const jsProdId = String(p.id).replace(/'/g, "\\'");
 
-            visible.forEach(({ p, st }) => {
-                const effPrice = getEffectiveSellPrice(p);
-                const hasDisc = Number(p.discountPercent || 0) > 0;
+                    let badgesHtml = '';
+                    if (st.isFoodUrgent) {
+                        badgesHtml += `<span class="badge bg-danger d-inline-block mb-1"><i class="bi bi-alarm-fill me-1"></i>${escapeHtml(st.expiryStatusText)}</span> `;
+                    } else if (st.isExpired) {
+                        badgesHtml += `<span class="badge bg-dark d-inline-block mb-1"><i class="bi bi-x-octagon me-1"></i>${st.expiredQty} ${unitSafe} đã hết hạn</span> `;
+                    } else if (st.isNearExpiry) {
+                        badgesHtml += `<span class="badge badge-near-exp d-inline-block mb-1"><i class="bi bi-hourglass-split me-1"></i>${st.nearExpiryQty} ${unitSafe} cận HSD (còn ${st.daysToExpiry} ngày)</span> `;
+                    }
+                    if (st.isLowStock) {
+                        badgesHtml += `<span class="badge bg-danger d-inline-block mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Sắp hết hàng</span> `;
+                    }
+                    if (st.isSlowMoving) {
+                        badgesHtml += `<span class="badge badge-slow d-inline-block mb-1"><i class="bi bi-clock-history me-1"></i>Tồn lâu (${st.daysSinceSold} ngày)</span> `;
+                    }
+                    if (!badgesHtml) {
+                        badgesHtml = `<span class="badge bg-success-subtle text-success">Tồn kho an toàn</span>`;
+                    }
+                    if (hasDisc) {
+                        badgesHtml += `<div class="mt-1"><span class="badge bg-warning text-dark"><i class="bi bi-tag-fill me-1"></i>Đang KM -${p.discountPercent}% (${escapeHtml(p.promoLabel || 'Giảm giá')})</span></div>`;
+                    }
 
-                let badgesHtml = '';
-                if (st.isFoodUrgent) {
-                    badgesHtml += `<span class="badge bg-danger d-inline-block mb-1"><i class="bi bi-alarm-fill me-1"></i>${st.expiryStatusText}</span> `;
-                } else if (st.isExpired) {
-                    badgesHtml += `<span class="badge bg-dark d-inline-block mb-1"><i class="bi bi-x-octagon me-1"></i>Đã hết hạn!</span> `;
-                } else if (st.isNearExpiry) {
-                    badgesHtml += `<span class="badge badge-near-exp d-inline-block mb-1"><i class="bi bi-hourglass-split me-1"></i>Cận HSD (còn ${st.daysToExpiry} ngày)</span> `;
-                }
-                if (st.isLowStock) {
-                    badgesHtml += `<span class="badge bg-danger d-inline-block mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Sắp hết hàng</span> `;
-                }
-                if (st.isSlowMoving) {
-                    badgesHtml += `<span class="badge badge-slow d-inline-block mb-1"><i class="bi bi-clock-history me-1"></i>Tồn lâu (${st.daysSinceSold} ngày)</span> `;
-                }
-                if (!badgesHtml) {
-                    badgesHtml = `<span class="badge bg-success-subtle text-success">Tồn kho an toàn</span>`;
-                }
-                if (hasDisc) {
-                    badgesHtml += `<div class="mt-1"><span class="badge bg-warning text-dark"><i class="bi bi-tag-fill me-1"></i>Đang KM -${p.discountPercent}% (${p.promoLabel || 'Giảm giá'})</span></div>`;
-                }
+                    let promoBtnHtml = '';
+                    if (hasDisc) {
+                        promoBtnHtml = `<button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleQuickPromo('${jsProdId}', 0, '')">Tắt KM</button>`;
+                    } else if (st.isFoodUrgent || st.isNearExpiry) {
+                        promoBtnHtml = `<button type="button" class="btn btn-sm btn-warning text-dark fw-semibold" onclick="toggleQuickPromo('${jsProdId}', 30, 'Xả hàng cận HSD')">Bật KM -30%</button>`;
+                    } else if (st.isSlowMoving) {
+                        promoBtnHtml = `<button type="button" class="btn btn-sm btn-outline-dark" onclick="toggleQuickPromo('${jsProdId}', 20, 'Xả mẫu cũ tồn kho')">Bật KM -20%</button>`;
+                    }
 
-                let promoBtnHtml = '';
-                if (hasDisc) {
-                    promoBtnHtml = `<button class="btn btn-sm btn-outline-secondary" onclick="toggleQuickPromo('${p.id}', 0, '')">Tắt KM</button>`;
-                } else if (st.isFoodUrgent || st.isNearExpiry || st.isExpired) {
-                    promoBtnHtml = `<button class="btn btn-sm btn-warning text-dark fw-semibold" onclick="toggleQuickPromo('${p.id}', 30, 'Xả hàng cận HSD')">Bật KM -30%</button>`;
-                } else if (st.isSlowMoving) {
-                    promoBtnHtml = `<button class="btn btn-sm btn-outline-primary" onclick="toggleQuickPromo('${p.id}', 20, 'Xả mẫu cũ tồn kho')">Bật KM -20%</button>`;
-                }
+                    const disposeBtnHtml = st.isExpired
+                        ? `<button type="button" class="btn btn-sm btn-dark" onclick="disposeExpiredStock('${jsProdId}')"><i class="bi bi-trash3 me-1"></i>Xuất hủy ${st.expiredQty}</button>`
+                        : '';
 
-                tbody.innerHTML += `
-                    <tr class="${st.isFoodUrgent || st.isExpired || st.isLowStock ? 'table-danger bg-opacity-10' : (st.isNearExpiry ? 'table-warning bg-opacity-10' : '')}">
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                ${p.image
-                                    ? `<img src="${p.image}" alt="${p.name}" class="inv-thumb" loading="lazy" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', true)">`
-                                    : `<div class="inv-thumb-fallback"><i class="bi ${p.icon || 'bi-box-seam'}"></i></div>`
-                                }
-                                <div>
-                                    <a href="product.html?id=${encodeURIComponent(p.id)}" class="fw-bold text-dark text-decoration-none product-title-link">${p.name}</a>
-                                    <div class="text-muted" style="font-size: 0.74rem;">
-                                        ${p.id} • ${formatProductCategories(p, ', ')} • <i class="bi bi-truck"></i> ${getSupplierName(db, p.supplierId)}
+                    return `
+                        <tr class="${st.isFoodUrgent || st.isExpired || st.isLowStock ? 'table-danger bg-opacity-10' : (st.isNearExpiry ? 'table-warning bg-opacity-10' : '')}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    ${p.image
+                                        ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="inv-thumb" loading="lazy" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', true)">`
+                                        : `<div class="inv-thumb-fallback"><i class="bi ${p.icon || 'bi-box-seam'}"></i></div>`
+                                    }
+                                    <div>
+                                        <a href="product.html?id=${encodeURIComponent(p.id)}" class="fw-bold text-dark text-decoration-none product-title-link">${escapeHtml(p.name)}</a>
+                                        <div class="text-muted" style="font-size: 0.74rem;">
+                                            ${escapeHtml(p.id)} • ${escapeHtml(formatProductCategories(p, ', '))} • <i class="bi bi-truck"></i> ${escapeHtml(getSupplierName(db, p.supplierId))}
+                                        </div>
+                                        ${Array.isArray(p.sizes) && p.sizes.length > 0 ? `<div class="text-dark fw-semibold" style="font-size: 0.71rem;"><i class="bi bi-rulers me-1"></i>Size: ${p.sizes.map(s => escapeHtml(s)).join(', ')}</div>` : ''}
                                     </div>
-                                    ${Array.isArray(p.sizes) && p.sizes.length > 0 ? `<div class="text-primary fw-semibold" style="font-size: 0.71rem;"><i class="bi bi-rulers me-1"></i>Size: ${p.sizes.join(', ')}</div>` : ''}
                                 </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div>Vốn: ${formatVND(p.costPrice)}</div>
-                            ${hasDisc
-                                ? `<div><del class="text-muted">${formatVND(p.sellPrice)}</del> <strong class="text-danger">${formatVND(effPrice)}</strong></div>`
-                                : `<small class="text-success fw-semibold">Bán: ${formatVND(p.sellPrice)}</small>`
-                            }
-                        </td>
-                        <td>
-                            <span class="fs-6 fw-bold ${st.isLowStock ? 'text-danger' : 'text-dark'}">${p.stock}</span> ${p.unit}
-                            <div class="text-muted" style="font-size: 0.72rem;">Tối thiểu: ${p.minStock}</div>
-                            ${p.expiryDate
-                                ? `<div class="${st.isFoodUrgent || st.isNearExpiry || st.isExpired ? 'text-danger fw-bold' : 'text-muted'}" style="font-size: 0.74rem;">HSD: ${formatDateVN(p.expiryDate)}</div>`
-                                : `<div class="text-muted" style="font-size: 0.72rem;">Không áp dụng HSD</div>`
-                            }
-                        </td>
-                        <td>${badgesHtml}</td>
-                        <td class="text-end">
-                            <div class="d-flex flex-column gap-1 align-items-end">
-                                <button class="btn btn-sm ${st.isLowStock ? 'btn-danger' : 'btn-outline-success'}" onclick="openStockModal('${p.id}')">
-                                    <i class="bi bi-plus-circle me-1"></i>Nhập kho
-                                </button>
-                                ${promoBtnHtml}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            });
+                            </td>
+                            <td>
+                                <div>Vốn: ${formatVND(p.costPrice)}</div>
+                                ${hasDisc
+                                    ? `<div><del class="text-muted">${formatVND(p.sellPrice)}</del> <strong class="text-danger">${formatVND(effPrice)}</strong></div>`
+                                    : `<small class="text-success fw-semibold">Bán: ${formatVND(p.sellPrice)}</small>`
+                                }
+                            </td>
+                            <td>
+                                <span class="fs-6 fw-bold ${st.isLowStock ? 'text-danger' : 'text-dark'}">${p.stock}</span> ${unitSafe}
+                                <span class="text-muted" style="font-size: 0.72rem;">(tối thiểu ${p.minStock})</span>
+                                <div class="lot-list mt-1">${renderLotChips(p)}</div>
+                            </td>
+                            <td>${badgesHtml}</td>
+                            <td class="text-end">
+                                <div class="d-flex flex-column gap-1 align-items-end">
+                                    <button type="button" class="btn btn-sm ${st.isLowStock ? 'btn-danger' : 'btn-outline-dark'}" onclick="openStockModal('${jsProdId}')">
+                                        <i class="bi bi-plus-circle me-1"></i>Nhập kho
+                                    </button>
+                                    ${promoBtnHtml}
+                                    ${disposeBtnHtml}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
             document.getElementById('totalProductsCount').innerText = db.products.length + ' mặt hàng';
             document.getElementById('totalSuppliersCount').innerText = (db.suppliers || []).length + ' nhà cung cấp';
@@ -467,29 +483,30 @@
             document.getElementById('lowStockCardCount').innerText = summary.lowCount + ' sản phẩm';
             document.getElementById('promoNeededCardCount').innerText = (summary.expiryCount + summary.slowCount) + ' sản phẩm';
 
-            logsBox.innerHTML = db.inventoryLogs.length === 0
-                ? `<div class="text-center text-muted py-4 small">Chưa có phiếu nhập / xuất kho nào.</div>`
-                : '';
-            db.inventoryLogs.forEach(log => {
-                const isImp = log.type === 'IMPORT';
-                const impCost = isImp ? getImportLogCost(db, log) : 0;
-                logsBox.innerHTML += `
-                    <div class="border-bottom py-2 small">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge ${isImp ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
-                                ${isImp ? '+ Nhập kho' : '- Xuất kho'}: ${log.qty}
-                            </span>
-                            <span class="text-muted" style="font-size: 0.72rem;">${log.time}</span>
+            if (db.inventoryLogs.length === 0) {
+                logsBox.innerHTML = `<div class="text-center text-muted py-4 small">Chưa có phiếu nhập / xuất kho nào.</div>`;
+            } else {
+                logsBox.innerHTML = db.inventoryLogs.map(log => {
+                    const isImp = log.type === 'IMPORT';
+                    const impCost = isImp ? getImportLogCost(db, log) : 0;
+                    return `
+                        <div class="border-bottom py-2 small">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge ${isImp ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
+                                    ${isImp ? '+ Nhập kho' : '- Xuất kho'}: ${log.qty}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.72rem;">${escapeHtml(log.time || '')}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <div class="fw-semibold">${escapeHtml(log.productName)}</div>
+                                ${isImp && impCost > 0 ? `<span class="fw-bold text-danger">-${formatVND(impCost)}</span>` : ''}
+                            </div>
+                            ${log.supplierName ? `<div class="text-dark" style="font-size: 0.72rem;"><i class="bi bi-truck me-1"></i>${escapeHtml(log.supplierName)}${log.expiryDate ? ' • HSD: ' + formatDateVN(log.expiryDate) : ''}</div>` : ''}
+                            <div class="text-muted" style="font-size: 0.74rem;">${escapeHtml(log.note)}</div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mt-1">
-                            <div class="fw-semibold">${log.productName}</div>
-                            ${isImp && impCost > 0 ? `<span class="fw-bold text-danger">-${formatVND(impCost)}</span>` : ''}
-                        </div>
-                        ${log.supplierName ? `<div class="text-primary" style="font-size: 0.72rem;"><i class="bi bi-truck me-1"></i>${log.supplierName}${log.expiryDate ? ' • HSD: ' + formatDateVN(log.expiryDate) : ''}</div>` : ''}
-                        <div class="text-muted" style="font-size: 0.74rem;">${log.note}</div>
-                    </div>
-                `;
-            });
+                    `;
+                }).join('');
+            }
         }
 
         function toggleQuickPromo(prodId, percent, label) {
@@ -514,7 +531,10 @@
             if (prod) {
                 document.getElementById('stockCostPrice').value = prod.costPrice;
                 if (prod.supplierId) document.getElementById('stockSupplierSelect').value = prod.supplierId;
-                document.getElementById('stockExpiryDate').value = prod.expiryDate || '';
+                document.getElementById('stockExpiryDate').value = '';
+                const needExp = productHasCategory(prod, 'Đồ ăn');
+                document.getElementById('stockExpiryReq').classList.toggle('d-none', !needExp);
+                document.getElementById('stockLotHint').innerHTML = renderLotHint(prod);
             }
             updateImportPreview();
         }
@@ -523,6 +543,8 @@
             const isImport = document.getElementById('stockType').value === 'IMPORT';
             document.getElementById('importOnlySection').classList.toggle('d-none', !isImport);
             document.getElementById('stockCostPrice').required = isImport;
+            const prodSel = getPitchData().products.find(p => p.id === document.getElementById('stockProdSelect').value);
+            if (prodSel) document.getElementById('stockLotHint').innerHTML = renderLotHint(prodSel);
             updateImportPreview();
         }
 
@@ -547,73 +569,155 @@
             stockModal.show();
         }
 
+        function renderLotChips(p) {
+            const lots = getLotSummary(p);
+            if (lots.length === 0) return `<span class="text-muted" style="font-size:0.72rem;">Hết hàng</span>`;
+            return lots.map(l => {
+                const cls = l.state === 'expired' ? 'lot-chip lot-expired' : (l.state === 'near' ? 'lot-chip lot-near' : 'lot-chip');
+                const label = l.expiryDate
+                    ? `${formatDateVN(l.expiryDate)}${l.state === 'expired' ? ' · hết hạn' : (l.state === 'near' ? ' · cận hạn' : '')}`
+                    : 'Không HSD';
+                return `<span class="${cls}" title="Lô ${escapeHtml(l.lotId)} • giá vốn ${formatVND(l.costPrice)}"><strong>${l.qty}</strong> × ${label}</span>`;
+            }).join('');
+        }
+
+        function renderLotHint(p) {
+            const lots = getLotSummary(p);
+            const list = lots.length === 0
+                ? 'Chưa có lô nào còn hàng.'
+                : lots.map((l, i) => `${i === 0 ? '<strong>Xuất trước →</strong> ' : ''}${l.qty} ${escapeHtml(p.unit)} (${l.expiryDate ? 'HSD ' + formatDateVN(l.expiryDate) : 'không HSD'})`).join(' &nbsp;|&nbsp; ');
+            return `<i class="bi bi-layers me-1"></i><strong>Các lô hiện có (FEFO):</strong> ${list}`;
+        }
+
         function submitStockTransaction(e) {
             e.preventDefault();
             const db = getPitchData();
             const prodId = document.getElementById('stockProdSelect').value;
             const date = document.getElementById('stockDate').value || getTodayISO();
             const type = document.getElementById('stockType').value;
-            const qty = Number(document.getElementById('stockQty').value);
+            const qty = Math.floor(Number(document.getElementById('stockQty').value));
             const note = document.getElementById('stockNote').value.trim() || (type === 'IMPORT' ? 'Nhập hàng từ nhà cung cấp' : 'Xuất kho kiểm kê');
 
             const prod = db.products.find(p => p.id === prodId);
             if (!prod) return;
 
-            if (type === 'EXPORT' && prod.stock < qty) {
-                showToast('Số lượng xuất vượt quá tồn kho hiện tại!', 'danger');
+            if (!Number.isFinite(qty) || qty <= 0) {
+                showToast('Số lượng phải là số nguyên lớn hơn 0!', 'warning');
                 return;
             }
 
-            let unitCost = Number(prod.costPrice);
-            let supplierName = '';
-            let newExpiry = '';
+            const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            let log;
 
             if (type === 'IMPORT') {
-                unitCost = Number(document.getElementById('stockCostPrice').value) || 0;
+                const unitCost = Number(document.getElementById('stockCostPrice').value);
                 const supId = document.getElementById('stockSupplierSelect').value;
-                newExpiry = document.getElementById('stockExpiryDate').value;
-                supplierName = getSupplierName(db, supId);
-
+                const newExpiry = document.getElementById('stockExpiryDate').value;
+                if (!Number.isFinite(unitCost) || unitCost < 0) {
+                    showToast('Đơn giá nhập phải lớn hơn hoặc bằng 0!', 'warning');
+                    return;
+                }
+                if (productHasCategory(prod, 'Đồ ăn') && !newExpiry) {
+                    showToast('Đồ ăn bắt buộc nhập Hạn sử dụng của lô để hệ thống cảnh báo trước 1 ngày!', 'warning');
+                    return;
+                }
+                if (newExpiry && newExpiry < date) {
+                    showToast('Hạn sử dụng của lô đã qua so với ngày nhập — không thể nhập lô hàng đã hết hạn!', 'danger');
+                    return;
+                }
+                const lot = addStockLot(prod, { qty, expiryDate: newExpiry, costPrice: unitCost, supplierId: supId, importDate: date });
                 prod.costPrice = unitCost;
-                prod.supplierId = supId;
-                if (newExpiry) prod.expiryDate = newExpiry;
-                prod.stock += qty;
+                if (supId) prod.supplierId = supId;
+                log = {
+                    id: genId('NK'),
+                    date,
+                    time: `${date} ${nowTime}`,
+                    productId: prod.id,
+                    productName: prod.name,
+                    supplierName: getSupplierName(db, supId),
+                    lotId: lot.lotId,
+                    expiryDate: newExpiry || undefined,
+                    type,
+                    qty,
+                    costPrice: unitCost,
+                    note
+                };
             } else {
-                prod.stock -= qty;
+                const res = consumeStockFEFO(prod, qty, { includeExpired: true });
+                if (!res.ok) {
+                    showToast(`Số lượng xuất vượt tồn kho (hiện còn ${res.available} ${prod.unit})!`, 'danger');
+                    return;
+                }
+                log = {
+                    id: genId('XK'),
+                    date,
+                    time: `${date} ${nowTime}`,
+                    productId: prod.id,
+                    productName: prod.name,
+                    type,
+                    qty,
+                    costPrice: res.avgCost,
+                    lots: res.consumed.map(c => ({ lotId: c.lotId, qty: c.qty })),
+                    note
+                };
             }
 
-            const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-            db.inventoryLogs.unshift({
-                id: (type === 'IMPORT' ? 'NK' : 'XK') + Date.now().toString().slice(-3),
-                date,
-                time: `${date} ${nowTime}`,
-                productName: prod.name,
-                supplierName: type === 'IMPORT' ? supplierName : undefined,
-                expiryDate: type === 'IMPORT' ? newExpiry : undefined,
-                type,
-                qty,
-                costPrice: type === 'IMPORT' ? unitCost : undefined,
-                note
-            });
-
-            savePitchData(db);
+            db.inventoryLogs.unshift(log);
+            if (!savePitchData(db)) return;
             stockModal.hide();
             document.getElementById('stockNote').value = '';
             renderInventory();
             showToast(
                 type === 'IMPORT'
-                    ? `Đã nhập +${qty} ${prod.unit} ${prod.name} (chi ${formatVND(qty * unitCost)})!`
-                    : `Đã xuất -${qty} ${prod.unit} ${prod.name} khỏi kho!`,
+                    ? `Đã nhập lô +${qty} ${prod.unit} ${prod.name} (chi ${formatVND(qty * log.costPrice)})!`
+                    : `Đã xuất -${qty} ${prod.unit} ${prod.name} theo FEFO (giá vốn ${formatVND(qty * log.costPrice)})!`,
                 'success'
             );
+        }
+
+        function disposeExpiredStock(prodId) {
+            const db = getPitchData();
+            const prod = db.products.find(p => p.id === prodId);
+            if (!prod) return;
+            const expiredQty = getExpiredStock(prod);
+            if (expiredQty <= 0) return;
+            opConfirm({
+                title: 'Xuất hủy hàng hết hạn',
+                message: `Xuất hủy ${expiredQty} ${prod.unit} "${prod.name}" đã quá hạn sử dụng khỏi kho? Giá trị hao hụt sẽ được ghi vào nhật ký kho.`,
+                confirmText: 'Xuất hủy',
+                danger: true
+            }).then(ok => {
+                if (!ok) return;
+                const res = disposeExpiredLots(prod);
+                const today = getTodayISO();
+                db.inventoryLogs.unshift({
+                    id: genId('XK'),
+                    date: today,
+                    time: `${today} ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`,
+                    productId: prod.id,
+                    productName: prod.name,
+                    type: 'EXPORT',
+                    qty: res.qty,
+                    costPrice: res.qty > 0 ? Math.round(res.cost / res.qty) : 0,
+                    reason: 'waste',
+                    note: `Xuất hủy hàng hết hạn (hao hụt ${formatVND(res.cost)})`
+                });
+                savePitchData(db);
+                renderInventory();
+                showToast(`Đã xuất hủy ${res.qty} ${prod.unit} "${prod.name}" — hao hụt ${formatVND(res.cost)}.`, 'info');
+            });
         }
 
         function addSupplier(e) {
             e.preventDefault();
             const db = getPitchData();
             const name = document.getElementById('supName').value.trim();
+            if (!name) {
+                showToast('Vui lòng nhập tên nhà cung cấp!', 'warning');
+                return;
+            }
             db.suppliers.push({
-                id: 'NCC' + Date.now().toString().slice(-3),
+                id: genId('NCC'),
                 name,
                 phone: document.getElementById('supPhone').value.trim(),
                 category: document.getElementById('supCat').value,
@@ -626,9 +730,9 @@
             showToast(`Đã thêm nhà cung cấp "${name}"!`, 'success');
         }
 
+        window.onAuthStateChanged = renderInventory;
         renderInventory();
 
-        // Tự động mở phiếu Nhập / Xuất kho đúng sản phẩm nếu chuyển từ nút Sửa bên POS sang
         const invParams = new URLSearchParams(window.location.search);
         const importTargetId = invParams.get('import');
         if (importTargetId) {

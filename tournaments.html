@@ -786,7 +786,7 @@
             for (let i = 0; i < teamList.length; i++) {
                 for (let j = i + 1; j < teamList.length; j++) {
                     matches.push({
-                        id: `GM_${groupLabel}_${count}_${Date.now().toString().slice(-3)}`,
+                        id: `GM_${groupLabel}_${count}_${genId('')}`,
                         group: groupLabel,
                         round: `Lượt ${Math.ceil(count / Math.max(1, Math.floor(teamList.length / 2)))}`,
                         teamAId: teamList[i].id,
@@ -1502,7 +1502,7 @@
             e.preventDefault();
             const db = getPitchData();
             db.tournaments.teams.push({
-                id: 'T' + Date.now().toString().slice(-4),
+                id: genId('T'),
                 name: document.getElementById('newTeamName').value.trim(),
                 captain: document.getElementById('newTeamCaptain').value.trim(),
                 phone: document.getElementById('newTeamPhone').value.trim(),

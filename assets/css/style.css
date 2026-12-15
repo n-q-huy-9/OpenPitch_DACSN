@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
 /* =========================================================
-   OPENPITCH — ADIDAS MONOCHROME EDITION (TRẮNG & ĐEN)
-   Phong cách tối giản, sắc nét, tương phản cao chuẩn Adidas
-   Giữ nguyên 100% bố cục và toàn bộ tính năng hệ thống
+   OPENPITCH — ADIDAS / NIKE FLAGSHIP PRO EDITION (V4)
+   Hệ thống giao diện Monochrome kết hợp điểm nhấn ngữ nghĩa tinh tế
+   Giữ nguyên 100% bố cục, class và toàn bộ tính năng hệ thống
    ========================================================= */
 
 :root {
@@ -17,26 +17,45 @@
     --ad-muted: #767677;
     --ad-red: #E32B2B;
 
+    /* Hệ biến Flagship Pro */
+    --op-ink: #0A0A0A;
+    --op-canvas: #F6F7F8;
+    --op-surface: #FFFFFF;
+    --op-studio: #EFEFEF;
+    --op-border-subtle: rgba(10, 10, 10, 0.09);
+    --op-border-strong: #0A0A0A;
+    --op-muted: #6B7280;
+    --op-accent-red: #E32B2B;
+    --op-accent-green: #0F766E;
+    --op-accent-amber: #B45309;
+    --op-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
     /* Đồng bộ các biến cũ sang tông Đen - Trắng */
-    --pitch-green: #000000;
+    --pitch-green: #0A0A0A;
     --pitch-green-hover: #262626;
-    --sidebar-bg: #000000;
-    --body-bg: #FFFFFF;
+    --sidebar-bg: #0A0A0A;
+    --body-bg: #F6F7F8;
     --border-soft: #E5E5E5;
 
-    --bs-primary: #000000;
-    --bs-success: #000000;
+    --bs-primary: #0A0A0A;
+    --bs-success: #0A0A0A;
     --bs-border-radius: 0px;
     --bs-border-radius-sm: 0px;
     --bs-border-radius-lg: 0px;
 }
 
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip !important;
+}
+
 body {
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--ad-white) !important;
-    color: var(--ad-black) !important;
-    overflow-x: hidden;
+    background-color: var(--op-canvas) !important;
+    color: var(--op-ink) !important;
+    overflow-x: clip !important;
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 h1, h2, h3, h4, h5, .display-6, .topbar h5 {
@@ -44,6 +63,19 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     text-transform: uppercase;
     letter-spacing: 0.03em;
     font-weight: 700 !important;
+}
+
+/* Chữ số thẳng hàng theo cột cho bảng tài chính, KPI và giá bán */
+.table, .card-custom h2, .card-custom h3, .card-custom h4,
+.pdp-price, .ad-c-price-sale, .ad-c-price-reg, .ad-black-pill.is-timer,
+.product-price-main {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Focus-visible chuẩn Accessibility */
+:focus-visible {
+    outline: 2px solid var(--op-ink) !important;
+    outline-offset: 2px;
 }
 
 /* --- THANH CUỘN MONOCHROME SẮC NÉT --- */
@@ -61,7 +93,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     border: 2px solid #F0F0F0;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #000000;
+    background: var(--op-ink);
 }
 
 /* --- DẢI THÔNG BÁO ĐEN PHÍA TRÊN KIỂU ADIDAS --- */
@@ -95,19 +127,19 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .ad-three-stripes i:nth-child(2) { height: 8px; }
 .ad-three-stripes i:nth-child(3) { height: 11px; }
 
-/* --- SIDEBAR TRÁI (PURE BLACK #000000) --- */
+/* --- SIDEBAR TRÁI (CARBON BLACK CAO CẤP) --- */
 .sidebar {
     width: 260px;
     min-height: 100vh;
     height: 100vh;
-    background-color: #000000 !important;
-    border-right: 1px solid #222222;
+    background: linear-gradient(180deg, #0D0D0D 0%, #050505 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 1040;
     overflow-y: auto;
-    transition: transform 0.25s ease;
+    transition: transform 0.25s var(--op-ease);
 }
 
 /* Dải 3 sọc trắng nhỏ sắc nét ở mép trên Sidebar */
@@ -125,17 +157,17 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .sidebar .nav-link {
     color: #A3A3A3 !important;
     font-weight: 600;
-    padding: 11px 14px;
+    padding: 12px 16px;
     border-radius: 0 !important;
     margin-bottom: 4px;
     display: flex;
     align-items: center;
     gap: 12px;
-    transition: all 0.16s ease;
-    font-size: 0.84rem;
+    transition: all 0.25s var(--op-ease);
+    font-size: 0.8rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-left: 3px solid transparent;
+    letter-spacing: 0.08em;
+    border-left: 2px solid transparent;
 }
 
 .sidebar .nav-link i {
@@ -144,20 +176,21 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 
 .sidebar .nav-link:hover {
     color: #FFFFFF !important;
-    background-color: #141414 !important;
-    border-left-color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border-left-color: rgba(255, 255, 255, 0.6);
+    padding-left: 20px;
 }
 
 .sidebar .nav-link.active {
-    color: #000000 !important;
-    background-color: #FFFFFF !important;
-    border-left-color: #FFFFFF;
-    box-shadow: none !important;
+    color: var(--op-ink) !important;
+    background: #FFFFFF !important;
+    border-left: 3px solid var(--op-accent-red) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
     font-weight: 800;
 }
 
 .sidebar .nav-link.active i {
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 
 /* Giữ icon và chữ sáng rõ trên nền đen Sidebar */
@@ -180,6 +213,12 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     border: 1px solid #444444 !important;
     border-radius: 0 !important;
     color: #FFFFFF !important;
+}
+
+.sidebar select[onchange^="switchActiveTenant"] {
+    text-overflow: ellipsis;
+    padding-right: 1.9rem;
+    font-size: 0.74rem !important;
 }
 
 .sidebar #btnExportGithubData {
@@ -212,14 +251,15 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     display: block;
 }
 
-/* --- KHUNG NỘI DUNG CHÍNH --- */
+/* --- KHUNG NỘI DUNG CHÍNH & TOPBAR KÍNH MỜ --- */
 .main-content {
     margin-left: 260px;
     min-height: 100vh;
     width: calc(100% - 260px);
-    overflow-x: auto;
-    background: #FFFFFF;
-    transition: margin-left 0.25s ease;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    background-color: var(--op-canvas) !important;
+    transition: margin-left 0.25s var(--op-ease);
 }
 
 .topbar {
@@ -228,22 +268,38 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     padding-top: 12px;
     padding-bottom: 12px;
     background: #FFFFFF !important;
-    border-bottom: 1px solid #000000 !important;
+    border-bottom: 1px solid var(--op-border-subtle) !important;
     z-index: 1020;
+}
+
+.topbar:not(.ad-flagship-nav) {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.topbar.sticky-top,
+header.sticky-top {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1025 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .topbar h5 {
     font-size: 1.4rem;
     letter-spacing: 0.04em;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 
 .topbar small.text-muted {
-    color: var(--ad-muted) !important;
+    color: var(--op-muted) !important;
     font-size: 0.78rem;
 }
 
-/* --- GHI ĐÈ ĐỒNG BỘ MÀU & GÓC VUÔNG SẮC NÉT CHUẨN ADIDAS --- */
+/* --- GHI ĐÈ ĐỒNG BỘ GÓC VUÔNG SẮC NÉT CHUẨN ADIDAS --- */
 .card,
 .card-custom,
 .modal-content,
@@ -256,10 +312,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .dropdown-menu,
 .nav-pills .nav-link,
 .rounded-3,
-.rounded-4 {
-    border-radius: 0 !important;
-}
-
+.rounded-4,
 .badge.rounded-pill,
 .cat-chip,
 .product-album-pill,
@@ -272,16 +325,17 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     border-radius: 0 !important;
 }
 
+/* --- THẺ KPI & DASHBOARD CÓ CHIỀU SÂU NHẸ --- */
 .card-custom {
-    background: #FFFFFF !important;
-    border: 1px solid #E5E5E5 !important;
-    box-shadow: none !important;
-    transition: border-color 0.16s ease;
+    background: var(--op-surface) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -16px rgba(0, 0, 0, 0.12) !important;
+    transition: transform 0.28s var(--op-ease), border-color 0.28s var(--op-ease), box-shadow 0.28s var(--op-ease) !important;
 }
 
 .card-custom:hover {
-    box-shadow: none !important;
-    border-color: #BDBDBD !important;
+    border-color: rgba(10, 10, 10, 0.35) !important;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.18) !important;
 }
 
 .icon-box {
@@ -293,39 +347,54 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     align-items: center;
     justify-content: center;
     font-size: 1.3rem;
-    background: #000000 !important;
+    background: linear-gradient(135deg, #171717 0%, #000000 100%) !important;
     color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .icon-box.text-danger,
 .card-custom.border-danger .icon-box {
-    background: var(--ad-red) !important;
+    background: var(--op-accent-red) !important;
     color: #FFFFFF !important;
 }
 
-/* --- HỆ THỐNG NÚT BẤM PHONG CÁCH ADIDAS --- */
+/* --- HỆ THỐNG NÚT BẤM "DOUBLE-FRAME OFFSET" PHONG CÁCH ADIDAS --- */
 .btn {
     font-weight: 700;
     letter-spacing: 0.04em;
-    transition: all 0.16s ease;
+    transition: all 0.2s var(--op-ease);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
 }
 
 .btn-pitch,
 .btn-success,
 .btn-primary {
-    background-color: #000000 !important;
+    position: relative;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--op-ink) !important;
     text-transform: uppercase;
     font-size: 0.78rem;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.1em;
+    box-shadow: 3px 3px 0 rgba(10, 10, 10, 0.22);
+    transition: transform 0.2s var(--op-ease), box-shadow 0.2s var(--op-ease), background-color 0.2s ease !important;
 }
 
 .btn-pitch:hover, .btn-pitch:focus,
 .btn-success:hover, .btn-success:focus,
 .btn-primary:hover, .btn-primary:focus {
-    background-color: #FFFFFF !important;
-    color: #000000 !important;
-    border-color: #000000 !important;
+    background-color: #242424 !important;
+    color: #FFFFFF !important;
+    border-color: var(--op-ink) !important;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0 var(--op-ink);
+}
+
+.btn-pitch:active, .btn-success:active, .btn-primary:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--op-ink);
 }
 
 .btn-outline-success,
@@ -333,8 +402,8 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .btn-outline-dark,
 .btn-outline-info {
     background-color: #FFFFFF !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-ink) !important;
     text-transform: uppercase;
     font-size: 0.76rem;
     letter-spacing: 0.05em;
@@ -343,9 +412,9 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .btn-outline-primary:hover, .btn-outline-primary.active,
 .btn-outline-dark:hover, .btn-outline-dark.active,
 .btn-outline-info:hover, .btn-outline-info.active {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 
 .btn-outline-secondary {
@@ -355,29 +424,29 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .btn-outline-secondary:hover,
 .btn-outline-secondary.active {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 
 .btn-warning,
 .btn-outline-warning {
     background-color: #ECEFF1 !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-ink) !important;
     text-transform: uppercase;
     font-size: 0.76rem;
     letter-spacing: 0.05em;
 }
 .btn-warning:hover,
 .btn-outline-warning:hover {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 
 .btn-danger {
-    background-color: var(--ad-red) !important;
-    border: 1px solid var(--ad-red) !important;
+    background-color: var(--op-accent-red) !important;
+    border: 1px solid var(--op-accent-red) !important;
     color: #FFFFFF !important;
     text-transform: uppercase;
     font-size: 0.76rem;
@@ -389,19 +458,19 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 
 .btn-outline-danger {
-    border: 1px solid var(--ad-red) !important;
-    color: var(--ad-red) !important;
+    border: 1px solid var(--op-accent-red) !important;
+    color: var(--op-accent-red) !important;
     background: transparent !important;
 }
 .btn-outline-danger:hover {
-    background-color: var(--ad-red) !important;
+    background-color: var(--op-accent-red) !important;
     color: #FFFFFF !important;
 }
 
 .btn-light {
     background: #F5F5F5 !important;
     border: 1px solid #D4D4D4 !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 .btn-light:hover {
     background: #E5E5E5 !important;
@@ -411,32 +480,32 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .form-control,
 .form-select {
     border: 1px solid #CCCCCC;
-    color: #000000;
+    color: var(--op-ink);
     background-color: #FFFFFF;
 }
 .form-control:focus,
 .form-select:focus {
-    border-color: #000000 !important;
-    box-shadow: 0 0 0 1px #000000 !important;
+    border-color: var(--op-ink) !important;
+    box-shadow: 0 0 0 1px var(--op-ink) !important;
 }
 .form-check-input:checked {
-    background-color: #000000 !important;
-    border-color: #000000 !important;
+    background-color: var(--op-ink) !important;
+    border-color: var(--op-ink) !important;
 }
 
-/* Chuyển các tiện ích màu xanh lá / xanh dương sang Monochrome Đen-Trắng */
+/* Chuyển tiện ích màu văn bản sang Monochrome & giữ sắc thái ngữ nghĩa cho Badge */
 .text-success,
 .text-primary,
 .text-info,
 .text-warning-emphasis,
 .text-info-emphasis {
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 .text-danger {
-    color: var(--ad-red) !important;
+    color: var(--op-accent-red) !important;
 }
 .text-muted {
-    color: var(--ad-muted) !important;
+    color: var(--op-muted) !important;
 }
 
 /* Bảo vệ độ tương phản chữ trắng trong các vùng nền tối */
@@ -458,16 +527,16 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .border-success,
 .border-info,
 .border-warning {
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 .border-danger {
-    border-color: var(--ad-red) !important;
+    border-color: var(--op-accent-red) !important;
 }
 
 .bg-success,
 .bg-primary,
 .bg-info {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 .bg-success-subtle,
@@ -475,43 +544,68 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .bg-info-subtle,
 .bg-warning-subtle {
     background-color: #ECEFF1 !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
     border: 1px solid #D4D4D4;
 }
 .bg-warning {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 .bg-warning.text-dark {
     color: #FFFFFF !important;
 }
 .bg-danger {
-    background-color: var(--ad-red) !important;
+    background-color: var(--op-accent-red) !important;
     color: #FFFFFF !important;
 }
 .bg-danger-subtle {
     background-color: #FEE2E2 !important;
-    color: var(--ad-red) !important;
+    color: var(--op-accent-red) !important;
 }
 .bg-light {
     background-color: #F5F5F5 !important;
+}
+
+/* Sắc thái ngữ nghĩa tinh tế cho Badge giúp quét mắt nhanh trên Dashboard / Kho / Lịch sân */
+.badge.bg-success,
+.badge.bg-success-subtle {
+    background-color: #ECFDF5 !important;
+    color: #065F46 !important;
+    border: 1px solid rgba(6, 95, 70, 0.28) !important;
+}
+.badge.bg-warning,
+.badge.bg-warning-subtle {
+    background-color: #FFFBEB !important;
+    color: #92400E !important;
+    border: 1px solid rgba(146, 64, 14, 0.28) !important;
+}
+.badge.bg-info,
+.badge.bg-info-subtle {
+    background-color: #EFF6FF !important;
+    color: #1E40AF !important;
+    border: 1px solid rgba(30, 64, 175, 0.25) !important;
+}
+.badge.bg-danger-subtle {
+    background-color: #FEF2F2 !important;
+    color: #B91C1C !important;
+    border: 1px solid rgba(185, 28, 28, 0.25) !important;
 }
 
 .alert-success,
 .alert-primary,
 .alert-info {
     background-color: #F5F5F5 !important;
-    border: 1px solid #000000 !important;
-    color: #000000 !important;
+    border: 1px solid var(--op-ink) !important;
+    color: var(--op-ink) !important;
 }
 .alert-warning {
     background-color: #ECEFF1 !important;
-    border: 1px solid #000000 !important;
-    color: #000000 !important;
+    border: 1px solid var(--op-ink) !important;
+    color: var(--op-ink) !important;
 }
 .alert-danger {
     background-color: #FEF2F2 !important;
-    border: 1px solid var(--ad-red) !important;
+    border: 1px solid var(--op-accent-red) !important;
     color: #991B1B !important;
 }
 
@@ -525,32 +619,53 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     letter-spacing: 0.05em;
 }
 .nav-pills .nav-link:hover {
-    color: #000000;
-    border-color: #000000;
+    color: var(--op-ink);
+    border-color: var(--op-ink);
 }
 .nav-pills .nav-link.active {
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 
 /* Bảng dữ liệu sạch sẽ, dòng tiêu đề sắc nét */
+.table {
+    --bs-table-hover-bg: rgba(10, 10, 10, 0.025);
+}
 .table thead.table-light th {
-    background-color: #F5F5F5 !important;
-    color: #000000 !important;
+    background-color: #FAFAFA !important;
+    color: #525252 !important;
     text-transform: uppercase;
-    font-size: 0.73rem;
-    letter-spacing: 0.06em;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
     font-weight: 700;
-    border-bottom: 2px solid #000000 !important;
+    padding-top: 13px;
+    padding-bottom: 13px;
+    border-bottom: 1.5px solid var(--op-ink) !important;
+}
+.table tbody td {
+    padding-top: 13px;
+    padding-bottom: 13px;
+    border-color: rgba(10, 10, 10, 0.06);
 }
 .table-hover tbody tr:hover {
     background-color: #FAFAFA !important;
 }
 
-/* Modal header đồng bộ đen tuyền */
+/* Modal header đồng bộ đen tuyền & hiệu ứng mở mượt */
+.modal-backdrop.show {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+.modal.fade .modal-dialog {
+    transform: translateY(14px) scale(0.985);
+    transition: transform 0.24s var(--op-ease);
+}
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
 .modal-content {
-    border: 2px solid #000000 !important;
+    border: 2px solid var(--op-ink) !important;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25) !important;
 }
 .modal-header {
@@ -559,35 +674,35 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 #postPurchaseReviewModal .modal-header,
 #rulesModal .modal-header,
 #quickAuthModal .modal-header {
-    background: #000000 !important;
+    background: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 #itemPromoModal .modal-header {
     background: #F5F5F5 !important;
-    border-bottom: 2px solid #000000 !important;
+    border-bottom: 2px solid var(--op-ink) !important;
 }
 
 /* --- BADGE CẢNH BÁO NGHIỆP VỤ --- */
 .badge-slow {
     background-color: #ECEFF1;
-    color: #000000;
-    border: 1px solid #000000;
+    color: var(--op-ink);
+    border: 1px solid var(--op-ink);
 }
 .badge-near-exp {
     background-color: #1A1A1A;
     color: #FFFFFF;
 }
 .badge-food-urgent {
-    background-color: var(--ad-red);
+    background-color: var(--op-accent-red);
     color: #FFFFFF;
-    border: 1px solid var(--ad-red);
+    border: 1px solid var(--op-accent-red);
 }
 
 /* --- BANNER THÔNG BÁO ĐỒ ĂN SẮP HẾT HẠN --- */
 .food-alert-banner {
     background: #FFFFFF;
-    border: 1px solid var(--ad-red);
-    border-left: 5px solid var(--ad-red);
+    border: 1px solid var(--op-accent-red);
+    border-left: 5px solid var(--op-accent-red);
 }
 
 /* --- TOAST THÔNG BÁO MONOCHROME ADIDAS --- */
@@ -609,15 +724,15 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     padding: 13px 18px;
     border-radius: 0 !important;
     color: #FFFFFF;
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     border: 1px solid #333333;
     border-left: 4px solid #FFFFFF;
     font-size: 0.84rem;
     font-weight: 600;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    animation: opToastIn 0.22s ease;
+    animation: opToastIn 0.22s var(--op-ease);
 }
-.op-toast.op-toast-danger { border-left-color: var(--ad-red); }
+.op-toast.op-toast-danger { border-left-color: var(--op-accent-red); }
 .op-toast.op-toast-warning { border-left-color: #A3A3A3; }
 
 @keyframes opToastIn {
@@ -692,20 +807,28 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 
 /* =========================================================
-   CỬA HÀNG SẢN PHẨM (POS) — PHONG CÁCH ADIDAS STORE
+   CỬA HÀNG SẢN PHẨM (POS) — PHONG CÁCH ADIDAS / NIKE STORE
    ========================================================= */
 .pos-filter-sticky {
-    position: sticky;
+    position: -webkit-sticky !important;
+    position: sticky !important;
     top: 70px;
-    z-index: 1010;
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid #000000 !important;
+    z-index: 1015 !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--op-border-subtle) !important;
     border-radius: 0 !important;
-    padding: 10px 12px;
+    padding: 12px 16px;
     margin-bottom: 18px;
-    box-shadow: none !important;
+    box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.25) !important;
+}
+
+.pos-bill {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 76px;
+    z-index: 1005;
 }
 
 .cat-scroll-strip {
@@ -727,53 +850,53 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     letter-spacing: 0.06em;
     border: 1px solid #D4D4D4 !important;
     background: #FFFFFF !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
     transition: all 0.14s ease;
 }
 .cat-chip:hover {
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
     background: #F5F5F5 !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 .cat-chip.active {
-    background: #000000 !important;
-    border-color: #000000 !important;
+    background: var(--op-ink) !important;
+    border-color: var(--op-ink) !important;
     color: #FFFFFF !important;
     box-shadow: none !important;
 }
 .cat-chip.cat-chip-promo {
-    border-color: #000000 !important;
-    color: #000000 !important;
+    border-color: var(--op-ink) !important;
+    color: var(--op-ink) !important;
     background: #ECEFF1 !important;
 }
 .cat-chip.cat-chip-promo.active {
-    background: #000000 !important;
-    border-color: #000000 !important;
+    background: var(--op-ink) !important;
+    border-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 .cat-chip-add {
     border-style: dashed !important;
-    border-color: #000000 !important;
-    color: #000000 !important;
+    border-color: var(--op-ink) !important;
+    color: var(--op-ink) !important;
     background: #FFFFFF !important;
 }
 .cat-chip-add:hover {
-    background: #000000 !important;
+    background: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 
-/* Thẻ sản phẩm Adidas: nền ảnh #ECEFF1, viền đen sắc nét khi hover */
+/* Thẻ sản phẩm chuẩn Adidas/Nike: ảnh vuông 1:1 studio, viền đen & nâng mượt khi hover */
 .product-card {
-    border: 1px solid #ECEFF1 !important;
+    border: 1px solid var(--op-border-subtle) !important;
     border-radius: 0 !important;
     background: #FFFFFF !important;
-    transition: border-color 0.15s ease !important;
+    transition: border-color 0.25s var(--op-ease), transform 0.3s var(--op-ease), box-shadow 0.3s var(--op-ease) !important;
     box-shadow: none !important;
 }
 .product-card:hover {
-    border-color: #000000 !important;
-    box-shadow: none !important;
-    transform: none !important;
+    border-color: var(--op-ink) !important;
+    transform: translateY(-4px) !important;
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.32) !important;
     background-color: #FFFFFF !important;
 }
 .product-card.is-promo {
@@ -781,31 +904,30 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     background-color: #FFFFFF !important;
 }
 .product-card.is-promo:hover {
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 .product-card.is-food-urgent {
-    border-color: var(--ad-red) !important;
-    box-shadow: none !important;
+    border-color: var(--op-accent-red) !important;
 }
 
 .product-img-wrap {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     border-radius: 0 !important;
     overflow: hidden;
-    background: var(--ad-studio) !important;
+    background: var(--op-studio) !important;
     cursor: zoom-in;
 }
 .product-img-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.35s ease;
+    transition: transform 0.6s var(--op-ease);
     display: block;
 }
 .product-card:hover .product-img-wrap img {
-    transform: scale(1.04);
+    transform: scale(1.07);
 }
 .product-img-fallback {
     width: 100%;
@@ -814,8 +936,8 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     align-items: center;
     justify-content: center;
     font-size: 2.2rem;
-    color: #000000;
-    background: #ECEFF1;
+    color: var(--op-ink);
+    background: var(--op-studio);
 }
 
 .product-stock-pill {
@@ -826,14 +948,14 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     background: #FFFFFF !important;
-    color: #000000 !important;
-    border: 1px solid #000000;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-ink);
     box-shadow: none !important;
 }
 .product-stock-pill.bg-danger {
-    background: var(--ad-red) !important;
+    background: var(--op-accent-red) !important;
     color: #FFFFFF !important;
-    border-color: var(--ad-red) !important;
+    border-color: var(--op-accent-red) !important;
 }
 
 .product-promo-ribbon {
@@ -842,7 +964,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     left: 8px;
     font-size: 0.68rem;
     letter-spacing: 0.04em;
-    background: var(--ad-red) !important;
+    background: var(--op-accent-red) !important;
     color: #FFFFFF !important;
     box-shadow: none !important;
 }
@@ -851,7 +973,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     position: absolute;
     bottom: 8px;
     left: 8px;
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
     padding: 3px 8px;
     font-size: 0.68rem;
@@ -869,8 +991,8 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     bottom: 8px;
     right: 8px;
     background: #FFFFFF;
-    color: #000000;
-    border: 1px solid #000000;
+    color: var(--op-ink);
+    border: 1px solid var(--op-ink);
     padding: 3px 8px;
     font-size: 0.68rem;
     font-weight: 700;
@@ -884,7 +1006,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     opacity: 1;
 }
 .btn-change-img:hover {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 
@@ -892,7 +1014,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     font-weight: 700;
     font-size: 0.92rem;
     line-height: 1.35;
-    color: #000000;
+    color: var(--op-ink);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -933,18 +1055,18 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     border-radius: 0 !important;
     border: 1px solid #D4D4D4;
     background: #FFFFFF;
-    color: #000000;
+    color: var(--op-ink);
     cursor: pointer;
     transition: all 0.12s ease;
     line-height: 1.3;
 }
 .size-chip:hover {
-    border-color: #000000;
+    border-color: var(--op-ink);
     background: #F5F5F5;
 }
 .size-chip.active {
-    background: #000000 !important;
-    border-color: #000000 !important;
+    background: var(--op-ink) !important;
+    border-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 .size-chip-lg {
@@ -972,7 +1094,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     align-items: center;
     justify-content: center;
     background: #ECEFF1;
-    color: #000000;
+    color: var(--op-ink);
     border: 1px solid #D4D4D4;
     font-size: 1.1rem;
 }
@@ -1004,9 +1126,9 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     transform: translateY(-50%);
     width: 38px;
     height: 38px;
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     background: #FFFFFF;
-    color: #000000;
+    color: var(--op-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1017,7 +1139,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     z-index: 3;
 }
 .album-nav-btn:hover {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 .album-nav-prev { left: 10px; }
@@ -1028,7 +1150,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
     padding: 3px 12px;
     font-size: 0.74rem;
@@ -1056,7 +1178,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .album-thumb:hover { opacity: 0.95; }
 .album-thumb.active {
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
     opacity: 1;
     box-shadow: none !important;
 }
@@ -1072,7 +1194,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: auto;
-    scrollbar-color: #000000 #E5E5E5;
+    scrollbar-color: var(--op-ink) #E5E5E5;
 }
 
 .op-hscroll-bar {
@@ -1081,7 +1203,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     gap: 8px;
     padding: 6px 10px;
     background: #F5F5F5;
-    border-bottom: 1px solid #000000;
+    border-bottom: 1px solid var(--op-ink);
 }
 .op-hscroll-bar.is-visible { display: flex; }
 
@@ -1091,11 +1213,11 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     overflow-y: hidden;
     height: 14px;
     scrollbar-width: auto;
-    scrollbar-color: #000000 #E5E5E5;
+    scrollbar-color: var(--op-ink) #E5E5E5;
 }
 .op-hscroll-track::-webkit-scrollbar { height: 10px; }
 .op-hscroll-track::-webkit-scrollbar-track { background: #E5E5E5; }
-.op-hscroll-track::-webkit-scrollbar-thumb { background: #000000; border: 2px solid #E5E5E5; }
+.op-hscroll-track::-webkit-scrollbar-thumb { background: var(--op-ink); border: 2px solid #E5E5E5; }
 .op-hscroll-track::-webkit-scrollbar-thumb:hover { background: #333333; }
 .op-hscroll-spacer { height: 1px; pointer-events: none; }
 
@@ -1103,9 +1225,9 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     width: 28px;
     height: 28px;
     min-width: 28px;
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     background: #FFFFFF;
-    color: #000000;
+    color: var(--op-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1115,7 +1237,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     padding: 0;
 }
 .op-hscroll-btn:hover {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 .op-hscroll-hint {
@@ -1157,7 +1279,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     position: sticky;
     top: 0;
     z-index: 6;
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
     box-shadow: inset 0 -1px 0 #333333;
 }
@@ -1170,12 +1292,12 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     left: 0;
     z-index: 5;
     background-color: #F5F5F5 !important;
-    color: #000000 !important;
-    box-shadow: inset -2px 0 0 #000000;
+    color: var(--op-ink) !important;
+    box-shadow: inset -2px 0 0 var(--op-ink);
 }
 .schedule-table thead th.time-col {
     z-index: 8;
-    background-color: #000000 !important;
+    background-color: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 
@@ -1186,9 +1308,9 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     background: #FFFFFF !important;
 }
 .slot-empty:hover {
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--op-ink) !important;
     background-color: #ECEFF1 !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 .booking-card {
     border-radius: 0 !important;
@@ -1203,14 +1325,14 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .booking-playing {
     background: #ECEFF1 !important;
-    border-left-color: #000000 !important;
+    border-left-color: var(--op-ink) !important;
 }
 .booking-tournament {
     background: #F5F5F5 !important;
-    border-left-color: #000000 !important;
-    border-top: 1px solid #000000;
-    border-right: 1px solid #000000;
-    border-bottom: 1px solid #000000;
+    border-left-color: var(--op-ink) !important;
+    border-top: 1px solid var(--op-ink);
+    border-right: 1px solid var(--op-ink);
+    border-bottom: 1px solid var(--op-ink);
 }
 .slot-maintenance {
     background: repeating-linear-gradient(-45deg, #F5F5F5, #F5F5F5 6px, #EBEBEB 6px, #EBEBEB 12px) !important;
@@ -1221,14 +1343,15 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 /* --- DANH SÁCH SÂN BÓNG (PITCHES.HTML) --- */
 .pitch-card {
     border-radius: 0 !important;
-    border: 1px solid #E5E5E5 !important;
-    border-top: 4px solid #000000 !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    border-top: 4px solid var(--op-ink) !important;
     background: #FFFFFF !important;
+    transition: transform 0.25s var(--op-ease), border-color 0.25s var(--op-ease), box-shadow 0.25s var(--op-ease);
 }
 .pitch-card:hover {
-    border-color: #000000 !important;
-    transform: none !important;
-    box-shadow: none !important;
+    border-color: var(--op-ink) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.24) !important;
 }
 .pitch-card.maintenance {
     border-top-color: #9E9E9E !important;
@@ -1301,7 +1424,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .award-podium {
     border-radius: 0 !important;
     background: #F5F5F5 !important;
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--op-ink) !important;
 }
 .qualify-row {
     background-color: #ECEFF1 !important;
@@ -1314,9 +1437,9 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     letter-spacing: 0.03em;
 }
 .perm-on {
-    background: #000000 !important;
+    background: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--op-ink) !important;
 }
 .perm-off {
     background: #F5F5F5 !important;
@@ -1324,14 +1447,14 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     border: 1px solid #E5E5E5 !important;
 }
 .role-badge-owner {
-    background: #000000 !important;
+    background: var(--op-ink) !important;
     color: #FFFFFF !important;
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--op-ink) !important;
 }
 .role-badge-admin {
     background: #ECEFF1 !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-ink) !important;
 }
 .role-badge-customer {
     background: #FFFFFF !important;
@@ -1363,20 +1486,20 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .login-card {
     border-radius: 0 !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 8px 8px 0 #000000 !important;
+    border: 2px solid var(--op-ink) !important;
+    box-shadow: 8px 8px 0 var(--op-ink) !important;
 }
 .btn-info-circle {
-    border: 1.5px solid #000000 !important;
+    border: 1.5px solid var(--op-ink) !important;
     background: #FFFFFF !important;
-    color: #000000 !important;
+    color: var(--op-ink) !important;
 }
 .btn-info-circle:hover {
-    background: #000000 !important;
+    background: var(--op-ink) !important;
     color: #FFFFFF !important;
 }
 
-/* --- HỆ THỐNG ĐÁNH GIÁ SAO (ĐEN SẮC NÉT KIỂU ADIDAS.COM) --- */
+/* --- HỆ THỐNG ĐÁNH GIÁ SAO (VÀNG NỔI BẬT CHUẨN THƯƠNG MẠI ĐIỆN TỬ) --- */
 .op-stars {
     display: inline-flex;
     align-items: center;
@@ -1386,8 +1509,25 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 .op-stars i,
 .op-stars i.text-warning,
 .star-picker-btn.active,
-.star-picker-btn.hovered {
+.star-picker-btn.hovered,
+#reviewStarPicker .star-picker-btn.active,
+#reviewStarPicker .star-picker-btn.hovered,
+#revBreakdownBars .bi-star-fill,
+#productReviewsModal .modal-header .bi-star-half,
+.pdp-star-gold {
     color: #F59E0B !important;
+}
+
+.bg-warning.bg-opacity-10 {
+    background-color: #FFFBEB !important;
+    border-color: #FDE68A !important;
+    color: var(--op-ink) !important;
+}
+#reviewStarPicker .star-picker-btn {
+    color: #CBD5E1 !important;
+}
+#reviewStarLabel {
+    color: #B45309 !important;
 }
 
 .product-rating-row {
@@ -1405,7 +1545,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .product-rating-row:hover {
     background: #ECEFF1 !important;
-    border-color: #000000 !important;
+    border-color: var(--op-ink) !important;
 }
 .product-rating-row.no-review {
     background: #FAFAFA !important;
@@ -1437,21 +1577,21 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     padding: 6px 12px;
     border: 1px solid #CCCCCC;
     background: #FFFFFF;
-    color: #000000;
+    color: var(--op-ink);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
 }
 .order-review-item-pill:hover,
 .order-review-item-pill.active {
-    background: #000000;
-    border-color: #000000;
+    background: var(--op-ink);
+    border-color: var(--op-ink);
     color: #FFFFFF;
 }
 .order-review-item-pill.done {
     background: #ECEFF1;
-    border-color: #000000;
-    color: #000000;
+    border-color: var(--op-ink);
+    color: var(--op-ink);
 }
 
 .rating-bar-track {
@@ -1482,12 +1622,12 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     justify-content: center;
     font-weight: 700;
     font-size: 0.9rem;
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 .review-avatar.is-anon {
     background: #ECEFF1;
-    color: #000000;
+    color: var(--op-ink);
     border: 1px solid #CCCCCC;
 }
 
@@ -1498,7 +1638,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     display: inline-flex;
     align-items: center;
     background: #ECEFF1;
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     padding: 2px;
     gap: 2px;
 }
@@ -1518,15 +1658,15 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     transition: all 0.14s ease;
     white-space: nowrap;
 }
-.pos-view-btn:hover { color: #000000; }
+.pos-view-btn:hover { color: var(--op-ink); }
 .pos-view-btn.active {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 .pos-view-btn.active i { color: #FFFFFF !important; }
 
 .wardrobe-card {
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     overflow: hidden;
     background: #FFFFFF;
     box-shadow: none;
@@ -1608,7 +1748,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .wardrobe-item.is-active { z-index: 25; }
 .wardrobe-item.is-taking-down {
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    transition: transform 0.24s var(--op-ease), opacity 0.24s ease;
     opacity: 0.7;
 }
 
@@ -1641,7 +1781,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     min-width: 56px;
     padding: 5px 6px 4px;
     background: #FFFFFF;
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.14);
     text-align: center;
     transform-origin: 50% -10px;
@@ -1656,7 +1796,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     left: 50%;
     width: 1.2px;
     height: 16px;
-    background: #000000;
+    background: var(--op-ink);
     transform: translateX(-50%);
 }
 .wardrobe-tag::after {
@@ -1667,7 +1807,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #000000;
+    background: var(--op-ink);
     transform: translateX(-50%);
 }
 .wardrobe-tag-price {
@@ -1676,17 +1816,17 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 0.76rem;
     font-weight: 800;
-    color: #000000;
+    color: var(--op-ink);
     line-height: 1.1;
     white-space: nowrap;
 }
-.wardrobe-tag-price.is-promo { color: var(--ad-red); }
+.wardrobe-tag-price.is-promo { color: var(--op-accent-red); }
 .wardrobe-tag-badge {
     display: inline-block;
     font-size: 0.56rem;
     font-weight: 700;
     color: #FFFFFF;
-    background: var(--ad-red);
+    background: var(--op-accent-red);
     padding: 0 4px;
     margin-top: 2px;
 }
@@ -1769,7 +1909,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 
 .wardrobe-caption-bar {
     background: #FFFFFF;
-    border-top: 1px solid #000000;
+    border-top: 1px solid var(--op-ink);
     padding: 14px 18px 16px;
     text-align: center;
 }
@@ -1793,15 +1933,23 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 
 /* =========================================================
-   ADIDAS FLAGSHIP STOREFRONT SECTIONS (POS-PRODUCTS.HTML)
+   ADIDAS / NIKE FLAGSHIP STOREFRONT SECTIONS
    ========================================================= */
 
-/* --- FLAGSHIP DARK NAV STRIP --- */
+/* --- FLAGSHIP DARK NAV STRIP (FROSTED GLASS) --- */
 .ad-flagship-nav {
-    background: #0B0B0B;
+    background: rgba(10, 10, 10, 0.9) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     color: #FFFFFF;
-    border-bottom: 1px solid #262626;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     padding: 0 20px;
+}
+.topbar.ad-flagship-nav.sticky-top {
+    min-height: 56px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
 }
 .ad-flagship-nav-inner {
     display: flex;
@@ -1821,29 +1969,37 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .ad-nav-links::-webkit-scrollbar { display: none; }
 .ad-nav-link {
+    position: relative;
     background: transparent;
-    border: none;
+    border: none !important;
     color: #FFFFFF;
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 6px 2px;
+    padding: 10px 4px;
     white-space: nowrap;
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: color 0.15s ease;
 }
-.ad-nav-link:hover,
-.ad-nav-link.active {
-    border-bottom-color: #FFFFFF;
+.ad-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s var(--op-ease);
+}
+.ad-nav-link:hover::after,
+.ad-nav-link.active::after {
+    transform: scaleX(1);
 }
 .ad-nav-link.is-sale {
     color: #FF3B30;
-}
-.ad-nav-link.is-sale:hover,
-.ad-nav-link.is-sale.active {
-    border-bottom-color: #FF3B30;
 }
 
 .ad-nav-tools {
@@ -1852,13 +2008,19 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     gap: 10px;
 }
 .ad-nav-search {
-    background: #1C1C1C;
-    border: 1px solid #333333;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
     padding: 0 10px;
     height: 34px;
     width: 195px;
+    transition: all 0.25s var(--op-ease);
+}
+.ad-nav-search:focus-within {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #FFFFFF;
+    width: 235px;
 }
 .ad-nav-search input {
     background: transparent;
@@ -1905,25 +2067,25 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     justify-content: center;
 }
 
-/* --- SHOWCASE WRAPPER (NỀN ĐEN SANG TRỌNG NHƯ ADIDAS.COM.VN) --- */
+/* --- SHOWCASE WRAPPER --- */
 .ad-flagship-showcase {
-    background: #0B0B0B;
+    background: #080808;
     color: #FFFFFF;
 }
 
 /* --- SECTION 1: BLACK FRIDAY 4-COLUMN HERO --- */
 .ad-bf-section {
-    padding: 22px 24px 26px;
+    padding: 36px 32px 34px;
 }
 .ad-bf-grid {
     display: grid;
     grid-template-columns: 1.05fr 1fr 1fr 1fr;
-    gap: 10px;
+    gap: 14px;
 }
 .ad-bf-hero-card {
-    background: #000000;
-    border: 1px solid #262626;
-    padding: 26px 22px;
+    background: radial-gradient(circle at 10% 10%, #1F1F1F 0%, #050505 70%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 34px 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1931,10 +2093,10 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 .ad-bf-title {
     font-family: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
-    font-size: 2.3rem;
-    line-height: 1.02;
+    font-size: clamp(2.2rem, 3.2vw, 3.1rem);
+    line-height: 0.96;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #FFFFFF;
     margin-bottom: 12px;
@@ -1960,16 +2122,18 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     text-transform: uppercase;
     cursor: pointer;
     width: fit-content;
-    transition: all 0.15s ease;
+    transition: transform 0.24s var(--op-ease), box-shadow 0.24s var(--op-ease), background 0.2s ease, color 0.2s ease;
 }
 .ad-bf-cta:hover {
     background: #FFFFFF;
     color: #000000;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.28);
 }
 
 .ad-bf-cat-card {
-    background: #242424;
-    border: 1px solid #2E2E2E;
+    background: linear-gradient(180deg, #1A1A1A 0%, #111111 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     position: relative;
     min-height: 310px;
     display: flex;
@@ -1978,25 +2142,25 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     padding: 28px 24px 48px;
     cursor: pointer;
     overflow: hidden;
-    transition: border-color 0.16s ease, background 0.16s ease;
+    transition: border-color 0.3s var(--op-ease), transform 0.35s var(--op-ease);
 }
 .ad-bf-cat-card:hover {
-    border-color: #FFFFFF;
-    background: #2B2B2B;
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-4px);
 }
 .ad-bf-inset-photo {
     width: 82%;
     aspect-ratio: 1 / 1;
-    background: #FFFFFF;
+    background: #F4F5F6;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     padding: 10px;
-    transition: transform 0.3s ease;
+    transition: transform 0.55s var(--op-ease);
 }
 .ad-bf-cat-card:hover .ad-bf-inset-photo {
-    transform: scale(1.04);
+    transform: scale(1.06);
 }
 .ad-bf-inset-photo img {
     width: 100%;
@@ -2024,14 +2188,14 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     font-weight: 900;
 }
 
-/* --- SECTION 2: 4-COLUMN ROYAL BLUE EDITORIAL PROMO STRIP --- */
+/* --- SECTION 2: 4-COLUMN EDITORIAL PROMO STRIP --- */
 .ad-editorial-section {
-    padding: 0 24px 30px;
+    padding: 8px 32px 44px;
 }
 .ad-editorial-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: 16px;
 }
 .ad-ed-card {
     cursor: pointer;
@@ -2046,7 +2210,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     position: relative;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: linear-gradient(160deg, #4B6FA8 0%, #375792 55%, #2B457A 100%);
+    background: linear-gradient(155deg, #1E3A8A 0%, #172554 60%, #0B1120 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -2076,10 +2240,10 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.35s ease;
+    transition: transform 0.7s var(--op-ease);
 }
 .ad-ed-card:hover .ad-ed-visual.is-photo img {
-    transform: scale(1.05);
+    transform: scale(1.08);
 }
 .ad-ed-headline {
     position: relative;
@@ -2188,17 +2352,19 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     gap: 10px;
     cursor: pointer;
     box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
-    transition: all 0.15s ease;
+    transition: transform 0.24s var(--op-ease), box-shadow 0.24s var(--op-ease), background 0.2s ease, color 0.2s ease;
 }
 .ad-cta-arrow-btn:hover {
     background: #FFFFFF;
     color: #000000;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.28);
 }
 
 /* --- SECTION 4: ARCHIVE HORIZONTAL PRODUCT CAROUSEL --- */
 .ad-carousel-section {
-    padding: 24px 24px 32px;
-    background: #0B0B0B;
+    padding: 36px 32px 44px;
+    background: #080808;
 }
 .ad-carousel-head {
     display: flex;
@@ -2242,22 +2408,23 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     scrollbar-color: #555555 #1A1A1A;
 }
 .ad-carousel-card {
-    flex: 0 0 245px;
-    background: #0B0B0B;
-    border: 1px solid transparent;
+    flex: 0 0 264px;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.07);
     cursor: pointer;
-    transition: border-color 0.15s ease;
+    transition: transform 0.3s var(--op-ease), border-color 0.25s ease;
     display: flex;
     flex-direction: column;
 }
 .ad-carousel-card:hover {
+    transform: translateY(-5px);
     border-color: #FFFFFF;
 }
 .ad-carousel-img-box {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: #ECEFF1;
+    background: var(--op-studio);
     overflow: hidden;
 }
 .ad-carousel-img-box img {
@@ -2265,10 +2432,10 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.6s var(--op-ease);
 }
 .ad-carousel-card:hover .ad-carousel-img-box img {
-    transform: scale(1.05);
+    transform: scale(1.08);
 }
 .ad-wish-btn {
     position: absolute;
@@ -2286,7 +2453,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     z-index: 2;
 }
 .ad-wish-btn.is-wished {
-    color: #E32B2B;
+    color: var(--op-accent-red);
 }
 .ad-carousel-body {
     padding: 10px 8px 12px;
@@ -2349,12 +2516,12 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 /* --- SECTION 5: FULL-WIDTH LIFESTYLE LOOKBOOK BANNER --- */
 .ad-lifestyle-hero {
     position: relative;
-    min-height: 360px;
+    min-height: 440px;
     background: #141414;
     overflow: hidden;
     display: flex;
     align-items: flex-end;
-    padding: 28px;
+    padding: 40px 36px;
 }
 .ad-lifestyle-hero img.ad-lifestyle-bg {
     position: absolute;
@@ -2364,6 +2531,10 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     object-fit: cover;
     object-position: center;
     opacity: 0.9;
+    transition: transform 0.7s var(--op-ease);
+}
+.ad-lifestyle-hero:hover img.ad-lifestyle-bg {
+    transform: scale(1.03);
 }
 .ad-lifestyle-hero::after {
     content: "";
@@ -2429,7 +2600,7 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.35s ease;
+    transition: transform 0.7s var(--op-ease);
 }
 .ad-spot-item:hover .ad-spot-circle img {
     transform: scale(1.07);
@@ -2445,11 +2616,11 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     text-underline-offset: 4px;
 }
 
-/* --- SECTION 7: MEMBER CLUB EMERALD BANNER & FULL FOOTER --- */
+/* --- SECTION 7: MEMBER CLUB BANNER & FULL FOOTER --- */
 .ad-member-banner {
-    background: #3B7A5E;
+    background: linear-gradient(135deg, #065F46 0%, #047857 55%, #0F766E 100%);
     color: #FFFFFF;
-    padding: 30px 24px;
+    padding: 44px 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2479,11 +2650,13 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
     gap: 10px;
     cursor: pointer;
     box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
-    transition: all 0.15s ease;
+    transition: transform 0.24s var(--op-ease), box-shadow 0.24s var(--op-ease), background 0.2s ease, color 0.2s ease;
 }
 .ad-member-btn:hover {
     background: #FFFFFF;
     color: #000000;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.28);
 }
 
 .ad-footer {
@@ -2534,49 +2707,14 @@ h1, h2, h3, h4, h5, .display-6, .topbar h5 {
 }
 
 /* =========================================================
-   PRO V2 ENHANCEMENTS: GOLDEN STARS, MICRO-INTERACTIONS,
-   PRODUCT DETAIL PAGE, CART DRAWER, MOBILE NAV & POLISH
+   MICRO-INTERACTIONS, COLLECTION, PRODUCT DETAIL PAGE (PDP),
+   CART DRAWER, FEFO LOTS & MOBILE NAVIGATION
    ========================================================= */
-
-html {
-    scroll-behavior: smooth;
-}
-
-/* Focus-visible chuẩn Accessibility */
-:focus-visible {
-    outline: 2px solid #000000 !important;
-    outline-offset: 2px;
-}
-
-/* Khung chọn sao & ngôi sao màu vàng nổi bật (không bị chìm vào nền tối) */
-.bg-warning.bg-opacity-10 {
-    background-color: #FFFBEB !important;
-    border-color: #FDE68A !important;
-    color: #000000 !important;
-}
-#reviewStarPicker .star-picker-btn {
-    color: #CBD5E1 !important;
-}
-#reviewStarPicker .star-picker-btn.active,
-#reviewStarPicker .star-picker-btn.hovered,
-#revBreakdownBars .bi-star-fill,
-#productReviewsModal .modal-header .bi-star-half,
-.pdp-star-gold {
-    color: #F59E0B !important;
-}
-#reviewStarLabel {
-    color: #B45309 !important;
-}
-
-/* --- MICRO-INTERACTIONS & SCROLL REVEAL --- */
-.btn:active:not(:disabled) {
-    transform: translateY(1px) scale(0.985);
-}
 
 .op-reveal {
     opacity: 0;
     transform: translateY(18px);
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.45s var(--op-ease), transform 0.45s var(--op-ease);
 }
 .op-reveal.is-revealed {
     opacity: 1;
@@ -2589,7 +2727,7 @@ html {
     100% { transform: scale(1); }
 }
 .op-badge-pop {
-    animation: opBadgePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: opBadgePop 0.32s var(--op-ease);
 }
 
 /* Skeleton Shimmer Loader */
@@ -2617,7 +2755,7 @@ html {
     bottom: 24px;
     width: 42px;
     height: 42px;
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
     border: 1px solid #FFFFFF;
     display: inline-flex;
@@ -2639,13 +2777,13 @@ html {
 }
 .op-back-top:hover {
     background: #FFFFFF;
-    color: #000000;
-    border-color: #000000;
+    color: var(--op-ink);
+    border-color: var(--op-ink);
 }
 
 /* Custom Inline Form Validation Feedback */
 .op-field-error {
-    color: var(--ad-red);
+    color: var(--op-accent-red);
     font-size: 0.75rem;
     font-weight: 600;
     margin-top: 4px;
@@ -2655,13 +2793,13 @@ html {
 }
 .form-control.is-invalid,
 .form-select.is-invalid {
-    border-color: var(--ad-red) !important;
-    box-shadow: 0 0 0 1px var(--ad-red) !important;
+    border-color: var(--op-accent-red) !important;
+    box-shadow: 0 0 0 1px var(--op-accent-red) !important;
 }
 
-/* --- LINK TIÊU ĐỀ SẢN PHẨM SANG TRANG CHI TIẾT --- */
+/* Link tiêu đề sản phẩm sang trang chi tiết */
 .product-title-link {
-    color: #000000;
+    color: var(--op-ink);
     text-decoration: none;
     transition: color 0.14s ease;
 }
@@ -2775,9 +2913,9 @@ html {
 .pdp-gallery-main {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    background: #ECEFF1;
-    border: 1px solid #E5E5E5;
+    aspect-ratio: 1 / 1;
+    background: var(--op-studio);
+    border: 1px solid var(--op-border-subtle);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -2804,7 +2942,7 @@ html {
     aspect-ratio: 1 / 1;
     padding: 0;
     border: 2px solid transparent;
-    background: #ECEFF1;
+    background: var(--op-studio);
     overflow: hidden;
     cursor: pointer;
     opacity: 0.65;
@@ -2812,7 +2950,7 @@ html {
 }
 .pdp-thumb-btn:hover { opacity: 0.95; }
 .pdp-thumb-btn.active {
-    border-color: #000000;
+    border-color: var(--op-ink);
     opacity: 1;
 }
 .pdp-thumb-btn img {
@@ -2828,12 +2966,12 @@ html {
 }
 .pdp-title {
     font-family: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
-    font-size: clamp(1.75rem, 3vw, 2.45rem);
+    font-size: clamp(2rem, 3.4vw, 2.85rem);
     line-height: 1.04;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: #000000;
+    letter-spacing: 0.015em;
+    color: var(--op-ink);
 }
 .pdp-price {
     font-family: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
@@ -2844,7 +2982,7 @@ html {
 .pdp-qty-stepper {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #000000;
+    border: 1px solid var(--op-ink);
     background: #FFFFFF;
 }
 .pdp-qty-stepper button {
@@ -2858,7 +2996,7 @@ html {
     transition: background 0.12s ease;
 }
 .pdp-qty-stepper button:hover {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
 }
 .pdp-qty-stepper span {
@@ -2878,7 +3016,7 @@ html {
 }
 .pdp-perk-card i {
     font-size: 1.1rem;
-    color: #000000;
+    color: var(--op-ink);
 }
 .pdp-section-heading {
     font-family: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
@@ -2886,24 +3024,80 @@ html {
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    border-bottom: 2px solid #000000;
+    border-bottom: 2px solid var(--op-ink);
     padding-bottom: 8px;
     margin-bottom: 18px;
 }
 
-/* --- SLIDE-OVER CART DRAWER (NGĂN KÉO GIỎ HÀNG DÙNG CHUNG) --- */
+/* --- SLIDE-OVER CART DRAWER --- */
 .op-cart-offcanvas {
-    border-left: 2px solid #000000 !important;
+    border-left: 2px solid var(--op-ink) !important;
     width: 410px !important;
     max-width: 94vw !important;
 }
 .op-cart-offcanvas .offcanvas-header {
-    background: #000000;
+    background: var(--op-ink);
     color: #FFFFFF;
     border-bottom: 1px solid #262626;
 }
 
-/* --- MOBILE BOTTOM BAR CHO ĐIỆN THOẠI (< 768px) --- */
+/* --- LÔ HÀNG FEFO & ẢNH DỰ PHÒNG --- */
+.lot-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 300px;
+}
+.lot-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    background: var(--ad-surface);
+    color: var(--op-ink);
+    border: 1px solid #D4D4D4;
+    white-space: nowrap;
+}
+.lot-chip.lot-near {
+    background: var(--ad-charcoal);
+    color: #FFFFFF;
+    border-color: var(--ad-charcoal);
+}
+.lot-chip.lot-expired {
+    background: #FFFFFF;
+    color: var(--op-accent-red);
+    border: 1px solid var(--op-accent-red);
+    font-weight: 600;
+}
+.lot-chip.lot-expired strong {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+
+#inventoryTableBody td:first-child { min-width: 175px; }
+#inventoryTableBody td:nth-child(2) { min-width: 92px; }
+#inventoryTableBody td:nth-child(3) { min-width: 170px; }
+#inventoryTableBody td:nth-child(4) { min-width: 120px; }
+#inventoryTableBody .badge { white-space: normal; text-align: left; line-height: 1.35; }
+#inventoryTableBody .btn { white-space: nowrap; }
+#inventoryTableBody td:last-child .btn { font-size: 0.7rem; padding: 0.28rem 0.5rem; }
+#inventoryTableBody td:last-child { min-width: 112px; }
+
+.flagship-img-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    background: var(--ad-studio);
+    color: #A3A3A3;
+    font-size: 2.4rem;
+}
+
+/* --- MOBILE BOTTOM BAR & RESPONSIVE ĐIỆN THOẠI --- */
 .op-mobile-bottom-nav {
     display: none;
 }
@@ -2954,7 +3148,7 @@ html {
         min-width: 16px;
         height: 16px;
         padding: 0 4px;
-        background: #E32B2B;
+        background: var(--op-accent-red);
         color: #FFFFFF;
         font-size: 0.6rem;
         font-weight: 800;
@@ -2981,42 +3175,49 @@ html {
         position: static;
     }
 }
-/* === GHIM CỐ ĐỊNH THANH MENU BLACK FRIDAY, THANH LỌC & TOPBAR TRÊN MỌI TRANG === */
-html,
-body {
-    overflow-x: clip !important;
+
+@media (max-width: 575.98px) {
+    .table-responsive { -webkit-overflow-scrolling: touch; }
+    .lot-list { max-width: 100%; }
+    .btn-sm { min-height: 38px; }
+    #inventoryTableBody td:first-child { min-width: 180px; }
+
+    .topbar.sticky-top { position: static !important; }
+    .topbar > .d-flex.flex-wrap.gap-2 {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+    .topbar > .d-flex.flex-wrap.gap-2 > .btn,
+    .topbar > .d-flex.flex-wrap.gap-2 > a.btn {
+        width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
 }
 
-.main-content {
-    overflow-x: clip !important;
-    overflow-y: visible !important;
+/* Tôn trọng người dùng tắt hiệu ứng chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
-.topbar.sticky-top,
-header.sticky-top {
-    position: -webkit-sticky !important;
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 1025 !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-.topbar.ad-flagship-nav.sticky-top {
-    min-height: 56px !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
-}
-
-.pos-filter-sticky {
-    position: -webkit-sticky !important;
-    position: sticky !important;
-    z-index: 1015 !important;
-}
-
-.pos-bill {
-    position: -webkit-sticky !important;
-    position: sticky !important;
-    top: 76px;
-    z-index: 1005;
+/* Chế độ in báo cáo / hóa đơn sạch sẽ */
+@media print {
+    .sidebar, .topbar, .op-mobile-bottom-nav, .op-back-top, #openPitchToastContainer, .btn {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+    }
+    .card-custom {
+        box-shadow: none !important;
+        border: 1px solid #CCCCCC !important;
+    }
 }

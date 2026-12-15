@@ -67,6 +67,19 @@ const OPENPITCH_DEFAULT_ACCOUNTS = [
     }
 ];
 
+// ID duy nhất (cùng thuật toán với data.js) để login.html — trang không nạp data.js — cũng dùng được
+if (typeof genId !== "function") {
+    let seq = 0;
+    window.genId = function (prefix = "ID") {
+        return `${prefix}${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}${(++seq).toString(36).toUpperCase()}`;
+    };
+}
+
+// Escape HTML dùng được cả ở trang không nạp data.js (vd: login.html)
+const opEsc = (s) => (typeof escapeHtml === "function"
+    ? escapeHtml(s)
+    : String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+
 function getRoleLabel(roleCode) {
     if (roleCode === "super_admin") return "Chủ web (Super Admin)";
     if (roleCode === "admin") return "Admin (Chủ cửa hàng)";
@@ -548,7 +561,7 @@ function handleQuickRegister(e) {
     }
 
     const newCust = {
-        id: "ACC_" + Date.now().toString().slice(-5),
+        id: genId("ACC_"),
         fullName,
         username,
         phone,
@@ -655,7 +668,7 @@ function applyRoleBasedSidebar() {
                 <div class="text-secondary" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
                     <i class="bi bi-shop text-success me-1"></i>Cửa hàng của bạn (Dữ liệu riêng)
                 </div>
-                <div class="text-white fw-bold small text-truncate mt-1" title="${activeStore.name}">${activeStore.name}</div>
+                <div class="text-white fw-bold small text-truncate mt-1" title="${opEsc(activeStore.name)}">${opEsc(activeStore.name)}</div>
             `;
         } else {
             const visibleStores = role === "super_admin" ? allStores : allStores.filter(s => s.active);
@@ -665,7 +678,7 @@ function applyRoleBasedSidebar() {
                     <i class="bi bi-buildings text-success me-1"></i>${labelTxt}
                 </label>
                 <select class="form-select form-select-sm bg-dark text-white border-secondary" style="font-size: 0.78rem;" onchange="switchActiveTenant(this.value)">
-                    ${visibleStores.map(s => `<option value="${s.tenantId}" ${s.tenantId === activeStore.tenantId ? 'selected' : ''}>${s.isMain ? '★ ' : '🏪 '}${s.name}${!s.active ? ' (Đã khóa)' : ''}</option>`).join("")}
+                    ${visibleStores.map(s => `<option value="${s.tenantId}" ${s.tenantId === activeStore.tenantId ? 'selected' : ''}>${s.isMain ? '★ ' : '🏪 '}${opEsc(s.name)}${!s.active ? ' (Đã khóa)' : ''}</option>`).join("")}
                 </select>
             `;
         }
@@ -1088,17 +1101,87 @@ function initUniversalHorizontalScroll() {
 // XUẤT TOÀN BỘ DỮ LIỆU (WEB CHÍNH + TẤT CẢ ADMIN + TÀI KHOẢN + LOGO)
 // THÀNH FILE saved-data.js CHỈ BẰNG 1 CLICK ĐỂ PUSH LÊN GITHUB
 // =========================================================
-function exportSavedDataForGithub() {
+// Nạp thư viện nén ZIP khi cần (chỉ dùng cho nút xuất dữ liệu)
+function loadScriptOnce(src, globalName) {
+    return new Promise((resolve, reject) => {
+        if (window[globalName]) return resolve(window[globalName]);
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => (window[globalName] ? resolve(window[globalName]) : reject(new Error("Thiếu " + globalName)));
+        s.onerror = () => reject(new Error("Không tải được " + src));
+        document.head.appendChild(s);
+    });
+}
+
+function quickHashString(str) {
+    let h1 = 5381, h2 = 52711;
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = (h1 * 33) ^ c;
+        h2 = (h2 * 33) ^ c;
+    }
+    return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + str.length.toString(36);
+}
+
+// Tách ảnh Base64 thành file thật: tránh saved-data.js nặng hàng MB và tràn localStorage ~5MB
+function createImageExtractor(zipFolderFiles) {
+    const seen = new Map();
+    const EXT = { jpeg: "jpg", jpg: "jpg", png: "png", webp: "webp", gif: "gif" };
+    return function extract(dataUrl, baseName, folder = "assets/img/products") {
+        if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return dataUrl;
+        const m = /^data:image\/([\w+.-]+);base64,([\s\S]*)$/.exec(dataUrl);
+        if (!m) return dataUrl;
+        const key = quickHashString(m[2]);
+        if (seen.has(key)) return seen.get(key);
+        const ext = EXT[m[1].toLowerCase()] || "jpg";
+        const rel = `${folder}/${baseName}.${ext}`;
+        zipFolderFiles.push({ path: rel, base64: m[2] });
+        seen.set(key, rel);
+        return rel;
+    };
+}
+
+function relocateStoreImages(store, prefix, extract) {
+    (store.products || []).forEach(p => {
+        const pid = String(p.id || "sp").replace(/[^A-Za-z0-9_-]/g, "").toLowerCase();
+        const album = Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.image ? [p.image] : []);
+        const coverOld = p.image;
+        const mapped = {};
+        const next = [];
+        album.forEach((u, i) => {
+            const nu = extract(u, `${prefix}${pid}-${i + 1}`);
+            mapped[u] = nu;
+            if (!next.includes(nu)) next.push(nu);
+        });
+        p.images = next;
+        p.image = (coverOld && mapped[coverOld]) || next[0] || "";
+    });
+}
+
+// =========================================================
+// XUẤT TOÀN BỘ DỮ LIỆU (WEB CHÍNH + TẤT CẢ ADMIN + TÀI KHOẢN + LOGO)
+// THÀNH 1 FILE ZIP: assets/js/saved-data.js + assets/img/products/* (ảnh tách khỏi Base64)
+// =========================================================
+async function exportSavedDataForGithub() {
     if (!isSuperAdmin()) {
         showToast("Chỉ Chủ web mới có quyền xuất gói dữ liệu hệ thống!", "warning");
         return;
     }
 
+    let JSZipLib;
+    try {
+        JSZipLib = await loadScriptOnce("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", "JSZip");
+    } catch (err) {
+        showToast("Cần kết nối Internet để tải thư viện nén ZIP rồi thử lại.", "danger");
+        return;
+    }
+
     const version = new Date().toISOString();
-    const accounts = getSystemAccounts();
-    const mainDb = typeof getPitchData === "function"
-        ? getPitchData("main")
-        : JSON.parse(localStorage.getItem("OPENPITCH_DB") || "null");
+    const accounts = JSON.parse(JSON.stringify(getSystemAccounts()));
+    // Dùng bản sao sâu: tuyệt đối không sửa dữ liệu đang chạy của trang
+    const mainDb = JSON.parse(JSON.stringify(
+        typeof getPitchData === "function" ? getPitchData("main") : JSON.parse(localStorage.getItem("OPENPITCH_DB") || "null")
+    ));
 
     const tenantDbs = {};
     accounts.forEach(acc => {
@@ -1109,15 +1192,22 @@ function exportSavedDataForGithub() {
             if (raw) {
                 try { tenantDbs[acc.tenantId] = JSON.parse(raw); } catch (e) {}
             } else if (typeof getPitchData === "function") {
-                tenantDbs[acc.tenantId] = getPitchData(acc.tenantId);
+                tenantDbs[acc.tenantId] = JSON.parse(JSON.stringify(getPitchData(acc.tenantId)));
             }
         }
     });
 
-    const customLogo = localStorage.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || "";
+    const imageFiles = [];
+    const extract = createImageExtractor(imageFiles);
+    relocateStoreImages(mainDb, "", extract);
+    Object.keys(tenantDbs).forEach(tid => relocateStoreImages(tenantDbs[tid], tid.replace(/^store_/, "") + "-", extract));
+
+    let customLogo = localStorage.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || "";
+    customLogo = extract(customLogo, "logo-custom", "assets/img");
 
     const lines = [
         "// File dữ liệu đồng bộ tự động từ openPitch (VS Code -> GitHub Pages)",
+        "// Ảnh sản phẩm lưu ở assets/img/products/ (đường dẫn tương đối), KHÔNG nhúng Base64.",
         `window.OPENPITCH_SAVED_VERSION = ${JSON.stringify(version)};`,
         `window.OPENPITCH_SAVED_DB = ${JSON.stringify(mainDb)};`,
         `window.OPENPITCH_SAVED_TENANT_DBS = ${JSON.stringify(tenantDbs)};`,
@@ -1125,19 +1215,23 @@ function exportSavedDataForGithub() {
         `window.OPENPITCH_SAVED_LOGO = ${JSON.stringify(customLogo)};`
     ];
 
-    const blob = new Blob([lines.join("\n") + "\n"], { type: "application/javascript;charset=utf-8" });
+    const zip = new JSZipLib();
+    zip.file("assets/js/saved-data.js", lines.join("\n") + "\n");
+    imageFiles.forEach(f => zip.file(f.path, f.base64, { base64: true }));
+
+    const blob = await zip.generateAsync({ type: "blob" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "saved-data.js";
+    a.download = "openpitch-export.zip";
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
         URL.revokeObjectURL(a.href);
         a.remove();
-    }, 500);
+    }, 800);
 
     const storeCount = 1 + Object.keys(tenantDbs).length;
-    showToast(`Đã tải saved-data.js (${storeCount} cửa hàng & ${accounts.length} tài khoản)! Chép đè vào assets/js/saved-data.js rồi git push.`, "success");
+    showToast(`Đã tải openpitch-export.zip (${storeCount} cửa hàng, ${accounts.length} tài khoản, ${imageFiles.length} ảnh). Giải nén vào thư mục dự án (ghi đè) rồi git push.`, "success");
 }
 
 function initAdidasAnnouncementBar() {

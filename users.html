@@ -449,15 +449,15 @@
                     target.permissions = permissions;
                     if (roleCode === 'admin') {
                         if (!target.tenantId || target.tenantId === 'main') {
-                            target.tenantId = 'store_' + Date.now().toString().slice(-6);
+                            target.tenantId = 'store_' + genId('');
                             savePitchData(buildEmptyTenantData(storeName), target.tenantId);
                         }
                         target.storeName = storeName;
                     }
                 }
             } else {
-                const newId = 'ACC_' + Date.now().toString().slice(-5);
-                const newTenantId = roleCode === 'admin' ? ('store_' + Date.now().toString().slice(-6)) : '';
+                const newId = genId('ACC_');
+                const newTenantId = roleCode === 'admin' ? ('store_' + genId('')) : '';
                 list.push({
                     id: newId,
                     fullName,

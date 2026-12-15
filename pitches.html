@@ -288,7 +288,7 @@
             const editId = document.getElementById('editPitchId').value;
 
             const pitchObj = {
-                id: editId || ('S' + Date.now().toString().slice(-3)),
+                id: editId || genId('S'),
                 name: document.getElementById('pitchName').value.trim(),
                 type: document.getElementById('pitchType').value,
                 normalPrice: Number(document.getElementById('pitchNormalPrice').value),

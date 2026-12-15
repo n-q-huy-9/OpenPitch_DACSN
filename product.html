@@ -41,7 +41,7 @@
     <!-- MAIN CONTENT -->
     <div class="main-content">
         <!-- HEADER BREADCRUMB & QUICK ACTIONS -->
-        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar" style="background: #0B0B0B !important; border-bottom: 1px solid #262626 !important;">
+        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar">
             <div class="ad-flagship-nav-inner w-100">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <button type="button" class="col-back-btn" onclick="goBackToShop()">
@@ -110,7 +110,7 @@
 
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small" id="pdpRatingRow"></div>
 
-                            <div class="p-3 bg-light border mb-3">
+                            <div class="p-3 bg-white border mb-3">
                                 <div class="d-flex align-items-baseline flex-wrap gap-2" id="pdpPriceArea"></div>
                                 <div class="small text-muted mt-1" id="pdpStockMeta"></div>
                             </div>
@@ -171,7 +171,7 @@
                                     <i class="bi bi-ticket-perforated-fill"></i>
                                     <div>
                                         <div class="fw-bold text-dark">Áp dụng Voucher hội viên &amp; khuyến mãi hóa đơn</div>
-                                        <div class="text-muted">Tự động tích hợp tồn kho, đánh giá sao và lịch sử mua hàng.</div>
+                                        <div class="text-muted">Tự động tích hợp tồn kho FEFO, đánh giá sao và lịch sử mua hàng.</div>
                                     </div>
                                 </div>
                             </div>
@@ -186,7 +186,7 @@
                         <div id="pdpWriteReviewSlot"></div>
                     </div>
 
-                    <div class="row g-3 align-items-center p-3 bg-light border mb-3">
+                    <div class="row g-3 align-items-center p-3 bg-white border mb-3">
                         <div class="col-md-3 text-center border-end">
                             <div class="display-5 fw-bold pdp-star-gold mb-0" id="pdpRevAvg">0.0</div>
                             <div class="mb-1" id="pdpRevStars"></div>
@@ -258,9 +258,11 @@
             document.getElementById('pdpContentWrap').classList.remove('d-none');
 
             document.title = `${prod.name} - openPitch Flagship Store`;
+            const prodCats = getProductCategories(prod);
+            const primaryCat = prodCats[0] || prod.category || 'Sản phẩm';
             const catEl = document.getElementById('pdpBreadcrumbCat');
-            catEl.innerText = prod.category;
-            catEl.href = getCollectionUrl(prod.category, prod.category.toUpperCase());
+            catEl.innerText = primaryCat;
+            catEl.href = getCollectionUrl(primaryCat, primaryCat.toUpperCase());
             document.getElementById('pdpBreadcrumbName').innerText = prod.name;
 
             // Gallery
@@ -279,19 +281,21 @@
             document.getElementById('pdpNextBtn').classList.toggle('d-none', imgs.length <= 1);
 
             document.getElementById('pdpThumbGrid').innerHTML = imgs.map((src, i) => `
-                <button type="button" class="pdp-thumb-btn ${i === pdpImgIdx ? 'active' : ''}" onclick="setPdpImg(${i})">
-                    <img src="${src}" alt="Góc chụp ${i + 1}">
+                <button type="button" class="pdp-thumb-btn ${i === pdpImgIdx ? 'active' : ''}" onclick="setPdpImg(${i})" aria-label="Xem ảnh ${i + 1}">
+                    <img src="${src}" alt="Góc chụp ${i + 1}" onerror="handleProductImgError(this, '${prod.icon || 'bi-box-seam'}', false)">
                 </button>`).join('');
 
             // Badges & Meta
             const st = getProductStatus(prod);
+            const sellable = getSellableStock(prod);
+            const expired = getExpiredStock(prod);
             const hasDisc = Number(prod.discountPercent || 0) > 0;
             const effPrice = getEffectiveSellPrice(prod);
 
-            let bHtml = getProductCategories(prod).map(c => `<a href="${getCollectionUrl(c, c.toUpperCase())}" class="badge bg-dark text-white text-decoration-none">${escapeHtml(c)}</a>`).join('');
+            let bHtml = prodCats.map(c => `<a href="${getCollectionUrl(c, c.toUpperCase())}" class="badge bg-dark text-white text-decoration-none">${escapeHtml(c)}</a>`).join('');
             if (hasDisc) bHtml += `<span class="badge bg-danger">GIẢM -${prod.discountPercent}% ${escapeHtml(prod.promoLabel || '')}</span>`;
             if (st.isFoodUrgent) bHtml += `<span class="badge badge-food-urgent">${st.expiryStatusText}</span>`;
-            if (prod.stock <= 0) bHtml += `<span class="badge bg-danger">HẾT HÀNG</span>`;
+            if (sellable <= 0) bHtml += `<span class="badge bg-danger">HẾT HÀNG</span>`;
             else if (st.isLowStock) bHtml += `<span class="badge bg-danger">SẮP HẾT HÀNG</span>`;
             document.getElementById('pdpBadges').innerHTML = bHtml;
             document.getElementById('pdpSkuLabel').innerText = `MÃ: ${prod.id}`;
@@ -315,8 +319,9 @@
                 : `<span class="pdp-price text-dark">${formatVND(prod.sellPrice)}</span>`;
 
             document.getElementById('pdpStockMeta').innerHTML =
-                `Tình trạng: <strong class="${prod.stock > 0 ? 'text-dark' : 'text-danger'}">${prod.stock > 0 ? `Còn ${prod.stock} ${escapeHtml(prod.unit)}` : 'Tạm hết hàng'}</strong>` +
-                (prod.expiryDate ? ` • HSD: <strong>${formatDateVN(prod.expiryDate)}</strong>` : '');
+                `Tình trạng: <strong class="${sellable > 0 ? 'text-dark' : 'text-danger'}">${sellable > 0 ? `Còn ${sellable} ${escapeHtml(prod.unit)}` : 'Tạm hết hàng'}</strong>` +
+                (prod.expiryDate ? ` • HSD: <strong>${formatDateVN(prod.expiryDate)}</strong>` : '') +
+                (expired > 0 && canManage('pos') ? ` <span class="text-danger fw-semibold">• (${expired} ${escapeHtml(prod.unit)} hết hạn — đã khóa bán)</span>` : '');
 
             // Sizes
             const sizes = Array.isArray(prod.sizes) ? prod.sizes : [];
@@ -336,11 +341,17 @@
             }
 
             // Qty cap & CTA states
-            const maxQty = Math.max(1, Number(prod.stock || 0));
+            const maxQty = Math.max(1, sellable);
             if (pdpQty > maxQty) pdpQty = maxQty;
             document.getElementById('pdpQtyVal').innerText = pdpQty;
-            document.getElementById('pdpAddToCartBtn').disabled = prod.stock <= 0;
-            document.getElementById('pdpBuyNowBtn').disabled = prod.stock <= 0;
+
+            const addBtn = document.getElementById('pdpAddToCartBtn');
+            const buyBtn = document.getElementById('pdpBuyNowBtn');
+            addBtn.disabled = sellable <= 0;
+            buyBtn.disabled = sellable <= 0;
+            addBtn.innerHTML = sellable <= 0
+                ? `<i class="bi bi-x-circle me-2"></i> TẠM HẾT HÀNG`
+                : `<i class="bi bi-cart-plus-fill me-2"></i> THÊM VÀO GIỎ HÀNG`;
 
             // Wish button & Staff Edit button
             const wished = wishlistIds.has(prod.id);
@@ -405,7 +416,7 @@
             const filtered = pdpRevFilter === 0 ? reviews : reviews.filter(r => Math.round(Number(r.rating)) === pdpRevFilter);
             const box = document.getElementById('pdpRevList');
             if (filtered.length === 0) {
-                box.innerHTML = `<div class="p-4 bg-light border text-center text-muted small"><i class="bi bi-chat-square-text fs-3 d-block mb-1 opacity-50"></i>${rt.count === 0 ? 'Chưa có đánh giá nào. Hãy là người đầu tiên mua và đánh giá sản phẩm này!' : `Không có đánh giá ${pdpRevFilter} sao nào.`}</div>`;
+                box.innerHTML = `<div class="p-4 bg-white border text-center text-muted small"><i class="bi bi-chat-square-text fs-3 d-block mb-1 opacity-50"></i>${rt.count === 0 ? 'Chưa có đánh giá nào. Hãy là người đầu tiên mua và đánh giá sản phẩm này!' : `Không có đánh giá ${pdpRevFilter} sao nào.`}</div>`;
                 return;
             }
             box.innerHTML = filtered.map(r => {
@@ -449,7 +460,7 @@
         function adjustPdpQty(delta) {
             const db = getPitchData();
             const prod = db.products.find(p => p.id === pdpProdId);
-            const max = Math.max(1, Number(prod ? prod.stock : 1));
+            const max = Math.max(1, prod ? getSellableStock(prod) : 1);
             pdpQty = Math.min(max, Math.max(1, pdpQty + delta));
             document.getElementById('pdpQtyVal').innerText = pdpQty;
         }
@@ -460,6 +471,14 @@
         function toggleCurrentPdpWish() { toggleWishlist(pdpProdId); }
         function editCurrentPdpProduct() { openProductFormModal(pdpProdId); }
         function setPdpRevFilter(star) { pdpRevFilter = star; renderProductDetailPage(); }
+
+        // Cho phép bấm phím mũi tên Trái/Phải để lướt ảnh sản phẩm
+        document.addEventListener('keydown', function (e) {
+            if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+            if (document.querySelector('.modal.show')) return;
+            if (e.key === 'ArrowLeft') stepPdpImg(-1);
+            else if (e.key === 'ArrowRight') stepPdpImg(1);
+        });
 
         window.onShopDataChanged = renderProductDetailPage;
         window.onAuthStateChanged = () => { renderProductDetailPage(); syncCartPanelRoleUI(); };

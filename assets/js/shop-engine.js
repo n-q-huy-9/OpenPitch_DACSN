@@ -241,7 +241,7 @@ function ensureShopModals() {
                                     <input type="text" id="prodFormUnit" class="form-control" value="Chai" placeholder="Chai, Đôi, Cái..." required>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small fw-semibold">Hạn sử dụng</label>
+                                    <label class="form-label small fw-semibold" id="prodFormExpiryLabel">HSD lô nhập đầu tiên</label>
                                     <input type="date" id="prodFormExpiry" class="form-control">
                                 </div>
                             </div>
@@ -311,6 +311,11 @@ function ensureShopModals() {
                             <div class="p-3 bg-light border">
                                 <label class="form-label small fw-bold mb-1"><i class="bi bi-images me-1"></i> Album ảnh sản phẩm</label>
                                 <div class="text-muted mb-2" style="font-size: 0.72rem;">Chọn 1 hoặc nhiều ảnh cùng lúc để khách lướt xem album.</div>
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" id="prodFormImagePath" class="form-control" placeholder="assets/img/products/ten-anh.jpg" onkeydown="if(event.key==='Enter'){event.preventDefault();addFormImagePath();}">
+                                    <button type="button" class="btn btn-dark" onclick="addFormImagePath()">+ Dùng đường dẫn</button>
+                                </div>
+                                <div class="text-muted mb-2" style="font-size: 0.7rem;">Khuyến nghị: chép ảnh vào thư mục <strong>assets/img/products/</strong> rồi nhập đường dẫn tương đối — ảnh không chiếm bộ nhớ trình duyệt (~5MB). Tải ảnh trực tiếp bên dưới chỉ nên dùng thử vài ảnh nhỏ.</div>
                                 <input type="file" id="prodFormImageFiles" class="form-control form-control-sm mb-2" accept="image/*" multiple onchange="handleFormImageFiles(event)">
                                 <div id="prodFormImagePreview" class="d-flex flex-wrap gap-2"></div>
                             </div>
@@ -628,7 +633,7 @@ function buildProductCardHtml(p, options = {}) {
                     ${imgHtml}
                     ${hasDisc ? `<span class="badge bg-danger product-promo-ribbon"><i class="bi bi-fire me-1"></i>-${p.discountPercent}%</span>` : ""}
                     <span class="badge product-stock-pill ${st.isLowStock ? "bg-danger" : ""}">
-                        ${p.stock > 0 ? `Kho: ${p.stock} ${escapeHtml(p.unit)}` : "Hết hàng"}
+                        ${getSellableStock(p) > 0 ? `Kho: ${getSellableStock(p)} ${escapeHtml(p.unit)}` : "Hết hàng"}
                     </span>
                     <button type="button" class="product-album-pill border-0" style="pointer-events:auto; cursor:pointer;"
                         onclick="event.stopPropagation(); openProductAlbum('${p.id}')" title="Xem nhanh album ảnh">
@@ -674,9 +679,9 @@ function buildProductCardHtml(p, options = {}) {
                                 onclick="openProductFormModal('${p.id}')">
                                 <i class="bi bi-pencil-square"></i>
                             </button>` : ""}
-                            <button type="button" class="btn btn-pitch btn-sm flex-grow-1 text-nowrap" ${p.stock <= 0 ? "disabled" : ""}
+                            <button type="button" class="btn btn-pitch btn-sm flex-grow-1 text-nowrap" ${getSellableStock(p) <= 0 ? "disabled" : ""}
                                 onclick="addToCart('${p.id}', '${activeSize.replace(/'/g, "\\'")}')">
-                                <i class="bi ${isPosMgr ? "bi-plus-lg" : "bi-cart-plus"} me-1"></i>${p.stock <= 0 ? "Hết hàng" : (isPosMgr ? "Chọn mua" : "Thêm vào giỏ")}
+                                <i class="bi ${isPosMgr ? "bi-plus-lg" : "bi-cart-plus"} me-1"></i>${getSellableStock(p) <= 0 ? "Hết hàng" : (isPosMgr ? "Chọn mua" : "Thêm vào giỏ")}
                             </button>
                         </div>
                     </div>
@@ -1369,7 +1374,11 @@ function openProductFormModal(prodId = "", defaultCat = "") {
         document.getElementById("prodFormName").value = p.name;
         formSelectedCategories = [...getProductCategories(p)];
         document.getElementById("prodFormUnit").value = p.unit;
-        document.getElementById("prodFormExpiry").value = p.expiryDate || "";
+        const expInEdit = document.getElementById("prodFormExpiry");
+        expInEdit.value = p.expiryDate || "";
+        expInEdit.disabled = true;
+        expInEdit.title = "HSD được quản lý theo từng lô hàng tại trang Kho hàng & NCC";
+        document.getElementById("prodFormExpiryLabel").innerText = "HSD lô gần nhất (theo Kho)";
         document.getElementById("prodFormCost").value = p.costPrice;
         document.getElementById("prodFormPrice").value = p.sellPrice;
         stockInput.value = p.stock;
@@ -1395,7 +1404,11 @@ function openProductFormModal(prodId = "", defaultCat = "") {
         document.getElementById("prodFormName").value = "";
         formSelectedCategories = (defaultCat && cats.includes(defaultCat)) ? [defaultCat] : [cats[0] || 'Phụ kiện'];
         document.getElementById("prodFormUnit").value = "Cái";
-        document.getElementById("prodFormExpiry").value = "";
+        const expInNew = document.getElementById("prodFormExpiry");
+        expInNew.value = "";
+        expInNew.disabled = false;
+        expInNew.title = "";
+        document.getElementById("prodFormExpiryLabel").innerText = "HSD lô nhập đầu tiên";
         document.getElementById("prodFormCost").value = 10000;
         document.getElementById("prodFormPrice").value = 20000;
         stockInput.value = 0;
@@ -1455,18 +1468,63 @@ function addCustomSizeToForm() {
     renderFormSizePicker();
 }
 
+const MAX_IMAGES_PER_PRODUCT = 8;
+const LOCAL_STORAGE_SOFT_LIMIT_KB = 3600;   // chừa chỗ trống dưới trần ~5MB của trình duyệt
+
+// Thêm ảnh bằng đường dẫn tương đối (không tốn localStorage)
+function addFormImagePath() {
+    const input = document.getElementById("prodFormImagePath");
+    const val = (input.value || "").trim().replace(/^\.?\//, "");
+    if (!val) return;
+    if (!/^assets\/img\/[\w\-./%]+\.(jpe?g|png|webp|avif|gif|svg)$/i.test(val) || val.includes("..")) {
+        showToast("Đường dẫn phải có dạng assets/img/ten-thu-muc/ten-anh.jpg (jpg, png, webp, avif, gif, svg).", "warning");
+        return;
+    }
+    if (formImagesTemp.length >= MAX_IMAGES_PER_PRODUCT) {
+        showToast(`Mỗi sản phẩm tối đa ${MAX_IMAGES_PER_PRODUCT} ảnh.`, "warning");
+        return;
+    }
+    if (formImagesTemp.includes(val)) {
+        showToast("Ảnh này đã có trong album.", "info");
+        return;
+    }
+    formImagesTemp.push(val);
+    input.value = "";
+    renderFormImagePreview();
+}
+
 function handleFormImageFiles(e) {
-    const files = Array.from(e.target.files || []);
+    let files = Array.from(e.target.files || []);
+    e.target.value = "";
     if (files.length === 0) return;
+
+    const usage = typeof getLocalStorageUsageKB === "function" ? getLocalStorageUsageKB() : 0;
+    if (usage > LOCAL_STORAGE_SOFT_LIMIT_KB) {
+        showToast(`Bộ nhớ trình duyệt đã dùng ~${usage} KB — hãy dùng đường dẫn ảnh assets/img/... thay vì tải ảnh trực tiếp.`, "danger");
+        return;
+    }
+    const room = MAX_IMAGES_PER_PRODUCT - formImagesTemp.length;
+    if (room <= 0) {
+        showToast(`Mỗi sản phẩm tối đa ${MAX_IMAGES_PER_PRODUCT} ảnh.`, "warning");
+        return;
+    }
+    if (files.length > room) {
+        showToast(`Chỉ nhận thêm ${room} ảnh (tối đa ${MAX_IMAGES_PER_PRODUCT}/sản phẩm).`, "info");
+        files = files.slice(0, room);
+    }
     let done = 0;
     files.forEach(file => {
-        compressImageToDataURL(file, 640, 0.78, (dataUrl) => {
+        // Nén mạnh hơn (560px, chất lượng 0.7) để mỗi ảnh chỉ vài chục KB
+        compressImageToDataURL(file, 560, 0.7, (dataUrl) => {
             formImagesTemp.push(dataUrl);
             done++;
-            if (done === files.length) renderFormImagePreview();
+            if (done === files.length) {
+                renderFormImagePreview();
+                const kb = Math.round(files.length ? dataUrl.length / 1024 : 0);
+                showToast(`Đã thêm ${files.length} ảnh (≈${kb} KB/ảnh, lưu trong trình duyệt). Nên chép ảnh vào assets/img/ để nhẹ hơn.`, "info");
+            }
         });
     });
-    e.target.value = "";
 }
 
 function removeFormTempImage(idx) {
@@ -1524,12 +1582,26 @@ function saveProductForm(e) {
         costPrice,
         sellPrice,
         minStock: Number(document.getElementById("prodFormMin").value),
-        expiryDate: document.getElementById("prodFormExpiry").value || "",
         sizeType: sizeMode,
         sizes: sizeMode === "none" ? [] : [...formSelectedSizes],
         images: [...formImagesTemp],
         image: formImagesTemp[0] || ""
     };
+
+    if (!basePayload.name) {
+        showToast("Vui lòng nhập tên sản phẩm!", "warning");
+        return;
+    }
+    const dupName = db.products.find(x => x.id !== editId && String(x.name).trim().toLowerCase() === basePayload.name.toLowerCase());
+    if (dupName) {
+        showToast(`Đã có sản phẩm tên "${dupName.name}" (${dupName.id}). Hãy dùng tên khác hoặc nhập thêm lô ở trang Kho.`, "warning");
+        return;
+    }
+    if (!Number.isFinite(basePayload.minStock) || basePayload.minStock < 0) {
+        showToast("Định mức tồn tối thiểu phải lớn hơn hoặc bằng 0!", "warning");
+        return;
+    }
+    const formExpiry = document.getElementById("prodFormExpiry").value || "";
 
     let toastMsg = "";
     if (editId) {
@@ -1547,30 +1619,48 @@ function saveProductForm(e) {
         }
         toastMsg = `Đã cập nhật thông tin "${basePayload.name}"!`;
     } else {
-        const initStock = Math.max(0, Number(document.getElementById("prodFormStock").value) || 0);
+        const initStock = Math.max(0, Math.floor(Number(document.getElementById("prodFormStock").value) || 0));
         const shouldLogImport = document.getElementById("prodFormCreateImport").checked;
+        const isFoodNew = selectedCats.some(c => String(c).toLowerCase() === "đồ ăn");
+        if (initStock > 0 && isFoodNew && !formExpiry) {
+            showToast("Đồ ăn có tồn đầu kỳ bắt buộc nhập HSD để hệ thống cảnh báo trước 1 ngày!", "warning");
+            return;
+        }
+        if (initStock > 0 && formExpiry && formExpiry < getTodayISO()) {
+            showToast("HSD của lô đầu tiên đã qua — không thể nhập lô hàng hết hạn!", "danger");
+            return;
+        }
         const newProd = {
-            id: "SP" + Date.now().toString().slice(-3),
+            id: genId("SP"),
             lastSoldDate: getTodayISO(),
             discountPercent: 0,
             promoLabel: "",
             reviews: [],
             icon: iconMap[cat] || "bi-box-seam",
-            stock: initStock,
+            stock: 0,
+            lots: [],
+            expiryDate: "",
             ...basePayload
         };
         db.products.push(newProd);
+
+        let firstLot = null;
+        if (initStock > 0) {
+            firstLot = addStockLot(newProd, { qty: initStock, expiryDate: formExpiry, costPrice: newProd.costPrice, supplierId: supId });
+        }
 
         if (initStock > 0 && shouldLogImport) {
             const today = getTodayISO();
             const nowTime = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
             db.inventoryLogs.unshift({
-                id: "NK" + Date.now().toString().slice(-3),
+                id: genId("NK"),
                 date: today,
                 time: `${today} ${nowTime}`,
+                productId: newProd.id,
                 productName: newProd.name,
                 supplierName: getSupplierName(db, supId),
-                expiryDate: newProd.expiryDate || undefined,
+                lotId: firstLot ? firstLot.lotId : undefined,
+                expiryDate: formExpiry || undefined,
                 type: "IMPORT",
                 qty: initStock,
                 costPrice: newProd.costPrice,
@@ -1763,7 +1853,7 @@ function addPromotion(e) {
         return;
     }
     db.promotions.push({
-        id: "KM" + Date.now().toString().slice(-3),
+        id: genId("KM"),
         code,
         name: document.getElementById("promoName").value.trim(),
         type: document.getElementById("promoType").value,
@@ -1812,15 +1902,17 @@ function getCartTotalQtyForProd(prodId) {
 function addToCart(prodId, size = "", qtyToAdd = 1) {
     const db = getPitchData();
     const prod = db.products.find(p => p.id === prodId);
-    if (!prod || prod.stock <= 0) {
-        showToast("Sản phẩm này đã hết hàng trong kho!", "danger");
+    if (!prod || getSellableStock(prod) <= 0) {
+        showToast(prod && getExpiredStock(prod) > 0
+            ? "Sản phẩm chỉ còn lô đã hết hạn sử dụng nên không thể bán!"
+            : "Sản phẩm này đã hết hàng trong kho!", "danger");
         return false;
     }
     const addCount = Math.max(1, Number(qtyToAdd) || 1);
     const chosenSize = size || (Array.isArray(prod.sizes) && prod.sizes.length > 0 ? prod.sizes[0] : "");
     const totalInCart = getCartTotalQtyForProd(prodId);
-    if (totalInCart + addCount > prod.stock) {
-        showToast(`Chỉ còn ${prod.stock - totalInCart} ${prod.unit} khả dụng trong kho!`, "warning");
+    if (totalInCart + addCount > getSellableStock(prod)) {
+        showToast(`Chỉ còn ${getSellableStock(prod) - totalInCart} ${prod.unit} còn hạn khả dụng trong kho!`, "warning");
         return false;
     }
 
@@ -1851,7 +1943,7 @@ function changeQty(itemKey, delta) {
     const item = cart.find(c => c.key === itemKey);
     if (!item) return;
     const prod = db.products.find(p => p.id === item.id);
-    if (delta > 0 && prod && getCartTotalQtyForProd(item.id) >= prod.stock) {
+    if (delta > 0 && prod && getCartTotalQtyForProd(item.id) >= getSellableStock(prod)) {
         showToast("Số lượng chọn vượt quá tồn kho hiện tại!", "warning");
         return;
     }
@@ -1882,7 +1974,7 @@ function computeCartTotals() {
     const vSel = document.getElementById("posVoucherSelect");
     const voucherCode = vSel ? vSel.value : "";
     if (voucherCode) {
-        const pm = (db.promotions || []).find(x => x.code === voucherCode);
+        const pm = (db.promotions || []).find(x => x.code === voucherCode && x.active !== false);
         if (pm) {
             const minOrd = Number(pm.minOrder || 0);
             if (netItems >= minOrd) {
@@ -1988,16 +2080,44 @@ function checkoutPOS() {
         orderChannel = "online";
     }
 
-    // Kiểm tra tồn kho lần cuối tránh xung đột
-    for (const item of cart) {
-        const prod = db.products.find(p => p.id === item.id);
-        if (!prod || prod.stock < item.qty) {
-            showToast(`Sản phẩm "${item.name}" không đủ tồn kho!`, "danger");
+    // 1) Giá / khuyến mãi có thể đã đổi từ lúc thêm vào giỏ -> cập nhật và yêu cầu khách xác nhận lại
+    let priceChanged = false;
+    cart.forEach(it => {
+        const pr = db.products.find(p => p.id === it.id);
+        if (!pr) return;
+        const newPrice = getEffectiveSellPrice(pr);
+        const newOrig = Number(pr.sellPrice);
+        if (newPrice !== it.price || newOrig !== it.originalPrice) {
+            it.price = newPrice;
+            it.originalPrice = newOrig;
+            priceChanged = true;
+        }
+    });
+    if (priceChanged) {
+        persistSharedShopCart();
+        renderCart();
+        showToast("Giá hoặc khuyến mãi của một số sản phẩm vừa thay đổi. Vui lòng kiểm tra lại giỏ rồi bấm thanh toán lần nữa.", "warning");
+        return;
+    }
+
+    // 2) Kiểm tra tồn kho lần cuối: chỉ tính lô CÒN HẠN, cộng gộp các size của cùng 1 sản phẩm
+    const needByProd = {};
+    cart.forEach(it => { needByProd[it.id] = (needByProd[it.id] || 0) + Number(it.qty); });
+    for (const pid of Object.keys(needByProd)) {
+        const prod = db.products.find(p => p.id === pid);
+        if (!prod) {
+            showToast("Có sản phẩm trong giỏ không còn trong danh mục, vui lòng xóa khỏi giỏ!", "danger");
+            return;
+        }
+        const sellable = getSellableStock(prod);
+        if (sellable < needByProd[pid]) {
+            const expired = getExpiredStock(prod);
+            showToast(`"${prod.name}" chỉ còn ${sellable} ${prod.unit} còn hạn${expired > 0 ? ` (${expired} ${prod.unit} đã hết hạn, không được bán)` : ""}!`, "danger");
             return;
         }
     }
 
-    const orderId = "POS" + Date.now().toString().slice(-3);
+    const orderId = genId("POS");
     const today = getTodayISO();
     const nowStr = formatDateTimeVN(new Date());
     const calc = computeCartTotals();
@@ -2011,6 +2131,43 @@ function checkoutPOS() {
         }
     });
 
+    // 3) Trừ kho theo FEFO (hết hạn trước xuất trước) và ghi giá vốn thực tế của từng lô vào đơn
+    const orderItems = [];
+    const exportLogs = [];
+    for (const item of cart) {
+        const prodRef = db.products.find(p => p.id === item.id);
+        const res = consumeStockFEFO(prodRef, item.qty);
+        if (!res.ok) {
+            window.__OPENPITCH_MEM_DBS = {};   // bỏ thay đổi dở dang trong RAM, nạp lại từ bộ nhớ
+            showToast(`Không thể xuất kho "${item.name}" (còn ${res.available} ${item.unit} còn hạn). Vui lòng thử lại!`, "danger");
+            return;
+        }
+        prodRef.lastSoldDate = today;
+        orderItems.push({
+            productId: item.id,
+            size: item.size || "",
+            qty: item.qty,
+            costPrice: res.avgCost,
+            originalPrice: item.originalPrice,
+            unitPrice: item.price,
+            lots: res.consumed.map(c => ({ lotId: c.lotId, qty: c.qty }))
+        });
+        const sizeNote = item.size ? ` [Size ${item.size}]` : "";
+        const channelTag = orderChannel === "online" ? " [Online Web]" : " [Tại quầy]";
+        exportLogs.push({
+            id: genId("XK"),
+            date: today,
+            time: nowStr,
+            productId: prodRef.id,
+            productName: prodRef.name,
+            type: "EXPORT",
+            qty: item.qty,
+            costPrice: res.avgCost,
+            lots: res.consumed.map(c => ({ lotId: c.lotId, qty: c.qty })),
+            note: `Bán hàng POS${channelTag}${sizeNote}: ${customerLabel}${item.price < item.originalPrice ? " (Áp giá KM)" : ""}`
+        });
+    }
+
     db.posOrders.unshift({
         id: orderId,
         date: today,
@@ -2022,39 +2179,15 @@ function checkoutPOS() {
         time: nowStr,
         voucherCode: calc.voucherCode,
         voucherDiscount: calc.voucherDiscount,
-        items: cart.map(item => {
-            const prodRef = db.products.find(p => p.id === item.id);
-            return {
-                productId: item.id,
-                size: item.size || "",
-                qty: item.qty,
-                costPrice: prodRef ? Number(prodRef.costPrice) : 0,
-                originalPrice: item.originalPrice,
-                unitPrice: item.price
-            };
-        })
+        items: orderItems
     });
+    exportLogs.reverse().forEach(l => db.inventoryLogs.unshift(l));
 
-    cart.forEach(item => {
-        const prod = db.products.find(p => p.id === item.id);
-        if (prod) {
-            prod.stock = Math.max(0, prod.stock - item.qty);
-            prod.lastSoldDate = today;
-            const sizeNote = item.size ? ` [Size ${item.size}]` : "";
-            const channelTag = orderChannel === "online" ? " [Online Web]" : " [Tại quầy]";
-            db.inventoryLogs.unshift({
-                id: "XK" + Date.now().toString().slice(-3) + Math.floor(Math.random() * 10),
-                date: today,
-                time: nowStr,
-                productName: prod.name,
-                type: "EXPORT",
-                qty: item.qty,
-                note: `Bán hàng POS${channelTag}${sizeNote}: ${customerLabel}${item.price < item.originalPrice ? " (Áp giá KM)" : ""}`
-            });
-        }
-    });
-
-    savePitchData(db);
+    if (!savePitchData(db)) {
+        window.__OPENPITCH_MEM_DBS = {};   // lưu thất bại (đầy bộ nhớ): không để RAM lệch so với dữ liệu đã lưu
+        showToast("Không lưu được đơn hàng do bộ nhớ trình duyệt đầy. Đơn chưa được ghi nhận!", "danger");
+        return;
+    }
     clearCart();
     if (cartOffcanvasInstance) cartOffcanvasInstance.hide();
     refreshShopViews();
@@ -2228,7 +2361,7 @@ function submitProductReview(e) {
 
     const now = new Date();
     prod.reviews.unshift({
-        id: "RV" + Date.now().toString().slice(-5),
+        id: genId("RV"),
         orderId: reviewSession.orderId || "",
         author: isAnon ? "Người dùng ẩn danh" : rawName,
         isAnonymous: isAnon,

@@ -40,7 +40,7 @@
 
     <!-- MAIN CONTENT -->
     <div class="main-content">
-        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar" style="background: #0B0B0B !important; border-bottom: 1px solid #262626 !important;">
+        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar">
             <div class="ad-flagship-nav-inner w-100">
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <a href="pos-products.html" class="col-back-btn">
@@ -55,7 +55,7 @@
 
                 <div class="ad-nav-tools">
                     <div class="ad-nav-search d-none d-sm-flex">
-                        <input type="text" placeholder="tìm trong mục này..." oninput="syncColHeaderSearch(this.value)">
+                        <input type="text" id="colHeaderSearchInput" placeholder="tìm trong mục này..." oninput="syncColHeaderSearch(this.value)">
                         <i class="bi bi-search text-white small"></i>
                     </div>
                     <button type="button" class="ad-nav-icon-btn" title="Copy link trang bộ sưu tập" onclick="copyCurrentCollectionLink()">
@@ -104,7 +104,7 @@
                             <div class="cat-scroll-strip flex-grow-1" id="categoryFilterBar"></div>
 
                             <div class="d-flex flex-wrap align-items-center gap-2">
-                                <select class="form-select form-select-sm" style="width: 145px;" onchange="onSortChange(this.value)" title="Sắp xếp sản phẩm">
+                                <select id="colSortSelect" class="form-select form-select-sm" style="width: 145px;" onchange="onSortChange(this.value)" title="Sắp xếp sản phẩm">
                                     <option value="default">Mặc định</option>
                                     <option value="price_asc">Giá: Thấp → Cao</option>
                                     <option value="price_desc">Giá: Cao → Thấp</option>
@@ -123,7 +123,7 @@
 
                                 <div class="input-group input-group-sm" style="max-width: 190px;">
                                     <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                                    <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm tên món..." oninput="renderProducts()">
+                                    <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm tên món..." oninput="onColMainSearch(this.value)">
                                 </div>
                             </div>
                         </div>
@@ -234,7 +234,7 @@
         const colParamView = (colParams.get('view') || '').trim().toLowerCase();
         const colParamProdId = (colParams.get('id') || '').trim();
 
-        // Nếu ai mở link cũ ?id=SP01 thì chuyển thẳng sang trang chi tiết sản phẩm mới product.html?id=SP01
+        // Nếu mở link cũ ?id=SP01 thì chuyển thẳng sang trang chi tiết sản phẩm product.html?id=SP01
         if (colParamProdId) {
             window.location.replace(getProductDetailUrl(colParamProdId));
         }
@@ -303,7 +303,7 @@
             if (heroSrc) {
                 bgImg.src = heroSrc;
                 bgImg.style.display = 'block';
-                bgImg.onerror = function() {
+                bgImg.onerror = function () {
                     if (!this.dataset.triedJpg && this.src.endsWith('.png')) {
                         this.dataset.triedJpg = '1';
                         this.src = this.src.replace(/\.png$/, '.jpg');
@@ -371,7 +371,28 @@
             document.getElementById('btnViewRail')?.classList.toggle('active', posViewMode === 'rail');
             renderProducts();
         }
-        function syncColHeaderSearch(val) { document.getElementById('posSearchInput').value = val; renderProducts(); }
+        function syncColHeaderSearch(val) {
+            const mainInput = document.getElementById('posSearchInput');
+            if (mainInput && mainInput.value !== val) mainInput.value = val;
+            renderProducts();
+        }
+        function onColMainSearch(val) {
+            const headerInput = document.getElementById('colHeaderSearchInput');
+            if (headerInput && headerInput.value !== val) headerInput.value = val;
+            renderProducts();
+        }
+        function resetCollectionFilters() {
+            collectionSubFilter = 'all';
+            currentSort = 'default';
+            const sortEl = document.getElementById('colSortSelect');
+            if (sortEl) sortEl.value = 'default';
+            const s1 = document.getElementById('posSearchInput');
+            const s2 = document.getElementById('colHeaderSearchInput');
+            if (s1) s1.value = '';
+            if (s2) s2.value = '';
+            renderCategoryBar();
+            renderProducts();
+        }
         function scrollToPosBill() { document.getElementById('posBillCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 
         function renderProducts() {
@@ -388,7 +409,7 @@
             let list = baseItems.filter(p => {
                 if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
                 if (collectionSubFilter === 'promo') return Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo;
-                if (collectionSubFilter === 'in_stock') return Number(p.stock || 0) > 0;
+                if (collectionSubFilter === 'in_stock') return getSellableStock(p) > 0;
                 return true;
             });
 
@@ -408,14 +429,24 @@
             grid.classList.remove('d-none');
 
             if (list.length === 0) {
+                const filteredOut = baseItems.length > 0 && (keyword.length > 0 || collectionSubFilter !== 'all');
                 grid.innerHTML = `
                     <div class="col-12">
                         <div class="card card-custom p-5 text-center text-muted">
-                            <i class="bi bi-box2 fs-1 mb-2 text-dark"></i>
-                            <h6 class="fw-bold text-dark mb-1">CHƯA CÓ SẢN PHẨM NÀO TRONG "${escapeHtml(getCollectionTitle())}"</h6>
-                            <div class="small mb-3">${canManage('pos') ? 'Bấm nút bên dưới để thêm sản phẩm đầu tiên vào bộ sưu tập này.' : 'Bộ sưu tập đang được cập nhật sản phẩm mới!'}</div>
+                            <i class="bi ${filteredOut ? 'bi-funnel' : 'bi-box2'} fs-1 mb-2 text-dark"></i>
+                            <h6 class="fw-bold text-dark mb-1">${
+                                filteredOut
+                                    ? 'KHÔNG CÓ SẢN PHẨM KHỚP BỘ LỌC HIỆN TẠI'
+                                    : `CHƯA CÓ SẢN PHẨM NÀO TRONG "${escapeHtml(getCollectionTitle())}"`
+                            }</h6>
+                            <div class="small mb-3">${
+                                filteredOut
+                                    ? `Bộ sưu tập này đang có ${baseItems.length} sản phẩm. Hãy xóa từ khóa hoặc bộ lọc phụ để xem lại.`
+                                    : (canManage('pos') ? 'Bấm nút bên dưới để thêm sản phẩm đầu tiên vào bộ sưu tập này.' : 'Bộ sưu tập đang được cập nhật sản phẩm mới!')
+                            }</div>
                             <div class="d-flex justify-content-center flex-wrap gap-2">
-                                ${canManage('pos') ? `<button type="button" class="btn btn-pitch btn-sm px-3" onclick="openAddProductForThisCollection()"><i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm</button>` : ''}
+                                ${filteredOut ? `<button type="button" class="btn btn-pitch btn-sm px-3" onclick="resetCollectionFilters()"><i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ lọc</button>` : ''}
+                                ${!filteredOut && canManage('pos') ? `<button type="button" class="btn btn-pitch btn-sm px-3" onclick="openAddProductForThisCollection()"><i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm</button>` : ''}
                                 <a href="pos-products.html" class="btn btn-outline-dark btn-sm px-3">← Quay lại Cửa hàng chính</a>
                             </div>
                         </div>

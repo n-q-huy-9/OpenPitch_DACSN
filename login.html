@@ -11,64 +11,71 @@
         .login-banner {
             background: #000000;
             min-height: 100vh;
-            color: #fff;
+            color: #FFFFFF;
             position: relative;
             overflow: hidden;
         }
-        .login-banner::after {
+        /* Kiến trúc 3 sọc chéo tối giản chuẩn Flagship Monochrome */
+        .login-banner::before {
             content: "";
             position: absolute;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.05);
-            bottom: -140px;
-            right: -120px;
+            inset: 0;
+            background: repeating-linear-gradient(
+                -52deg,
+                transparent 0,
+                transparent 68px,
+                rgba(255, 255, 255, 0.03) 68px,
+                rgba(255, 255, 255, 0.03) 86px
+            );
             pointer-events: none;
         }
+        .login-banner > * { position: relative; z-index: 1; }
         .feature-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 0;
+            padding: 14px 16px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .feature-pill:hover {
+            border-color: rgba(255, 255, 255, 0.55);
             background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 12px 14px;
-            backdrop-filter: blur(6px);
         }
         .login-panel {
             position: relative;
-            background: #F8FAFC;
+            background: #F4F4F4;
         }
         .login-card {
             width: 100%;
-            max-width: 440px;
-            background: #fff;
-            border-radius: 18px;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+            max-width: 450px;
+            background: #FFFFFF;
+            border-radius: 0;
+            border: 1px solid #000000;
+            box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.08);
             position: relative;
         }
         .btn-info-circle {
             position: absolute;
-            top: 18px;
-            right: 18px;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1.5px solid #CBD5E1;
-            background: #F8FAFC;
-            color: #475569;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 0;
+            border: 1.5px solid #000000;
+            background: #FFFFFF;
+            color: #000000;
             font-weight: 800;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.18s ease;
         }
         .btn-info-circle:hover {
             background: #000000;
-            border-color: #000000;
-            color: #fff;
-            transform: scale(1.08);
+            color: #FFFFFF;
+            transform: translateY(-1px);
         }
         .form-control:focus {
             border-color: #000000;
@@ -81,19 +88,19 @@
     <div class="row g-0 min-vh-100">
         <!-- CỘT TRÁI: BANNER HỆ THỐNG -->
         <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 login-banner">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
                 <div class="brand-logo-box login-brand-logo" style="width: 50px; height: 50px;"></div>
                 <div>
-                    <h4 class="mb-0 fw-bold">openPitch</h4>
-                    <small class="opacity-75" style="font-size: 0.78rem;">Quản lý sân bóng &amp; Cửa hàng thể thao</small>
+                    <h4 class="mb-0 fw-bold" style="letter-spacing: 0.04em;">openPitch</h4>
+                    <small class="text-secondary text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.1em;">Quản lý sân bóng &amp; Flagship Store</small>
                 </div>
             </div>
 
             <div class="my-auto pe-3">
-                <span class="badge bg-white text-success mb-3 px-3 py-2 fw-semibold">
+                <span class="badge bg-white text-dark mb-3 px-3 py-2 fw-bold text-uppercase" style="letter-spacing: 0.08em;">
                     <i class="bi bi-stars me-1"></i> Nền tảng Đặt sân, Mua sắm &amp; Quản trị Đa vai trò
                 </span>
-                <h1 class="fw-bold display-6 mb-3">
+                <h1 class="fw-bold display-6 mb-3" style="line-height: 1.2;">
                     Đặt sân nhanh chóng, mua sắm tiện lợi và quản trị toàn diện trên một hệ thống.
                 </h1>
                 <p class="opacity-75 mb-4">
@@ -119,7 +126,7 @@
                         <div class="feature-pill">
                             <i class="bi bi-bag-heart-fill text-light me-1"></i>
                             <strong>Cửa hàng &amp; Đánh giá sao</strong>
-                            <div class="opacity-75 mt-1" style="font-size: 0.76rem;">Album ảnh nhiều góc, chọn size &amp; review sau mua</div>
+                            <div class="opacity-75 mt-1" style="font-size: 0.76rem;">Album ảnh nhiều góc, giá treo 3D &amp; review sau mua</div>
                         </div>
                     </div>
                     <div class="col-6">
@@ -132,7 +139,7 @@
                 </div>
             </div>
 
-            <div class="small opacity-50">
+            <div class="small text-secondary" style="letter-spacing: 0.04em;">
                 © 2026 openPitch • Hệ thống Quản lý Kinh doanh Sân bóng đá
             </div>
         </div>
@@ -152,6 +159,7 @@
                 </div>
 
                 <div class="mb-4 pe-4">
+                    <div class="small text-uppercase fw-bold text-secondary mb-1" style="letter-spacing: 0.1em; font-size: 0.7rem;">OPENPITCH ACCESS</div>
                     <h3 class="fw-bold mb-1">Đăng nhập openPitch</h3>
                     <p class="text-muted small mb-0">Dành cho Chủ web, Admin cửa hàng &amp; Khách hàng</p>
                 </div>
@@ -162,16 +170,16 @@
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Email hoặc Số điện thoại</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-person text-secondary"></i></span>
-                            <input type="text" id="loginUsername" class="form-control" placeholder="quochuy@openpitch.vn" required>
+                            <span class="input-group-text bg-light"><i class="bi bi-person text-dark"></i></span>
+                            <input type="text" id="loginUsername" class="form-control" placeholder="quochuy@openpitch.vn" autocomplete="username" required>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Mật khẩu</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-lock text-secondary"></i></span>
-                            <input type="password" id="loginPassword" class="form-control" placeholder="Nhập mật khẩu..." required>
+                            <span class="input-group-text bg-light"><i class="bi bi-lock text-dark"></i></span>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password" required>
                             <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()" title="Hiện/Ẩn mật khẩu">
                                 <i class="bi bi-eye" id="togglePwdIcon"></i>
                             </button>
@@ -183,23 +191,23 @@
                             <input class="form-check-input" type="checkbox" id="rememberMe" checked>
                             <label class="form-check-label text-secondary" for="rememberMe">Ghi nhớ đăng nhập</label>
                         </div>
-                        <a href="#" class="text-success text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#forgotModal">
+                        <a href="#" class="text-dark text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#forgotModal">
                             Quên mật khẩu?
                         </a>
                     </div>
 
                     <button type="submit" class="btn btn-pitch w-100 py-2 fw-semibold mb-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                        <i class="bi bi-box-arrow-in-right me-1"></i> ĐĂNG NHẬP
                     </button>
 
-                    <button type="button" onclick="continueAsGuest()" class="btn btn-outline-secondary w-100 py-2 small fw-semibold mb-3">
+                    <button type="button" onclick="continueAsGuest()" class="btn btn-outline-dark w-100 py-2 small fw-semibold mb-3">
                         <i class="bi bi-eye me-1"></i> Tiếp tục xem sân &amp; mua sắm (Không cần đăng nhập)
                     </button>
                 </form>
 
-                <div class="text-center small text-muted pt-2 border-top">
+                <div class="text-center small text-muted pt-3 border-top">
                     Bạn là khách hàng mới?
-                    <a href="#" class="text-success fw-semibold text-decoration-none" data-bs-toggle="modal" data-bs-target="#registerModal">
+                    <a href="#" class="text-dark fw-bold text-decoration-underline" data-bs-toggle="modal" data-bs-target="#registerModal">
                         Đăng ký tài khoản ngay
                     </a>
                 </div>
@@ -212,7 +220,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-dark text-white">
-                    <h6 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill text-success me-2"></i>Tài khoản truy cập (3 cấp quyền)</h6>
+                    <h6 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Tài khoản truy cập (3 cấp quyền)</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body small">
@@ -293,10 +301,15 @@
     <script src="assets/js/saved-data.js"></script>
     <script src="assets/js/app.js"></script>
     <script>
+        function safeEsc(val) {
+            if (typeof escapeHtml === "function") return escapeHtml(val);
+            return String(val ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+        }
+
         function showAlert(msg, type = "danger") {
             const box = document.getElementById("loginAlert");
             box.className = `alert alert-${type} py-2 px-3 small mb-3`;
-            box.innerHTML = `<i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-1"></i> ${msg}`;
+            box.innerHTML = `<i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-1"></i> ${safeEsc(msg)}`;
         }
 
         function togglePasswordVisibility() {
@@ -317,18 +330,22 @@
             container.innerHTML = list.map(acc => {
                 const badgeCls = acc.roleCode === "super_admin"
                     ? "bg-warning text-dark"
-                    : (acc.roleCode === "admin" ? "bg-primary-subtle text-primary" : "bg-success-subtle text-success");
+                    : (acc.roleCode === "admin" ? "bg-dark text-white" : "bg-light text-dark border");
+                const isLocked = acc.active === false;
                 return `
-                    <div class="d-flex justify-content-between align-items-center p-2 mb-2 bg-light rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center p-2 mb-2 bg-light border ${isLocked ? 'opacity-75' : ''}">
                         <div>
                             <div class="fw-bold">
-                                ${acc.fullName}
-                                <span class="badge ${badgeCls} ms-1">${getRoleLabel(acc.roleCode)}</span>
+                                ${safeEsc(acc.fullName)}
+                                <span class="badge ${badgeCls} ms-1">${safeEsc(getRoleLabel(acc.roleCode))}</span>
+                                ${isLocked ? '<span class="badge bg-danger ms-1">Đã khóa</span>' : ''}
                             </div>
-                            <div class="text-muted">TK: <code>${acc.username}</code> • MK: <code>${acc.password}</code></div>
+                            <div class="text-muted">TK: <code>${safeEsc(acc.username)}</code> • MK: <code>${safeEsc(acc.password)}</code></div>
                         </div>
-                        <button type="button" class="btn btn-outline-success btn-sm py-0 px-2"
-                            onclick="fillAccount('${acc.username}', '${acc.password}')">
+                        <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2"
+                            data-user="${safeEsc(acc.username)}"
+                            data-pwd="${safeEsc(acc.password)}"
+                            onclick="fillAccount(this.dataset.user, this.dataset.pwd)">
                             Điền nhanh
                         </button>
                     </div>
@@ -390,14 +407,26 @@
             const username = document.getElementById("regUsername").value.trim().toLowerCase();
             const phone = document.getElementById("regPhone").value.trim();
             const password = document.getElementById("regPassword").value;
+            const ra = document.getElementById("regModalAlert");
 
+            if (!fullName || !username) {
+                ra.innerText = "Vui lòng điền đầy đủ Họ tên và Email đăng nhập!";
+                ra.classList.remove("d-none");
+                return;
+            }
+            if (phone && !/^(\+84|0)\d{9,10}$/.test(phone.replace(/[\s.-]/g, ""))) {
+                ra.innerText = "Số điện thoại chưa đúng định dạng (VD: 0905123456).";
+                ra.classList.remove("d-none");
+                return;
+            }
             if (accounts.some(a => a.username.toLowerCase() === username || (phone && a.phone === phone))) {
-                const ra = document.getElementById("regModalAlert"); ra.innerText = "Email hoặc Số điện thoại này đã tồn tại trong hệ thống!"; ra.classList.remove("d-none");
+                ra.innerText = "Email hoặc Số điện thoại này đã tồn tại trong hệ thống!";
+                ra.classList.remove("d-none");
                 return;
             }
 
             const newAcc = {
-                id: "ACC_" + Date.now().toString().slice(-5),
+                id: genId("ACC_"),
                 fullName,
                 username,
                 phone,
@@ -414,7 +443,7 @@
 
             document.getElementById("loginUsername").value = username;
             document.getElementById("loginPassword").value = password;
-            document.getElementById("regModalAlert").classList.add("d-none");
+            ra.classList.add("d-none");
             bootstrap.Modal.getInstance(document.getElementById("registerModal")).hide();
             e.target.reset();
             showAlert("Đăng ký tài khoản Khách hàng thành công! Bạn có thể bấm Đăng nhập ngay.", "success");
@@ -425,10 +454,12 @@
             const accounts = getSystemAccounts();
             const target = document.getElementById("forgotUsername").value.trim().toLowerCase();
             const newPwd = document.getElementById("forgotNewPwd").value;
+            const fa = document.getElementById("forgotModalAlert");
 
-            const acc = accounts.find(a => a.username.toLowerCase() === target || a.phone === target);
+            const acc = accounts.find(a => a.username.toLowerCase() === target || (a.phone && a.phone === target));
             if (!acc) {
-                const fa = document.getElementById("forgotModalAlert"); fa.innerText = "Không tìm thấy tài khoản này trong hệ thống!"; fa.classList.remove("d-none");
+                fa.innerText = "Không tìm thấy tài khoản này trong hệ thống!";
+                fa.classList.remove("d-none");
                 return;
             }
 
@@ -436,11 +467,19 @@
             saveSystemAccounts(accounts);
             renderQuickAccounts();
 
-            document.getElementById("forgotModalAlert").classList.add("d-none");
+            fa.classList.add("d-none");
             bootstrap.Modal.getInstance(document.getElementById("forgotModal")).hide();
             e.target.reset();
             showAlert("Đã cập nhật mật khẩu mới thành công!", "success");
         }
+
+        // Xóa thông báo lỗi cũ mỗi khi đóng/mở lại modal
+        document.getElementById("registerModal").addEventListener("show.bs.modal", () => {
+            document.getElementById("regModalAlert").classList.add("d-none");
+        });
+        document.getElementById("forgotModal").addEventListener("show.bs.modal", () => {
+            document.getElementById("forgotModalAlert").classList.add("d-none");
+        });
 
         // Hiển thị logo openPitch trên trang login
         (function initLoginLogo() {
@@ -454,7 +493,7 @@
                 } else {
                     img.src = "assets/img/logo.jpg";
                     img.dataset.triedPng = "0";
-                    img.onerror = function() {
+                    img.onerror = function () {
                         if (this.dataset.triedPng === "0") {
                             this.dataset.triedPng = "1";
                             this.src = "assets/img/logo.png";
