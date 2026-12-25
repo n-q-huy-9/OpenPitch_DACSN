@@ -1,0 +1,68 @@
+.care-panel,.return-card{display:grid;grid-template-columns:minmax(0,1fr);gap:.86rem}
+.care-panel{padding:1.1rem 1.2rem;background:var(--stripe);border:1px solid var(--line);border-radius:1rem}
+.care-panel.problem{background:var(--warn-bg)}
+.care-heading{display:flex;align-items:flex-start}
+.care-heading h3{font:700 1.07rem/1.4 var(--font-body);margin:.08rem 0 .25rem}
+.care-heading p,.care-panel small,.care-panel summary{font-size:.82rem;margin:0;color:var(--ink-2)}
+.care-symbol{width:2.65rem;height:2.65rem;border-radius:.78rem;background:var(--surface);color:var(--ok);display:grid;place-items:center;margin-right:.88rem;font-size:1.3rem;flex:none}
+.problem .care-symbol{color:var(--warn)}
+.care-actions,.item-tools{display:flex;align-items:center;flex-wrap:wrap;margin:-.22rem}
+.care-actions>*,.item-tools>*{margin:.22rem}
+.care-actions button,.item-tools button{min-height:2.35rem;font-size:.8rem}
+.care-actions .btn-line,.care-actions .btn-line-bad{background:var(--surface);color:var(--ink)}
+.care-actions .btn-line-bad{color:var(--bad)}
+.care-actions .btn-line:hover,.care-actions .btn-line-bad:hover{border-color:currentColor}
+.care-panel .btn i,.item-tools button i{margin-right:.35rem}
+.care-title,.care-total{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.last-message{background:var(--surface);border:1px solid var(--line);text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:.68rem .83rem;border-radius:.7rem;color:var(--ink-2);font-size:.82rem}
+.last-message:hover{border-color:var(--focus)}
+.return-card{border-radius:.8rem;padding:1rem;background:var(--surface);font-size:.85rem;gap:.45rem}
+.return-card .care-title:first-child{color:var(--ok);font-size:.96rem}
+.return-card .care-actions,.item-tools{margin-top:.36rem}
+.item-tools>.link{margin-right:.85rem}
+.care-text{white-space:pre-wrap;color:var(--ink-2);margin-top:.28rem}
+.care-panel summary{cursor:pointer;margin-bottom:.45rem}
+#careDialog .modal-dialog{max-width:36rem}
+@media screen{
+ .bill-item.with-thumb{display:grid;grid-template-columns:clamp(3rem,6vw,4.6rem) minmax(0,1fr);gap:clamp(.6rem,1vw,1rem);align-items:start}
+ .order-thumb{display:block;border-radius:.72rem;overflow:hidden;border:1px solid var(--line);background:var(--stripe)}
+ .order-thumb img{display:block;width:100%;height:clamp(3rem,6vw,4.6rem);object-fit:cover}
+}
+#careBody{display:grid;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);gap:1rem;font-size:.9rem;overflow-wrap:anywhere}
+#careBody>*{margin:0}
+#careBody fieldset{min-width:0}
+#careBody legend{float:none;font-size:.88rem;font-weight:600;margin:0 0 .4rem}
+.care-field{display:grid;gap:.4rem;min-width:0;font-weight:600;font-size:.86rem}
+.care-field textarea{min-height:5rem}
+.care-choice,.return-qty{display:flex;align-items:center;cursor:pointer}
+.care-choice{align-items:flex-start}
+.care-choice input{flex:none;margin-right:.68rem}
+.care-choice small,.return-qty small{display:block;color:var(--ink-3);margin-top:.15rem}
+.return-qty{justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--line);font-weight:500}
+.return-qty input{width:5.3rem;flex:none;margin-left:.75rem}
+.care-total{border-radius:.7rem;padding:.74rem .9rem;background:var(--stripe);color:var(--ok);font-size:.87rem;font-weight:600}
+.care-total strong{font:700 1.4rem var(--font-head)}
+.care-error{width:100%}
+.care-error:empty{display:none}
+.chat-log{height:clamp(10rem,35vh,23rem);padding:.85rem;border-radius:1rem;background:var(--surface-2);overflow-y:auto;scrollbar-width:thin}
+.bubble{width:fit-content;max-width:88%;padding:.73rem .92rem;border-radius:1rem 1rem 1rem .2rem;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
+.bubble+.bubble{margin-top:.7rem}
+.bubble.mine{margin-left:auto;border-radius:1rem 1rem .2rem 1rem;background:#10583d;color:white;border-color:transparent}
+.bubble small{display:block;margin-bottom:.22rem;font-size:.7rem;opacity:.8}
+.bubble div{white-space:pre-wrap;overflow-wrap:anywhere}
+.order-stars{display:flex}
+.order-stars label{font-size:1.6rem;cursor:pointer;padding:.15rem .25rem;color:#d38a0a}
+.order-stars input:focus-visible+i{outline:2px solid var(--focus)}
+.order-stars i.bi-star{color:var(--ink-3)}
+@media(max-width:600px){
+ .care-panel{padding:.88rem}
+ .care-heading h3{font-size:.95rem}
+ .care-symbol{display:none}
+ .care-panel .care-actions button{flex:1 1 auto}
+ .return-card{padding:.75rem}
+ #invoice{padding:1rem}
+ #careDialog .modal-footer .btn{font-size:.82rem}
+ #careBody .form-control,#careBody .form-select{min-width:0}
+}
+@media(min-width:576px) and (max-width:610px){#careDialog .modal-dialog{max-width:calc(100% - 2rem)}}
+

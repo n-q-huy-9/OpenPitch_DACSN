@@ -1,0 +1,91 @@
+/* Màn hình nghiệp vụ dùng các biến màu và kiểu chữ chung */
+.sale-split { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0,1.55fr); gap:var(--gap); align-items:start; }
+.receipt-view { grid-template-columns:minmax(0, .8fr) minmax(0,1.6fr); }
+.sale-split > *, #salesBreakdown { scroll-margin-top:calc(var(--bar-h) + 1.5rem); min-width:0; overflow-wrap:anywhere; }
+.sale-split .panel { overflow:hidden; }
+.sale-list { overflow:auto; max-height:62vh; border-top:1px solid var(--line); }
+.sale-row { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:.36rem; background:var(--surface); color:var(--ink); border:none; text-align:left; padding:1rem 1.35rem; border-bottom:1px solid var(--line); font-size:.92rem; }
+.sale-row:hover { background:var(--surface-2); }
+.sale-row[aria-pressed=true] { background:var(--stripe); box-shadow:inset 4px 0 var(--cta); }
+.sale-row:focus-visible { outline:2px solid var(--focus); outline-offset:-3px; }
+.sale-math { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.65rem; }
+.sale-math > div { padding:.8rem 1rem; border-radius:var(--r); background:var(--surface-2); color:var(--ink-3); font-size:.78rem; font-weight:500; }
+.sale-math b { display:block; font:700 1.48rem/1.3 var(--font-head); color:var(--ink); overflow-wrap:anywhere; }
+.sale-math > :last-child { background:var(--ok-bg); color:var(--ok); }
+.sale-math > :last-child b { color:inherit; }
+.sale-step { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:1.35rem; padding:1rem 0; border-top:1px solid var(--line); }
+.sale-num { font:700 2.1rem var(--font-head); color:var(--ok); }
+.sale-lines { border-top:1px solid var(--line); }
+.sale-lines > div { padding:.75rem 0; border-bottom:1px solid var(--line); }
+.sale-history { font-size:.82rem; color:var(--ink-3); border-left:3px solid var(--cta); padding-left:.85rem; display:grid; gap:.3rem; }
+.sale-field { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; border:1px solid var(--line); padding:1rem; border-radius:var(--r); }
+.sale-field .full { grid-column:1/-1; }
+.sale-field legend { float:none; width:auto; padding:0 .35rem; margin:0; font-weight:700; font-size:.85rem; color:var(--ok); }
+.sale-split label, #deliveryModal label { font-size:.84rem; font-weight:600; min-width:0; }
+.sale-split label > *, #deliveryModal label > * { margin-top:.35rem; font-weight:400; }
+.sale-split h2 { margin-bottom:0; }
+.sale-split > .stack, #deliveryModal .stack, #receiptForm { grid-template-columns:minmax(0,1fr); }
+.sale-split .stack > *, #deliveryModal .stack > * { min-width:0; }
+.sale-split details { padding-top:.75rem; border-top:1px solid var(--line); }
+.sale-split summary { font-weight:600; margin-bottom:.5rem; }
+#orderTools { margin-bottom:0; }
+#orderTools .chips { flex:1 1 37rem; }
+#orderTools .search { flex:1 1 12rem; }
+#invoice:focus,#receiptPaper:focus,#priceDetail:focus { outline:none; }
+.size-chip:disabled { opacity:.45; text-decoration:line-through; }
+#deliveryModal .list > div { padding:.65rem 0; }
+#deliveryModal .list b { white-space:nowrap; }
+#cartPanel { overflow-y:auto; }
+@media (min-width:992px) and (max-width:1540px) {
+  .app-bar .shell { gap:.75rem; }
+  .bar-nav a { padding:0 .5rem; font-size:.72rem; }
+  .bar-nav a i, .bar-user .name, .bar-user .u-caret {display:none;}
+}
+@media (min-width:992px) and (max-width:1130px) {
+  .bar-nav a { padding:0 .35rem; font-size:.68rem; letter-spacing:0; }
+}
+@media (max-width:991.98px) {
+  .sale-split {grid-template-columns:minmax(0,1fr);}
+  .sale-list {max-height:38vh;}
+  .sale-split > :last-child { scroll-margin-top:calc(var(--bar-h) + .75rem); }
+  .sale-step {grid-template-columns:auto minmax(0,1fr);gap:.55rem 1rem;}
+  .sale-step button {grid-column:2;justify-self:start;}
+}
+@media (max-width:560px) {
+  .sale-math {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sale-math > div {padding:.625rem;}
+  .sale-math b {font-size:1.2rem;}
+  .sale-field, .sale-split .fields {grid-template-columns:minmax(0,1fr);}
+  #orderChips { flex-wrap:nowrap; overflow-x:auto; min-width:0; }
+  #orderChips button {flex:none;}
+}
+@supports not (aspect-ratio:1) {
+    .chips button, .row-x.wrap .btn, .row-x.wrap .chip { margin:.15rem .3rem .15rem 0; }
+}
+@media print {
+    body:has(#invoice), body:has(#receiptPaper) { background:white; color:black; padding:0; }
+    .app-bar, .stage, .app-foot, .mobile-nav, #opBackToTop, #openPitchToastContainer, #orderTools, #orderBrowse, #receiptBrowse, .no-print {display:none!important;}
+    .shell.lift, .sale-split {display:block; margin:0; padding:0;}
+    #receiptPaper,#invoice {color:black; background:white; box-shadow:none; border:0; padding:0;}
+    .sale-lines > div {break-inside:avoid;}
+}
+.shell.stack,#salesBreakdown { grid-template-columns:minmax(0,1fr); }
+.bento > *, .shell.stack > *, #salesBreakdown > *, .chart-box {min-width:0;}
+.bento .chart-box,.bento .donut { position:relative; overflow:hidden; }
+.bento canvas {max-width:100%;}
+.sale-field > strong {color:var(--ok);}
+.sale-field label {display:block;}
+.sale-field .op-date {display:block;}
+@media(max-width:575.98px) {
+    #pageTitle {font-size:2.2rem;}
+    #orderTools .search {flex:1 1 100%;}
+    #salesLinks {align-items:flex-start;}
+    #salesLinks .chip {white-space:normal; height:auto; padding:.45rem .65rem;}
+    .sale-split .panel-head {gap:.65rem;}
+}
+
+/* Tồn của cỡ đang chọn, dùng chung cho thẻ bán hàng và trang chi tiết. */
+.size-available { font-weight:600; overflow-wrap:anywhere; }
+.pcard-meta .size-available, #pdpStockMeta .size-available {color:var(--ok)}
+.ad-carousel-card .size-available {color:#97efb9}
+@supports not (aspect-ratio:1) { .pcard-meta button + .size-available {margin-left:.5rem} }

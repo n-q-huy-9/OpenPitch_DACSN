@@ -1,701 +1,270 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Lịch Đặt Sân - openPitch</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <style>
-        .schedule-viewport { max-height: calc(100vh - 230px); }
-        .schedule-table th, .schedule-table td { vertical-align: top; min-width: 195px; }
-        .schedule-table thead th { position: sticky; top: 0; z-index: 3; background: #F5F5F5 !important; }
-        .time-col {
-            min-width: 145px !important;
-            width: 145px;
-            position: sticky;
-            left: 0;
-            z-index: 2;
-            background: #FFFFFF !important;
-            border-right: 2px solid #E5E5E5 !important;
-        }
-        .schedule-table thead .time-col { z-index: 4; background: #000000 !important; color: #FFFFFF !important; }
-        .slot-now-row .time-col { background: #F8F8F8 !important; border-left: 4px solid #000000 !important; }
-        .slot-empty { padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
-        .booking-card { padding: 10px 12px; cursor: pointer; border-left: 4px solid #000000; transition: transform 0.14s ease, box-shadow 0.14s ease; margin-bottom: 6px; }
-        .booking-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
-        .slot-maintenance { padding: 14px 8px; text-align: center; font-size: 0.8rem; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Lịch sân - openPitch</title>
+    <meta name="description" content="Đặt sân bóng, mua đồ thể thao và quản lý cụm sân openPitch">
+    <link rel="icon" href="assets/img/ui/favicon.png">
+    <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem("openpitch_theme_v1") === "dark" ? "dark" : "light"; } catch (e) {}</script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/sales.css">
+    <link rel="stylesheet" href="assets/css/bookings.css">
 </head>
 <body>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar d-flex flex-column p-3">
-        <a href="index.html" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
-            <div class="bg-success p-2 d-flex align-items-center justify-content-center">
-                <i class="bi bi-dribbble fs-4 text-white"></i>
+    <header id="appBar" class="app-bar"><div class="shell"></div></header>
+    <section class="stage stage-tight">
+        <div class="shell stage-row">
+            <div data-in>
+                <h1 id="bkPageTitle">Đặt sân</h1>
+                <p id="selectedDateSummary" aria-live="polite"></p>
+                <button id="dueBookings" type="button" aria-haspopup="dialog" hidden>
+                    <i class="bi bi-wallet2" aria-hidden="true"></i> Chưa thu đủ (<span id="dueCount"></span>) <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
-            <div>
-                <h5 class="mb-0 fw-bold">openPitch</h5>
-                <small class="text-secondary" style="font-size: 0.75rem;">Quản lý sân bóng phong trào</small>
+            <div class="week glass" data-in>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" onclick="shiftDate(-7)" aria-label="Tuần trước"><i class="bi bi-chevron-left"></i></button>
+                <div class="week-days" id="weekStrip"></div>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" onclick="shiftDate(7)" aria-label="Tuần sau"><i class="bi bi-chevron-right"></i></button>
             </div>
-        </a>
-
-        <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item"><a href="index.html" class="nav-link"><i class="bi bi-bar-chart-line-fill"></i> Quản lý doanh thu</a></li>
-            <li class="nav-item"><a href="bookings.html" class="nav-link active"><i class="bi bi-calendar2-week"></i> Quản lý lịch đặt sân</a></li>
-            <li class="nav-item"><a href="pitches.html" class="nav-link"><i class="bi bi-grid-1x2"></i> Quản lý sân bóng</a></li>
-            <li class="nav-item"><a href="pos-products.html" class="nav-link"><i class="bi bi-cup-straw"></i> Quản lý hàng hóa (POS)</a></li>
-            <li class="nav-item">
-                <a href="inventory.html" class="nav-link d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-box-seam me-2"></i> Quản lý kho hàng</span>
-                    <span class="badge bg-danger" id="sidebarAlertCount">0</span>
-                </a>
-            </li>
-            <li class="nav-item"><a href="tournaments.html" class="nav-link"><i class="bi bi-trophy"></i> Quản lý giải đấu</a></li>
-        </ul>
-
-        <div class="p-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
-            <div class="d-flex align-items-center gap-2 text-white">
-                <i class="bi bi-person-circle fs-4"></i>
-                <div class="small text-truncate">
-                    <div class="fw-semibold text-truncate" id="sidebarUserName">Khách vãng lai</div>
-                    <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chế độ xem tự do</span>
-                </div>
+            <div class="actions" data-in>
+                <button type="button" class="btn btn-line" onclick="openMatchBoardModal()"><i class="bi bi-people-fill" aria-hidden="true"></i>Cáp kèo<span class="count bad" id="openMatchCount" hidden>0</span></button>
+                <button type="button" class="btn btn-gold" onclick="suggestBooking()"><i class="bi bi-plus-lg" aria-hidden="true"></i>Đặt sân</button>
             </div>
         </div>
-        <button type="button" onclick="logoutSystem()" class="btn btn-outline-danger btn-sm w-100">
-            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
-        </button>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-        <header class="topbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 sticky-top">
-            <div>
-                <h5 class="mb-0 fw-bold" id="bkPageTitle">Bảng Điều Phối &amp; Quản Lý Lịch Đặt Sân</h5>
-                <small class="text-muted" id="bkPageSub">Chọn ngày để xem lịch thực tế • Hỗ trợ khung 1 tiếng hoặc giờ lẻ (VD: 05:30 - 06:30)</small>
-            </div>
-
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="shiftDate(-1)" title="Ngày trước">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-                <input type="date" id="bookingDatePicker" class="form-control form-control-sm fw-semibold" style="width: 155px;" onchange="onDateChange()">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="shiftDate(1)" title="Ngày sau">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-                <button type="button" class="btn btn-outline-dark btn-sm" onclick="goToToday()">Hôm nay</button>
-                <button type="button" class="btn btn-pitch btn-sm px-3" onclick="openNewBookingModal()">
-                    <i class="bi bi-plus-lg me-1"></i> Đặt giờ tùy chọn
-                </button>
-            </div>
-        </header>
-
-        <main class="p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                <div class="d-flex flex-wrap align-items-center gap-3 small">
-                    <span class="badge bg-white text-secondary border">Trống</span> Sẵn sàng nhận khách
-                    <span class="badge bg-info text-dark">Đã đặt trước</span> Giữ lịch
-                    <span class="badge bg-success">Đang đá trên sân</span> Đã nhận sân
-                    <span class="badge bg-warning text-dark">Giải đấu</span> Lịch giải
-                    <span class="badge bg-secondary">Bảo trì</span> Tạm khóa
+    </section>
+    <main class="shell lift lift-sched">
+        <div class="panel sched-card">
+            <div class="sched-filters">
+                <div class="date-tools">
+                <input type="date" id="bookingDatePicker" class="form-control form-control-sm" aria-label="Chọn ngày" onchange="onDateChange()">
+                <button type="button" class="btn btn-line btn-sm" onclick="goToToday()">Hôm nay</button>
                 </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="small fw-bold text-dark" id="selectedDateSummary"></span>
-                    <div class="btn-group btn-group-sm" role="group" id="pitchTypeFilterGroup">
-                        <button type="button" class="btn btn-outline-dark active" onclick="filterPitchType('all', this)">Tất cả sân</button>
-                        <button type="button" class="btn btn-outline-dark" onclick="filterPitchType('Sân 5 người', this)">Sân 5</button>
-                        <button type="button" class="btn btn-outline-dark" onclick="filterPitchType('Sân 7 người', this)">Sân 7</button>
-                        <button type="button" class="btn btn-outline-dark" onclick="filterPitchType('Sân 11 người', this)">Sân 11</button>
-                    </div>
-                    <div class="btn-group btn-group-sm" role="group" id="periodFilterGroup">
-                        <button type="button" class="btn btn-outline-secondary active" onclick="filterPeriod('all', this)">Cả ngày (04-23h)</button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="filterPeriod('morning', this)">Sáng (04-12h)</button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="filterPeriod('afternoon', this)">Chiều (12-17h)</button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="filterPeriod('evening', this)">Tối (17-23h)</button>
-                    </div>
+                <div class="seg" role="group" id="pitchTypeFilterGroup" aria-label="Loại sân">
+                    <button type="button" class="btn active" aria-pressed="true" onclick="filterPitchType('all', this)">Mọi sân</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPitchType('Sân 5 người', this)">Sân 5</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPitchType('Sân 7 người', this)">Sân 7</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPitchType('Sân 11 người', this)">Sân 11</button>
                 </div>
-            </div>
-
-            <div class="card card-custom overflow-hidden">
-                <div class="table-responsive schedule-viewport">
-                    <table class="table table-bordered schedule-table mb-0">
-                        <thead class="table-light" id="scheduleHead"></thead>
-                        <tbody id="scheduleBody"></tbody>
-                    </table>
+                <div class="seg" role="group" id="periodFilterGroup" aria-label="Buổi trong ngày">
+                    <button type="button" class="btn active" aria-pressed="true" onclick="filterPeriod('all', this)">Cả ngày</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPeriod('morning', this)"><i class="bi bi-sunrise" aria-hidden="true"></i>Sáng</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPeriod('afternoon', this)"><i class="bi bi-sun" aria-hidden="true"></i>Chiều</button>
+                    <button type="button" class="btn" aria-pressed="false" onclick="filterPeriod('evening', this)"><i class="bi bi-moon-stars" aria-hidden="true"></i>Tối</button>
                 </div>
+                <div class="day-stats" id="dayStats" aria-live="polite"></div>
             </div>
-        </main>
+            <div id="schedule" role="region" aria-label="Bảng giờ sân" tabindex="0"></div>
+            <div class="schedule-key">
+            <ul class="legend" aria-label="Chú thích màu">
+            <li><i class="l-free"></i>Còn trống</li>
+            <li><i class="l-booked"></i>Đã đặt</li>
+            <li><i class="l-playing"></i>Đang đá</li>
+            <li><i class="l-tour"></i>Giải đấu</li>
+            <li><i class="l-open"></i>Đang tìm đối</li>
+            <li><i class="l-matched"></i>Đã chốt kèo</li>
+            <li><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>Giờ vàng</li>
+            </ul>
+            <span class="rate-unit">Đơn giá theo giờ · 1k = 1.000đ</span>
+            </div>
+        </div>
+    </main>
+    <!-- Đặt / sửa lịch -->
+    <div class="modal fade" id="dueModal" tabindex="-1" aria-labelledby="dueTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div><h2 id="dueTitle" class="modal-title">Lịch sân chưa thu đủ</h2>
+                        <div class="small muted" id="dueSummary"></div></div>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div id="dueList" class="modal-body"></div>
+            </div>
+        </div>
     </div>
 
-    <!-- MODAL ĐẶT / CẬP NHẬT LỊCH SÂN -->
-    <div class="modal fade" id="bookingModal" tabindex="-1">
-        <div class="modal-dialog">
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered" id="bkDialog">
             <form class="modal-content" onsubmit="saveBooking(event)">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="bookingModalTitle">Đặt lịch sân mới</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h2 class="modal-title" id="bookingModalTitle">Đặt sân</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <div class="modal-body">
+                <div class="stack">
                     <input type="hidden" id="bkId">
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Ngày đá (Chuẩn quốc tế)</label>
-                            <input type="date" id="bkDate" class="form-control" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Chọn sân bóng</label>
-                            <select id="bkPitchId" class="form-select" onchange="updateModalPricePreview()" required></select>
+                    <div class="fields">
+                        <div><label class="form-label" for="bkPitchId">Sân</label>
+                            <select id="bkPitchId" class="form-select" onchange="updateModalPricePreview()" required></select></div>
+                        <div><label class="form-label" for="bkDate">Ngày</label>
+                            <input type="date" id="bkDate" class="form-control" onchange="renderDrinkPanel();updateModalPricePreview()" required></div>
+                        <div><label class="form-label" for="bkStartTime">Từ</label>
+                            <select id="bkStartTime" class="form-select" onchange="updateModalPricePreview()" required></select></div>
+                        <div><label class="form-label" for="bkEndTime">Đến</label>
+                            <select id="bkEndTime" class="form-select" onchange="updateModalPricePreview()" required></select></div>
+                    </div>
+                    <div>
+                        <button type="button" class="drink-toggle" id="bkDrinkToggle" aria-expanded="false" aria-controls="bkDrinkPanel" onclick="toggleDrinkPanel()">
+                            <span class="d-ico"><i class="bi bi-cup-straw" aria-hidden="true"></i></span>
+                            <span class="grow"><strong>Đặt nước uống</strong><span class="small muted d-block" id="bkDrinkSummary"></span></span>
+                            <i class="bi bi-chevron-down d-caret" aria-hidden="true"></i>
+                        </button>
+                        <div id="bkDrinkInline"></div>
+                    </div>
+                    <div class="bill">
+                        <div><span>Tiền sân <span class="tag d-none" id="bkDurationBadge"></span></span><strong class="h-num" id="bkPricePreview" aria-live="polite">0đ</strong></div>
+                        <div class="d-none" id="bkDrinkLine"><span>Nước uống</span><strong class="h-num" id="bkDrinkTotal">0đ</strong></div>
+                        <div class="sum d-none" id="bkSumLine"><span>Tổng cộng</span><strong class="h-num" id="bkSumTotal">0đ</strong></div>
+                    </div>
+                    <div class="fields">
+                        <div><label class="form-label" for="bkCustomer">Tên khách hoặc đội</label>
+                            <input type="text" id="bkCustomer" class="form-control" autocomplete="name" required></div>
+                        <div><label class="form-label" for="bkPhone">Số điện thoại</label>
+                            <input type="tel" id="bkPhone" class="form-control" placeholder="0905123456" autocomplete="tel" required></div>
+                    </div>
+                    <div class="fields" id="bkStaffOnlyFields">
+                        <div><label class="form-label" for="bkStatus">Trạng thái</label>
+                            <select id="bkStatus" class="form-select">
+                                <option value="booked">Đã đặt</option>
+                                <option value="playing">Đang đá</option>
+                                <option value="tournament">Giải đấu</option>
+                            </select></div>
+                        <div><label class="form-label" for="bkDeposit">Tiền cọc (đ)</label>
+                            <input type="number" id="bkDeposit" oninput="updateBalance()" class="form-control" value="0" step="10000" min="0"></div>
+                    </div>
+                    <div id="bkBalance" class="notice compact info" aria-live="polite" hidden></div>
+                    <div><label class="form-label" for="bkNote">Ghi chú</label>
+                        <input type="text" id="bkNote" class="form-control" placeholder="Thuê áo bib, trọng tài..."></div>
+                    <div class="switch-box" id="bkStaffPaidSwitch">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="bkPaid" onchange="updateBalance()">
+                            <label class="form-check-label" for="bkPaid"><strong>Đã thu đủ tiền</strong><span class="d-block small muted">Gồm tiền sân và nước uống, cộng vào doanh thu</span></label>
                         </div>
                     </div>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Giờ bắt đầu (VD: 05:30)</label>
-                            <input type="time" id="bkStartTime" class="form-control" step="900" onchange="updateModalPricePreview()" required>
+                    <div class="switch-box" id="bkMatchSection">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="bkMatchEnabled" onchange="toggleBookingMatchFields()">
+                            <label class="form-check-label" for="bkMatchEnabled"><strong>Tìm đội đá cùng (cáp kèo)</strong><span class="d-block small muted">Đội khác sẽ thấy kèo này trên lịch và nhận được</span></label>
                         </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Giờ kết thúc (VD: 06:30)</label>
-                            <input type="time" id="bkEndTime" class="form-control" step="900" onchange="updateModalPricePreview()" required>
-                        </div>
-                    </div>
-
-                    <div class="alert alert-light border py-2 px-3 small d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <span class="text-muted">Tiền sân dự kiến:</span>
-                            <span class="badge bg-dark text-white ms-1 d-none" id="bkDurationBadge"></span>
-                        </div>
-                        <strong class="fs-6 text-dark" id="bkPricePreview">0đ</strong>
-                    </div>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-7">
-                            <label class="form-label small fw-semibold">Tên khách hàng / Đội bóng</label>
-                            <input type="text" id="bkCustomer" class="form-control" placeholder="VD: Anh Minh / FC Phủi" required>
-                        </div>
-                        <div class="col-5">
-                            <label class="form-label small fw-semibold">Số điện thoại</label>
-                            <input type="text" id="bkPhone" class="form-control" placeholder="0905xxxxxx" required>
-                        </div>
-                    </div>
-
-                    <div id="bkStaffOnlyFields">
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold">Trạng thái ca sân</label>
-                                <select id="bkStatus" class="form-select">
-                                    <option value="booked">Đã đặt trước</option>
-                                    <option value="playing">Đang đá trên sân</option>
-                                    <option value="tournament">Lịch giải đấu</option>
-                                </select>
+                        <div id="bkMatchFieldsWrap" class="stack d-none mt-3">
+                            <div class="fields">
+                                <div><label class="form-label" for="bkMatchLevel">Trình độ</label>
+                                    <select id="bkMatchLevel" class="form-select">
+                                        <option value="Giao hữu vui vẻ">Giao hữu vui vẻ</option>
+                                        <option value="Trung bình" selected>Trung bình</option>
+                                        <option value="Khá / Phủi">Khá / Phủi</option>
+                                        <option value="Mạnh / Thi đấu">Mạnh / Thi đấu</option>
+                                    </select></div>
+                                <div><label class="form-label" for="bkMatchSplit">Chia tiền sân</label>
+                                    <select id="bkMatchSplit" class="form-select">
+                                        <option value="50 - 50" selected>Chia đôi 50 - 50</option>
+                                        <option value="60 - 40">Tỷ lệ 60 - 40</option>
+                                        <option value="70 - 30">Tỷ lệ 70 - 30</option>
+                                        <option value="Thua trả tiền sân">Thua trả tiền sân</option>
+                                        <option value="Chủ kèo bao sân">Chủ kèo bao sân</option>
+                                    </select></div>
                             </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-semibold">Tiền cọc trước (VNĐ)</label>
-                                <input type="number" id="bkDeposit" class="form-control" value="0" step="10000" min="0">
+                            <div><label class="form-label" for="bkMatchNote">Yêu cầu với đối thủ</label>
+                                <input type="text" id="bkMatchNote" class="form-control" placeholder="VD: mặc áo trắng, đá vui không chơi xấu"></div>
+                            <div id="bkMatchOpponentBox" class="notice info compact d-none">
+                                <div id="bkMatchOpponentInfo"></div>
+                                <button type="button" class="btn btn-line-bad btn-sm" onclick="clearMatchOpponentFromModal()">Hủy đối này</button>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Ghi chú (Áo Bib, nước, yêu cầu thêm...)</label>
-                        <input type="text" id="bkNote" class="form-control" placeholder="VD: Thuê 10 áo Bib, đá 1 tiếng">
-                    </div>
-
-                    <div id="bkStaffPaidSwitch" class="form-check form-switch p-2 ps-5 bg-light border">
-                        <input class="form-check-input" type="checkbox" id="bkPaid">
-                        <label class="form-check-label fw-semibold text-dark" for="bkPaid">
-                            Đã thu đủ tiền sân (Tự động cộng vào Doanh thu thực thu)
-                        </label>
                     </div>
                 </div>
-                <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" id="btnDeleteBooking" class="btn btn-outline-danger btn-sm d-none" onclick="deleteBooking()">
-                        <i class="bi bi-trash me-1"></i> Hủy lịch này
-                    </button>
-                    <div class="ms-auto d-flex gap-2">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-pitch">Lưu lịch đặt sân</button>
-                    </div>
+                <div id="bkDrinkSide"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnDeleteBooking" class="btn btn-ghost bad d-none me-auto" onclick="deleteBooking()">Hủy lịch</button>
+                    <button type="button" class="btn btn-line" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-pitch">Lưu lịch</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Sàn cáp kèo -->
+    <div class="modal fade" id="matchBoardModal" tabindex="-1" aria-labelledby="matchBoardTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="matchBoardTitle">Cáp kèo giao hữu</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body stack">
+                    <div class="row-x wrap between">
+                        <div class="row-x wrap">
+                            <select id="matchFilterStatus" class="form-select form-select-sm w-auto" aria-label="Trạng thái kèo" onchange="renderMatchBoard()">
+                                <option value="open" selected>Đang tìm đối</option>
+                                <option value="matched">Đã chốt kèo</option>
+                                <option value="all">Tất cả kèo</option>
+                            </select>
+                            <select id="matchFilterScope" class="form-select form-select-sm w-auto" aria-label="Thời gian" onchange="renderMatchBoard()">
+                                <option value="upcoming" selected>Từ hôm nay</option>
+                                <option value="selectedDate">Ngày đang xem</option>
+                                <option value="allDates">Mọi ngày</option>
+                            </select>
+                            <select id="matchFilterPitchType" class="form-select form-select-sm w-auto" aria-label="Loại sân" onchange="renderMatchBoard()">
+                                <option value="all" selected>Mọi loại sân</option>
+                                <option value="Sân 5 người">Sân 5 người</option>
+                                <option value="Sân 7 người">Sân 7 người</option>
+                                <option value="Sân 11 người">Sân 11 người</option>
+                            </select>
+                            <span class="small muted" id="matchBoardSummary"></span>
+                        </div>
+                        <button type="button" class="btn btn-pitch btn-sm" onclick="openNewMatchBooking()"><i class="bi bi-plus-lg"></i>Đăng kèo mới</button>
+                    </div>
+                    <div id="matchBoardList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhận kèo -->
+    <div class="modal fade" id="joinMatchModal" tabindex="-1" aria-labelledby="joinMatchModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+            <form class="modal-content" onsubmit="submitJoinMatch(event)">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="joinMatchModalTitle">Nhận kèo giao hữu</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body stack">
+                    <input type="hidden" id="jmBookingId">
+                    <div id="jmMatchSummary" class="switch-box stack-sm"></div>
+                    <div id="jmFormWrap" class="stack">
+                        <div class="fields">
+                            <div><label class="form-label" for="jmTeamName">Tên đội hoặc người đại diện</label>
+                                <input type="text" id="jmTeamName" class="form-control" required></div>
+                            <div><label class="form-label" for="jmPhone">Số điện thoại</label>
+                                <input type="tel" id="jmPhone" class="form-control" placeholder="0905123456" required></div>
+                        </div>
+                        <div><label class="form-label" for="jmNote">Ghi chú cho chủ kèo</label>
+                            <input type="text" id="jmNote" class="form-control" placeholder="VD: đội mặc áo đỏ, đến trước 15 phút"></div>
+                        <div class="form-hint mt-0">Chỉ chủ kèo và quản lý sân thấy số điện thoại của bạn.</div>
+                    </div>
+                    <div id="jmMatchedInfo" class="notice info compact d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="jmCancelJoinBtn" class="btn btn-ghost bad d-none me-auto" onclick="cancelJoinedMatch()">Hủy nhận kèo</button>
+                    <button type="button" class="btn btn-line" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" id="jmSubmitBtn" class="btn btn-gold">Nhận kèo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mode.js"></script>
+    <script src="assets/js/motion.js"></script>
     <script src="assets/js/saved-data.js"></script>
     <script src="assets/js/data.js"></script>
+    <script src="assets/js/drinks.js"></script>
     <script src="assets/js/app.js"></script>
-    <script>
-        let selectedDate = getTodayISO();
-        let currentPeriod = 'all';
-        let currentPitchType = 'all';
-        const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
-
-        document.getElementById('bookingDatePicker').value = selectedDate;
-
-        function onDateChange() {
-            selectedDate = document.getElementById('bookingDatePicker').value || getTodayISO();
-            renderSchedule();
-        }
-
-        function shiftDate(days) {
-            const [y, m, d] = selectedDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d + days);
-            selectedDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-            document.getElementById('bookingDatePicker').value = selectedDate;
-            renderSchedule();
-        }
-
-        function goToToday() {
-            selectedDate = getTodayISO();
-            document.getElementById('bookingDatePicker').value = selectedDate;
-            renderSchedule();
-        }
-
-        function filterPeriod(period, btn) {
-            currentPeriod = period;
-            document.querySelectorAll('#periodFilterGroup .btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderSchedule();
-        }
-
-        function filterPitchType(type, btn) {
-            currentPitchType = type;
-            document.querySelectorAll('#pitchTypeFilterGroup .btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderSchedule();
-        }
-
-        function minutesToTimeStr(totalMin) {
-            const clamped = Math.max(0, Math.min(23 * 60 + 45, totalMin));
-            const h = Math.floor(clamped / 60);
-            const m = clamped % 60;
-            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        }
-
-        function renderSchedule() {
-            const db = getPitchData();
-            syncSidebarAlertBadge();
-
-            const dayBookings = db.bookings.filter(b => b.date === selectedDate);
-            document.getElementById('selectedDateSummary').innerText =
-                `Ngày ${formatDateVN(selectedDate)}: ${dayBookings.length} ca đã đặt`;
-
-            const visiblePitches = db.pitches.filter(p => currentPitchType === 'all' || p.type === currentPitchType);
-
-            const head = document.getElementById('scheduleHead');
-            let headHtml = `<tr><th class="text-center time-col">Khung giờ / Sân</th>`;
-            if (visiblePitches.length === 0) {
-                const emptyPitchMsg = db.pitches.length === 0
-                    ? (canManage('pitches')
-                        ? `Cửa hàng chưa có sân bóng nào. <a href="pitches.html" class="fw-bold text-dark text-decoration-underline">+ Vào mục Quản lý sân bóng để tạo sân đầu tiên</a>`
-                        : `Cụm sân này hiện chưa đăng danh sách sân bóng.`)
-                    : `Chưa có sân thuộc loại "${escapeHtml(currentPitchType)}".`;
-                headHtml += `<th class="text-center text-muted fw-normal py-3">${emptyPitchMsg}</th>`;
-            } else {
-                visiblePitches.forEach(p => {
-                    const isMaint = p.status === 'maintenance';
-                    headHtml += `
-                        <th class="text-center">
-                            <div class="fw-bold">${escapeHtml(p.name)}</div>
-                            <small class="${isMaint ? 'text-danger fw-semibold' : 'text-muted fw-normal'}">${escapeHtml(p.type)}${isMaint ? ' • Bảo trì' : ''}</small>
-                        </th>`;
-                });
-            }
-            headHtml += `</tr>`;
-            head.innerHTML = headHtml;
-
-            const body = document.getElementById('scheduleBody');
-            const visibleSlots = db.timeSlots.filter(s => currentPeriod === 'all' || s.period === currentPeriod);
-
-            const isToday = selectedDate === getTodayISO();
-            const nowD = new Date();
-            const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
-            const curUser = getCurrentUser();
-            const isBkMgr = canManage('bookings');
-
-            const rowsHtml = [];
-
-            visibleSlots.forEach(slot => {
-                const slotStartMin = timeToMinutes(slot.start);
-                const slotEndMin = timeToMinutes(slot.end);
-                const isLiveSlot = isToday && nowMin >= slotStartMin && nowMin < slotEndMin;
-
-                let rowHtml = `
-                    <tr class="${isLiveSlot ? 'slot-now-row' : ''}">
-                        <td class="text-center time-col align-middle">
-                            <div class="fw-bold">${escapeHtml(slot.label)}</div>
-                            <div class="d-flex justify-content-center flex-wrap gap-1 mt-1">
-                                <span class="badge ${slot.isPeak ? 'bg-warning-subtle text-warning' : 'bg-light text-secondary border'}">
-                                    ${slot.isPeak ? 'Giờ vàng' : 'Giờ thường'}
-                                </span>
-                                ${isLiveSlot ? `<span class="badge bg-dark text-white">Hiện tại</span>` : ''}
-                            </div>
-                        </td>`;
-
-                if (visiblePitches.length === 0) {
-                    rowHtml += `<td class="text-center text-muted small align-middle">--</td>`;
-                }
-
-                visiblePitches.forEach(pitch => {
-                    const jsPitchId = String(pitch.id).replace(/'/g, "\\'");
-                    const matched = dayBookings
-                        .filter(b => b.pitchId === pitch.id && b.startTime && b.endTime)
-                        .filter(b => timeToMinutes(b.startTime) < slotEndMin && timeToMinutes(b.endTime) > slotStartMin)
-                        .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-
-                    if (pitch.status === 'maintenance' && matched.length === 0) {
-                        rowHtml += `<td><div class="slot-maintenance"><i class="bi bi-tools d-block mb-1"></i>Đang bảo trì</div></td>`;
-                        return;
-                    }
-
-                    const rate = slot.isPeak ? pitch.peakPrice : pitch.normalPrice;
-
-                    if (matched.length === 0) {
-                        rowHtml += `
-                            <td>
-                                <div class="slot-empty" onclick="openNewBookingModal('${jsPitchId}', '${slot.start}', '${slot.end}')">
-                                    <i class="bi bi-plus-circle d-block mb-1"></i>
-                                    <div class="small fw-semibold">Còn trống</div>
-                                    <div style="font-size: 0.75rem;">${formatVND(rate)}/giờ</div>
-                                </div>
-                            </td>`;
-                    } else {
-                        let cellHtml = `<td>`;
-                        let isFullyCovered = false;
-
-                        matched.forEach(b => {
-                            const bStart = timeToMinutes(b.startTime);
-                            const bEnd = timeToMinutes(b.endTime);
-                            if (bStart <= slotStartMin && bEnd >= slotEndMin) isFullyCovered = true;
-
-                            const price = getBookingPrice(db, b);
-                            const cls = b.status === 'playing' ? 'booking-playing'
-                                : (b.status === 'tournament' ? 'booking-tournament' : 'booking-booked');
-                            const stLabel = b.status === 'playing' ? 'Đang đá'
-                                : (b.status === 'tournament' ? 'Giải đấu' : 'Đã đặt');
-
-                            const isMyBooking = Boolean(curUser && b.bookedBy && b.bookedBy.toLowerCase() === curUser.username.toLowerCase());
-                            const jsBkId = String(b.id).replace(/'/g, "\\'");
-
-                            if (isBkMgr || isMyBooking) {
-                                cellHtml += `
-                                    <div class="booking-card ${cls}" onclick="openEditBookingModal('${jsBkId}')">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="badge bg-white text-dark border" style="font-size: 0.7rem;">
-                                                <i class="bi bi-clock me-1"></i>${escapeHtml(b.startTime)} - ${escapeHtml(b.endTime)}
-                                            </span>
-                                            <span class="fw-bold text-success small">${formatVND(price)}</span>
-                                        </div>
-                                        <div class="fw-bold small">
-                                            ${escapeHtml(b.customer)}
-                                            ${isMyBooking && !isBkMgr ? '<span class="badge bg-dark text-white ms-1" style="font-size:0.65rem;">Lịch của bạn</span>' : ''}
-                                        </div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">
-                                            <i class="bi bi-telephone me-1"></i>${escapeHtml(b.phone)}
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center mt-1">
-                                            <span class="badge bg-dark bg-opacity-10 text-dark" style="font-size: 0.68rem;">${stLabel}</span>
-                                            ${b.paid
-                                                ? `<span class="badge bg-success" style="font-size: 0.68rem;">Đã thu tiền</span>`
-                                                : `<span class="badge bg-warning text-dark" style="font-size: 0.68rem;">Chưa TT</span>`}
-                                        </div>
-                                    </div>`;
-                            } else {
-                                cellHtml += `
-                                    <div class="booking-card ${cls}" style="cursor: default; opacity: 0.92;">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="badge bg-white text-dark border" style="font-size: 0.7rem;">
-                                                <i class="bi bi-clock me-1"></i>${escapeHtml(b.startTime)} - ${escapeHtml(b.endTime)}
-                                            </span>
-                                            <span class="badge bg-secondary" style="font-size: 0.66rem;">Đã kín</span>
-                                        </div>
-                                        <div class="fw-semibold small text-secondary"><i class="bi bi-lock-fill me-1"></i>Đã có khách đặt</div>
-                                        <div class="mt-1">
-                                            <span class="badge bg-dark bg-opacity-10 text-dark" style="font-size: 0.68rem;">${stLabel}</span>
-                                        </div>
-                                    </div>`;
-                            }
-                        });
-
-                        if (!isFullyCovered && pitch.status !== 'maintenance') {
-                            const lastEnd = matched[matched.length - 1].endTime;
-                            const suggestStart = timeToMinutes(lastEnd) < slotEndMin ? lastEnd : slot.start;
-                            const suggestStartMin = timeToMinutes(suggestStart);
-                            const suggestEnd = minutesToTimeStr(Math.min(23 * 60, suggestStartMin + 60));
-
-                            if (timeToMinutes(suggestEnd) > suggestStartMin) {
-                                cellHtml += `
-                                    <button type="button" class="btn btn-outline-dark btn-sm w-100 py-0" style="font-size: 0.72rem;"
-                                        onclick="openNewBookingModal('${jsPitchId}', '${suggestStart}', '${suggestEnd}')">
-                                        + Đặt thêm từ ${escapeHtml(suggestStart)}
-                                    </button>`;
-                            }
-                        }
-
-                        cellHtml += `</td>`;
-                        rowHtml += cellHtml;
-                    }
-                });
-
-                rowHtml += `</tr>`;
-                rowsHtml.push(rowHtml);
-            });
-
-            body.innerHTML = rowsHtml.join('');
-
-            if (typeof refreshAllHorizontalScrollBars === 'function') {
-                refreshAllHorizontalScrollBars();
-            }
-        }
-
-        function populatePitchSelect(selectedPitchId, includeMaintenanceId = '') {
-            const db = getPitchData();
-            const sel = document.getElementById('bkPitchId');
-            const available = (db.pitches || []).filter(
-                p => p.status !== 'maintenance' || (includeMaintenanceId && p.id === includeMaintenanceId)
-            );
-
-            if (available.length === 0) {
-                sel.innerHTML = `<option value="">-- Không có sân nào đang mở --</option>`;
-                return;
-            }
-
-            sel.innerHTML = available.map(p => {
-                const suffix = p.status === 'maintenance' ? ' - Đang bảo trì' : '';
-                return `<option value="${escapeHtml(p.id)}" ${p.id === selectedPitchId ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.type)}${suffix})</option>`;
-            }).join('');
-        }
-
-        function updateModalPricePreview() {
-            const db = getPitchData();
-            const pitchId = document.getElementById('bkPitchId').value;
-            const startTime = document.getElementById('bkStartTime').value;
-            const endTime = document.getElementById('bkEndTime').value;
-            const durBadge = document.getElementById('bkDurationBadge');
-
-            if (!pitchId || !startTime || !endTime || timeToMinutes(endTime) <= timeToMinutes(startTime)) {
-                document.getElementById('bkPricePreview').innerText = '0đ';
-                if (durBadge) durBadge.classList.add('d-none');
-                return;
-            }
-            const diffMin = timeToMinutes(endTime) - timeToMinutes(startTime);
-            const hrs = Math.floor(diffMin / 60);
-            const mins = diffMin % 60;
-            if (durBadge) {
-                durBadge.innerText = hrs > 0 ? (mins > 0 ? `${hrs}g ${mins}p` : `${hrs} giờ`) : `${mins} phút`;
-                durBadge.classList.remove('d-none');
-            }
-            const price = getBookingPrice(db, { pitchId, startTime, endTime });
-            document.getElementById('bkPricePreview').innerText = formatVND(price);
-        }
-
-        function openNewBookingModal(pitchId = '', startTime = '17:00', endTime = '18:00') {
-            if (!getCurrentUser()) {
-                requireLoginForAction('đặt lịch sân bóng', () => openNewBookingModal(pitchId, startTime, endTime));
-                return;
-            }
-            const db = getPitchData();
-            if (pitchId) {
-                const targetPitch = (db.pitches || []).find(p => p.id === pitchId);
-                if (targetPitch && targetPitch.status === 'maintenance') {
-                    showToast(`Sân "${targetPitch.name}" đang tạm khóa bảo trì, vui lòng chọn sân khác!`, 'warning');
-                    pitchId = '';
-                }
-            }
-
-            const user = getCurrentUser();
-            const isBkMgr = canManage('bookings');
-
-            document.getElementById('bookingModalTitle').innerText = isBkMgr ? 'Đặt lịch sân mới' : 'Đặt lịch sân của bạn';
-            document.getElementById('bkId').value = '';
-            document.getElementById('bkDate').value = selectedDate;
-            populatePitchSelect(pitchId);
-            document.getElementById('bkStartTime').value = startTime;
-            document.getElementById('bkEndTime').value = endTime;
-            document.getElementById('bkCustomer').value = isBkMgr ? '' : (user.fullName || '');
-            document.getElementById('bkPhone').value = isBkMgr ? '' : (user.phone || '');
-            document.getElementById('bkStatus').value = 'booked';
-            document.getElementById('bkDeposit').value = 0;
-            document.getElementById('bkNote').value = '';
-            document.getElementById('bkPaid').checked = false;
-            document.getElementById('bkStaffOnlyFields').classList.toggle('d-none', !isBkMgr);
-            document.getElementById('bkStaffPaidSwitch').classList.toggle('d-none', !isBkMgr);
-            document.getElementById('btnDeleteBooking').classList.add('d-none');
-            updateModalPricePreview();
-            bookingModal.show();
-        }
-
-        function openEditBookingModal(bookingId) {
-            const db = getPitchData();
-            const b = db.bookings.find(item => item.id === bookingId);
-            if (!b) return;
-
-            const user = getCurrentUser();
-            const isBkMgr = canManage('bookings');
-            const isMyBooking = Boolean(user && b.bookedBy && b.bookedBy.toLowerCase() === user.username.toLowerCase());
-            if (!isBkMgr && !isMyBooking) {
-                showToast('Bạn chỉ có thể xem hoặc hủy lịch đặt của chính mình.', 'warning');
-                return;
-            }
-            if (!isBkMgr && b.paid) {
-                showToast('Lịch này đã thanh toán, vui lòng liên hệ chủ sân nếu cần thay đổi.', 'info');
-                return;
-            }
-
-            document.getElementById('bkStaffOnlyFields').classList.toggle('d-none', !isBkMgr);
-            document.getElementById('bkStaffPaidSwitch').classList.toggle('d-none', !isBkMgr);
-            document.getElementById('bookingModalTitle').innerText = isBkMgr ? `Cập nhật lịch #${b.id}` : `Lịch đặt của bạn #${b.id}`;
-            document.getElementById('bkId').value = b.id;
-            document.getElementById('bkDate').value = b.date || selectedDate;
-            populatePitchSelect(b.pitchId, b.pitchId);
-            document.getElementById('bkStartTime').value = b.startTime || '17:00';
-            document.getElementById('bkEndTime').value = b.endTime || '18:00';
-            document.getElementById('bkCustomer').value = b.customer;
-            document.getElementById('bkPhone').value = b.phone;
-            document.getElementById('bkStatus').value = b.status;
-            document.getElementById('bkDeposit').value = b.deposit || 0;
-            document.getElementById('bkNote').value = b.note || '';
-            document.getElementById('bkPaid').checked = Boolean(b.paid);
-            document.getElementById('btnDeleteBooking').classList.remove('d-none');
-            updateModalPricePreview();
-            bookingModal.show();
-        }
-
-        function saveBooking(e) {
-            e.preventDefault();
-            const db = getPitchData();
-            const id = document.getElementById('bkId').value;
-            const date = document.getElementById('bkDate').value;
-            const pitchId = document.getElementById('bkPitchId').value;
-            const startTime = document.getElementById('bkStartTime').value;
-            const endTime = document.getElementById('bkEndTime').value;
-
-            if (!pitchId) {
-                showToast('Vui lòng chọn sân bóng đang mở nhận lịch!', 'warning');
-                return;
-            }
-
-            const startMin = timeToMinutes(startTime);
-            const endMin = timeToMinutes(endTime);
-            if (endMin <= startMin) {
-                showToast('Giờ kết thúc phải lớn hơn giờ bắt đầu!', 'warning');
-                return;
-            }
-
-            const conflict = db.bookings.find(b =>
-                b.id !== id &&
-                b.date === date &&
-                b.pitchId === pitchId &&
-                b.startTime && b.endTime &&
-                startMin < timeToMinutes(b.endTime) &&
-                endMin > timeToMinutes(b.startTime)
-            );
-
-            if (conflict) {
-                showToast(`Trùng lịch với "${conflict.customer}" (${conflict.startTime} - ${conflict.endTime}) ngày ${formatDateVN(date)}!`, 'danger');
-                return;
-            }
-
-            const user = getCurrentUser();
-            const isBkMgr = canManage('bookings');
-            const existingBk = id ? db.bookings.find(b => b.id === id) : null;
-
-            const custName = document.getElementById('bkCustomer').value.trim();
-            const custPhone = document.getElementById('bkPhone').value.trim();
-            if (!custName) {
-                showToast('Vui lòng nhập tên người đặt sân!', 'warning');
-                return;
-            }
-            if (custPhone && !/^(\+84|0)\d{9,10}$/.test(custPhone.replace(/[\s.-]/g, ''))) {
-                showToast('Số điện thoại chưa đúng định dạng (VD: 0905123456).', 'warning');
-                return;
-            }
-            if (!isBkMgr) {
-                const nowD = new Date();
-                const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
-                if (date < getTodayISO() || (date === getTodayISO() && startMin <= nowMin)) {
-                    showToast('Không thể đặt sân vào khung giờ đã qua. Vui lòng chọn giờ khác!', 'warning');
-                    return;
-                }
-            }
-
-            const bookingObj = {
-                id: id || genId('HD'),
-                date,
-                pitchId,
-                startTime,
-                endTime,
-                customer: custName,
-                phone: custPhone,
-                status: isBkMgr ? document.getElementById('bkStatus').value : ((existingBk && existingBk.status) || 'booked'),
-                deposit: isBkMgr ? (Math.max(0, Number(document.getElementById('bkDeposit').value) || 0)) : (existingBk ? Number(existingBk.deposit) || 0 : 0),
-                note: document.getElementById('bkNote').value.trim(),
-                paid: isBkMgr ? document.getElementById('bkPaid').checked : Boolean(existingBk && existingBk.paid),
-                bookedBy: existingBk ? (existingBk.bookedBy || '') : (user ? user.username : ''),
-                dayIndex: getDayIndexFromISO(date)
-            };
-
-            if (id) {
-                const idx = db.bookings.findIndex(b => b.id === id);
-                if (idx !== -1) db.bookings[idx] = bookingObj;
-            } else {
-                db.bookings.unshift(bookingObj);
-            }
-
-            savePitchData(db);
-            selectedDate = date;
-            document.getElementById('bookingDatePicker').value = selectedDate;
-            bookingModal.hide();
-            renderSchedule();
-            showToast(id ? `Đã cập nhật lịch #${id}!` : `Đã đặt sân thành công cho ${bookingObj.customer}!`, 'success');
-        }
-
-        function deleteBooking() {
-            const id = document.getElementById('bkId').value;
-            if (!id) return;
-            opConfirm({
-                title: 'Hủy lịch đặt sân',
-                message: `Bạn chắc chắn muốn hủy lịch đặt sân #${id}?`,
-                confirmText: 'Hủy lịch',
-                danger: true
-            }).then(ok => {
-                if (!ok) return;
-                const db = getPitchData();
-                db.bookings = db.bookings.filter(b => b.id !== id);
-                savePitchData(db);
-                bookingModal.hide();
-                renderSchedule();
-                showToast(`Đã hủy lịch đặt #${id}.`, 'info');
-            });
-        }
-
-        function applyBookingsRoleUI() {
-            const isBkMgr = canManage('bookings');
-            document.getElementById('bkPageTitle').innerText = isBkMgr
-                ? 'Bảng Điều Phối & Quản Lý Lịch Đặt Sân'
-                : 'Xem Lịch Trống & Đặt Sân Trực Tuyến';
-            document.getElementById('bkPageSub').innerText = isBkMgr
-                ? 'Chọn ngày để xem lịch thực tế • Hỗ trợ khung 1 tiếng hoặc giờ lẻ (VD: 05:30 - 06:30)'
-                : 'Xem tự do giờ trống các sân • Bấm vào ô Còn trống để đặt sân (yêu cầu đăng nhập khi đặt)';
-            renderSchedule();
-        }
-
-        window.onAuthStateChanged = function () {
-            applyBookingsRoleUI();
-        };
-
-        applyBookingsRoleUI();
-
-        const bkParams = new URLSearchParams(window.location.search);
-        const prePitch = bkParams.get('pitch');
-        if (prePitch) {
-            openNewBookingModal(prePitch);
-        }
-    </script>
+    <script src="assets/js/sales.js"></script>
+    <script src="assets/js/pages/bookings.js"></script>
 </body>
 </html>

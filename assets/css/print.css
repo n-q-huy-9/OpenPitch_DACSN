@@ -1,0 +1,45 @@
+#opPaper {display:none}
+@page {size:A4 portrait;margin:12mm}
+@media print {
+  html, body.op-printable {margin:0!important;padding:0!important;overflow:visible!important;height:auto!important;min-height:0!important;background:white!important;color-scheme:light!important}
+  body.op-printable > :not(#opPaper),body.op-printable::before,body.op-printable::after {display:none!important}
+  body.op-printable #opPaper {display:block;color:#172b26;font:10pt/1.5 "Be Vietnam Pro",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #opPaper * {box-sizing:border-box;animation:none!important;transition:none!important;text-shadow:none}
+  #opPaper .paper-head {display:flex;align-items:center;background:#092b22;color:#fff;border-bottom:2.6mm solid #2dd37c;padding:6mm 5mm;break-inside:avoid}
+  #opPaper .paper-brand {display:flex;align-items:center;justify-content:center;width:41%;padding-right:4mm;font:700 29pt/1 "Barlow Condensed",sans-serif}
+  #opPaper .paper-brand img {width:18mm;height:18mm;border-radius:50%;margin-right:2.5mm}
+  #opPaper .paper-brand span {color:#6af4a6}
+  #opPaper .paper-store {width:59%;border-left:.35mm solid #729689;padding-left:6mm;font-size:9pt;line-height:1.55}
+  #opPaper .paper-store strong {font:700 15pt/1.18 "Barlow Condensed",sans-serif;text-transform:uppercase;display:block;margin-bottom:1.5mm}
+  #opPaper .paper-title {font:700 26pt/1.2 "Barlow Condensed",sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.3mm;margin:7mm 0 5mm}
+  #opPaper .paper-meta, #opPaper .paper-summary, #opPaper .paper-sign {display:flex;justify-content:space-between;align-items:center;break-inside:avoid}
+  #opPaper .paper-meta>div:first-child {width:62%}
+  #opPaper .paper-meta>div:first-child>div,#opPaper .paper-party>div,#opPaper .paper-summary>div:last-child>div {display:flex;padding:.5mm 0}
+  #opPaper span {color:#435c54}
+  #opPaper .paper-meta span, #opPaper .paper-party span {width:29mm;flex-shrink:0}
+  #opPaper .paper-party b {font-weight:500}
+  #opPaper .paper-code {width:37%;text-align:center;font-size:8.5pt;letter-spacing:.28mm}
+  #opPaper .paper-code svg {display:block;width:100%;height:13mm;margin:0 0 1.4mm;fill:#000}
+  #opPaper .paper-party {border:.3mm solid #88a69a;border-left:1mm solid #138252;padding:3mm 5mm 3.5mm;margin:5mm 0;break-inside:avoid}
+  #opPaper .paper-party strong {display:block;text-transform:uppercase;font:700 13pt/1.3 "Barlow Condensed",sans-serif;color:#075439;margin-bottom:1.4mm}
+  #opPaper table {table-layout:fixed;border-collapse:collapse;width:100%;font-size:8.5pt;color:#11251e}
+  #opPaper thead {display:table-header-group}
+  #opPaper tr {break-inside:avoid}
+  #opPaper td,#opPaper th {border:.25mm solid #a3b9b0;text-align:center;padding:2.5mm 1mm;vertical-align:middle}
+  #opPaper th {background:#cef5dd;color:#093b28;font-weight:700}
+  #opPaper .lot-id {font-size:7.3pt}
+  #opPaper .item-name {text-align:left;padding-left:2mm}
+  #opPaper small {display:block;margin-top:.6mm;color:#4c6359;font-size:8pt}
+  #opPaper .amt {text-align:right;font-size:8pt}
+  #opPaper td:last-child {font-weight:700}
+  #opPaper .paper-summary {margin-top:4mm;align-items:flex-start}
+  #opPaper .paper-summary>div:last-child {width:53%;font-size:9.5pt}
+  #opPaper .paper-summary>div:last-child>div {justify-content:space-between;padding:1mm 0}
+  #opPaper .paper-summary>div:last-child>div:last-child {border-top:.45mm solid #16754c;margin-top:1mm;padding-top:2mm;color:#075439;font-size:12pt;font-weight:700}
+  #opPaper .paper-summary span {max-width:60%;color:inherit}
+  #opPaper .paper-status {max-width:44%;font-size:9pt}
+  #opPaper .paper-status strong {font-weight:700;color:#075439}
+  #opPaper .paper-sign {justify-content:space-around;padding:6mm 0 19mm}
+  #opPaper footer {display:block;position:static;text-align:center;background:white;border-top:.3mm dashed #9fb5ac;margin-top:8mm;padding:4mm 0;color:#223d33;font-size:10pt;font-weight:600;break-inside:avoid}
+  #opPaper footer small {font-weight:400}
+}

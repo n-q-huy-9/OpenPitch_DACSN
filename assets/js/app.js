@@ -95,8 +95,8 @@ function getSystemAccounts() {
         let needAccSync = true;
         try {
             const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-            const hasLocalAcc = Boolean(localStorage.getItem("OPENPITCH_ACCOUNTS"));
-            const syncedVer = localStorage.getItem("OPENPITCH_ACCOUNTS_VERSION");
+            const hasLocalAcc = Boolean(opStore.getItem("OPENPITCH_ACCOUNTS"));
+            const syncedVer = opStore.getItem("OPENPITCH_ACCOUNTS_VERSION");
             if (isLocal && hasLocalAcc) {
                 needAccSync = false;
             } else {
@@ -108,8 +108,8 @@ function getSystemAccounts() {
             const clonedAccs = JSON.parse(JSON.stringify(window.OPENPITCH_SAVED_ACCOUNTS));
             window.__OPENPITCH_MEM_ACCOUNTS = clonedAccs;
             try {
-                localStorage.setItem("OPENPITCH_ACCOUNTS", JSON.stringify(clonedAccs));
-                localStorage.setItem("OPENPITCH_ACCOUNTS_VERSION", window.OPENPITCH_SAVED_VERSION);
+                opStore.setItem("OPENPITCH_ACCOUNTS", JSON.stringify(clonedAccs));
+                opStore.setItem("OPENPITCH_ACCOUNTS_VERSION", window.OPENPITCH_SAVED_VERSION);
             } catch (e) {}
             return clonedAccs;
         }
@@ -117,7 +117,7 @@ function getSystemAccounts() {
 
     let list = null;
     try {
-        const raw = localStorage.getItem("OPENPITCH_ACCOUNTS");
+        const raw = opStore.getItem("OPENPITCH_ACCOUNTS");
         if (raw) list = JSON.parse(raw);
     } catch (e) {}
 
@@ -171,51 +171,59 @@ function getSystemAccounts() {
         if (!acc.createdAt) { acc.createdAt = "2026"; migrated = true; }
     });
 
-    // Đảm bảo luôn có ít nhất 1 Chủ web + 1 Admin mẫu + 1 Khách hàng mẫu để test
+    // Không tạo lại tài khoản đã được đổi tên hoặc xóa.
     if (!list.some(a => a.roleCode === "super_admin")) {
         list.unshift(JSON.parse(JSON.stringify(OPENPITCH_DEFAULT_ACCOUNTS[0])));
         migrated = true;
     }
-    if (!list.some(a => a.username === "admin@openpitch.vn")) {
-        list.push(JSON.parse(JSON.stringify(OPENPITCH_DEFAULT_ACCOUNTS[1])));
-        migrated = true;
-    }
-    if (!list.some(a => a.username === "khachhang@openpitch.vn")) {
-        list.push(JSON.parse(JSON.stringify(OPENPITCH_DEFAULT_ACCOUNTS[2])));
-        migrated = true;
-    }
-
     if (migrated) saveSystemAccounts(list);
     return list;
 }
 
 function saveSystemAccounts(list) {
-    window.__OPENPITCH_MEM_ACCOUNTS = list;
-    if (typeof safeSetLocalStorage === "function") {
-        safeSetLocalStorage("OPENPITCH_ACCOUNTS", list);
-        return;
-    }
     try {
-        localStorage.setItem("OPENPITCH_ACCOUNTS", JSON.stringify(list));
-    } catch (e) {}
+        opStore.setItem("OPENPITCH_ACCOUNTS", JSON.stringify(list));
+        window.__OPENPITCH_MEM_ACCOUNTS = list;
+        return true;
+    } catch (e) {
+        window.__OPENPITCH_MEM_ACCOUNTS = null;
+        showToast("Không lưu được tài khoản. Kiểm tra bộ nhớ trình duyệt.", "danger");
+        return false;
+    }
 }
 
-// Lấy thông tin người dùng hiện tại (luôn đồng bộ quyền mới nhất từ OPENPITCH_ACCOUNTS)
+function phoneKey(value) {
+    return String(value || "").replace(/[\s.()-]/g, "").replace(/^\+84/, "0");
+}
+
+function matchesLogin(account, input) {
+    return account.username.toLowerCase() === input || Boolean(account.phone && phoneKey(account.phone) === phoneKey(input));
+}
+
+function accountIssue(list, fullName, username, phone, editId = "") {
+    if (!fullName || !username) return "Nhập họ tên và email đăng nhập.";
+    if (phone && !/^0\d{9,10}$/.test(phoneKey(phone))) return "Số điện thoại chưa đúng định dạng.";
+    if (list.some(a => a.id !== editId && (a.username.toLowerCase() === username || (phone && phoneKey(a.phone) === phoneKey(phone))))) {
+        return "Email hoặc số điện thoại đã được sử dụng.";
+    }
+    return "";
+}
+
 function getCurrentUser() {
     let sess = null;
     try {
-        sess = JSON.parse(localStorage.getItem("OPENPITCH_SESSION") || "null");
+        sess = JSON.parse(opStore.getItem("OPENPITCH_SESSION") || "null");
     } catch (e) {}
     if (!sess || !sess.username) return null;
 
     const accounts = getSystemAccounts();
     const live = accounts.find(a => a.username.toLowerCase() === String(sess.username).toLowerCase());
     if (!live) {
-        try { localStorage.removeItem("OPENPITCH_SESSION"); } catch (e) {}
+        try { opStore.removeItem("OPENPITCH_SESSION"); } catch (e) {}
         return null;
     }
     if (live.active === false) {
-        try { localStorage.removeItem("OPENPITCH_SESSION"); } catch (e) {}
+        try { opStore.removeItem("OPENPITCH_SESSION"); } catch (e) {}
         if (!window.location.pathname.endsWith("login.html")) {
             window.location.href = "login.html?locked=1";
         }
@@ -226,7 +234,7 @@ function getCurrentUser() {
 
 function setUserSession(account) {
     try {
-        localStorage.setItem("OPENPITCH_SESSION", JSON.stringify({
+        opStore.setItem("OPENPITCH_SESSION", JSON.stringify({
             id: account.id,
             fullName: account.fullName,
             username: account.username,
@@ -239,9 +247,9 @@ function setUserSession(account) {
         }));
         // Đồng bộ cửa hàng đang xem theo vai trò vừa đăng nhập
         if (account.roleCode === "admin" && account.tenantId) {
-            localStorage.setItem("OPENPITCH_SELECTED_TENANT", account.tenantId);
+            opStore.setItem("OPENPITCH_SELECTED_TENANT", account.tenantId);
         } else if (account.roleCode === "super_admin") {
-            localStorage.setItem("OPENPITCH_SELECTED_TENANT", "main");
+            opStore.setItem("OPENPITCH_SELECTED_TENANT", "main");
         }
         window.__OPENPITCH_MEM_DBS = {};
     } catch (e) {}
@@ -282,7 +290,7 @@ function getActiveTenantId() {
     // Chủ web & Khách hàng có thể chọn xem Web chính hoặc cửa hàng của bất kỳ Admin nào
     let selected = "main";
     try {
-        selected = localStorage.getItem("OPENPITCH_SELECTED_TENANT") || "main";
+        selected = opStore.getItem("OPENPITCH_SELECTED_TENANT") || "main";
     } catch (e) {}
     const stores = getAllStores();
     const found = stores.find(s => s.tenantId === selected && (isSuperAdmin() || s.active));
@@ -298,7 +306,7 @@ function getActiveStoreInfo(forceTenantId = null) {
 function switchActiveTenant(tenantId, redirectUrl = null) {
     if (getCurrentRole() === "admin") return; // Admin không thể chuyển sang kho dữ liệu của người khác
     try {
-        localStorage.setItem("OPENPITCH_SELECTED_TENANT", tenantId || "main");
+        opStore.setItem("OPENPITCH_SELECTED_TENANT", tenantId || "main");
     } catch (e) {}
     window.__OPENPITCH_MEM_DBS = {};
     if (redirectUrl) {
@@ -334,7 +342,7 @@ function canManage(moduleKey) {
 }
 
 function getDefaultHomeForUser(user) {
-    if (!user || user.roleCode === "customer") return "bookings.html";
+    if (!user || user.roleCode === "customer") return "pos-products.html";
     if (user.roleCode === "super_admin") return "index.html";
     if (user.roleCode === "admin") {
         for (const m of OPENPITCH_PERMISSION_META) {
@@ -367,7 +375,7 @@ function getDefaultHomeForUser(user) {
         return;
     }
 
-    if (file === "inventory.html") {
+    if (["inventory.html","receipts.html","pricing.html"].includes(file)) {
         if (!canManage("inventory")) {
             window.location.replace(getDefaultHomeForUser(user));
         }
@@ -382,108 +390,80 @@ let _pendingAuthAction = null;
 
 function ensureQuickAuthModal() {
     if (document.getElementById("quickAuthModal")) return;
-    const modalHtml = `
-    <div class="modal fade" id="quickAuthModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg overflow-hidden">
-                <div class="modal-header text-white" style="background: #000000;">
+    document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal fade" id="quickAuthModal" tabindex="-1" aria-labelledby="quickAuthTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
                     <div>
-                        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-person-lock text-warning me-2"></i>Đăng nhập để tiếp tục</h6>
-                        <small class="opacity-75" id="quickAuthReason">Vui lòng đăng nhập hoặc tạo tài khoản Khách hàng</small>
+                        <h2 class="modal-title" id="quickAuthTitle">Đăng nhập để tiếp tục</h2>
+                        <div class="small muted" id="quickAuthReason"></div>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
-                <div class="modal-body p-4">
-                    <ul class="nav nav-pills nav-fill mb-3 small" role="tablist">
-                        <li class="nav-item">
-                            <button type="button" class="nav-link active fw-semibold py-2" data-bs-toggle="pill" data-bs-target="#qaLoginPane">Đăng nhập</button>
-                        </li>
-                        <li class="nav-item">
-                            <button type="button" class="nav-link fw-semibold py-2" data-bs-toggle="pill" data-bs-target="#qaRegPane">Đăng ký Khách hàng</button>
-                        </li>
-                    </ul>
-
-                    <div id="qaAlert" class="alert d-none py-2 px-3 small mb-3"></div>
-
+                <div class="modal-body">
+                    <div class="tabs nav" role="tablist">
+                        <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#qaLoginPane">Đăng nhập</button>
+                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#qaRegPane">Tạo tài khoản</button>
+                    </div>
+                    <div id="qaAlert" class="notice compact d-none mb-3" role="alert"></div>
                     <div class="tab-content">
-                        <!-- TAB ĐĂNG NHẬP -->
-                        <div class="tab-pane fade show active" id="qaLoginPane">
-                            <form onsubmit="handleQuickLogin(event)">
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Email hoặc Số điện thoại</label>
-                                    <input type="text" id="qaLoginUser" class="form-control form-control-sm" placeholder="khachhang@openpitch.vn" required>
+                        <div class="tab-pane show active" id="qaLoginPane" role="tabpanel">
+                            <form class="stack" onsubmit="handleQuickLogin(event)">
+                                <div>
+                                    <label class="form-label" for="qaLoginUser">Email hoặc số điện thoại</label>
+                                    <input type="text" id="qaLoginUser" class="form-control" autocomplete="username" required>
                                 </div>
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Mật khẩu</label>
-                                    <input type="password" id="qaLoginPwd" class="form-control form-control-sm" placeholder="Nhập mật khẩu..." required>
+                                <div>
+                                    <label class="form-label" for="qaLoginPwd">Mật khẩu</label>
+                                    <input type="password" id="qaLoginPwd" class="form-control" autocomplete="current-password" required>
                                 </div>
-                                <button type="submit" class="btn btn-pitch w-100 py-2 fw-semibold mb-2">
-                                    <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập ngay
-                                </button>
+                                <button type="submit" class="btn btn-gold">Đăng nhập</button>
                             </form>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top small">
-                                <span class="text-muted" style="font-size: 0.74rem;">Thử nhanh:</span>
-                                <div class="d-flex gap-1">
-                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size: 0.72rem;" onclick="quickFillAuth('khachhang@openpitch.vn','123456')">Khách hàng</button>
-                                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.72rem;" onclick="quickFillAuth('admin@openpitch.vn','123456')">Admin</button>
-                                    <button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size: 0.72rem;" onclick="quickFillAuth('quochuy@openpitch.vn','123456')">Chủ web</button>
-                                </div>
-                            </div>
                         </div>
-
-                        <!-- TAB ĐĂNG KÝ KHÁCH HÀNG -->
-                        <div class="tab-pane fade" id="qaRegPane">
-                            <form onsubmit="handleQuickRegister(event)">
-                                <div class="mb-2">
-                                    <label class="form-label small fw-semibold">Họ và tên</label>
-                                    <input type="text" id="qaRegName" class="form-control form-control-sm" placeholder="VD: Nguyễn Văn Nam" required>
+                        <div class="tab-pane" id="qaRegPane" role="tabpanel">
+                            <form class="stack" onsubmit="handleQuickRegister(event)">
+                                <div>
+                                    <label class="form-label" for="qaRegName">Họ và tên</label>
+                                    <input type="text" id="qaRegName" class="form-control" autocomplete="name" required>
                                 </div>
-                                <div class="row g-2 mb-2">
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Số điện thoại</label>
-                                        <input type="text" id="qaRegPhone" class="form-control form-control-sm" placeholder="0905xxxxxx" required>
-                                    </div>
-                                    <div class="col-6">
-                                        <label class="form-label small fw-semibold">Email đăng nhập</label>
-                                        <input type="text" id="qaRegUser" class="form-control form-control-sm" placeholder="nam@gmail.com" required>
-                                    </div>
+                                <div>
+                                    <label class="form-label" for="qaRegPhone">Số điện thoại</label>
+                                    <input type="tel" id="qaRegPhone" class="form-control" placeholder="0905123456" autocomplete="tel" required>
                                 </div>
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Mật khẩu (tối thiểu 6 ký tự)</label>
-                                    <input type="password" id="qaRegPwd" class="form-control form-control-sm" minlength="6" required>
+                                <div>
+                                    <label class="form-label" for="qaRegUser">Email đăng nhập</label>
+                                    <input type="email" id="qaRegUser" class="form-control" autocomplete="email" required>
                                 </div>
-                                <button type="submit" class="btn btn-pitch w-100 py-2 fw-semibold">
-                                    <i class="bi bi-person-plus-fill me-1"></i> Tạo tài khoản &amp; Tiếp tục
-                                </button>
+                                <div>
+                                    <label class="form-label" for="qaRegPwd">Mật khẩu (ít nhất 6 ký tự)</label>
+                                    <input type="password" id="qaRegPwd" class="form-control" minlength="6" autocomplete="new-password" required>
+                                </div>
+                                <button type="submit" class="btn btn-gold">Tạo tài khoản</button>
                             </form>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>`;
-    document.body.insertAdjacentHTML("beforeend", modalHtml);
-}
-
-function quickFillAuth(u, p) {
-    document.getElementById("qaLoginUser").value = u;
-    document.getElementById("qaLoginPwd").value = p;
+    </div>`);
 }
 
 function showQuickAuthAlert(msg, type = "danger") {
     const el = document.getElementById("qaAlert");
     if (!el) return;
-    el.className = `alert alert-${type} py-2 px-3 small mb-3`;
-    el.innerHTML = `<i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-1"></i>${msg}`;
+    el.className = `notice compact mb-3 ${type === "success" ? "info" : ""}`;
+    el.textContent = msg;
 }
 
 function openQuickLoginModal(reasonText = "Đăng nhập để đặt sân, mua hàng và đánh giá sản phẩm", onSuccess = null) {
     ensureQuickAuthModal();
+    bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#qaLoginPane"]')).show();
     _pendingAuthAction = typeof onSuccess === "function" ? onSuccess : null;
     const reasonEl = document.getElementById("quickAuthReason");
     if (reasonEl) reasonEl.innerText = reasonText;
     const alertEl = document.getElementById("qaAlert");
-    if (alertEl) alertEl.className = "alert d-none";
+    if (alertEl) alertEl.className = "notice compact d-none mb-3";
     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("quickAuthModal"));
     modal.show();
 }
@@ -495,7 +475,7 @@ function requireLoginForAction(actionLabel, callback) {
         if (typeof callback === "function") callback(user);
         return true;
     }
-    openQuickLoginModal(`Vui lòng đăng nhập hoặc đăng ký để ${actionLabel}`, callback);
+    openQuickLoginModal(`Đăng nhập hoặc tạo tài khoản để ${actionLabel}`, callback);
     return false;
 }
 
@@ -513,9 +493,7 @@ function finishQuickAuth(account) {
         window.location.href = getDefaultHomeForUser(account);
         return;
     }
-    applyRoleBasedSidebar();
-    syncSidebarUserSession();
-    syncSidebarAlertBadge();
+    renderAppShell();
     if (typeof window.onAuthStateChanged === "function") {
         window.onAuthStateChanged(account);
     }
@@ -534,10 +512,10 @@ function handleQuickLogin(e) {
     const p = document.getElementById("qaLoginPwd").value;
     const accounts = getSystemAccounts();
     const found = accounts.find(a =>
-        (a.username.toLowerCase() === u || (a.phone && a.phone === u)) && a.password === p
+        matchesLogin(a, u) && a.password === p
     );
     if (!found) {
-        showQuickAuthAlert("Sai tài khoản hoặc mật khẩu. Bạn có thể bấm nút Thử nhanh bên dưới.");
+        showQuickAuthAlert("Sai tài khoản hoặc mật khẩu. Vui lòng kiểm tra lại thông tin đăng nhập.");
         return;
     }
     if (found.active === false) {
@@ -555,10 +533,8 @@ function handleQuickRegister(e) {
     const username = document.getElementById("qaRegUser").value.trim().toLowerCase();
     const password = document.getElementById("qaRegPwd").value;
 
-    if (accounts.some(a => a.username.toLowerCase() === username || (phone && a.phone === phone))) {
-        showQuickAuthAlert("Email hoặc Số điện thoại này đã được đăng ký!");
-        return;
-    }
+    const issue = accountIssue(accounts, fullName, username, phone);
+    if (issue) return showQuickAuthAlert(issue);
 
     const newCust = {
         id: genId("ACC_"),
@@ -573,221 +549,338 @@ function handleQuickRegister(e) {
         createdAt: new Date().toLocaleDateString("vi-VN")
     };
     accounts.push(newCust);
-    saveSystemAccounts(accounts);
+    if (!saveSystemAccounts(accounts)) return;
     e.target.reset();
     finishQuickAuth(newCust);
 }
 
 // =========================================================
-// LOGO, SIDEBAR ĐỘNG THEO VAI TRÒ & MOBILE MENU
+// KHUNG GIAO DIỆN DÙNG CHUNG: THANH TRÊN, THANH DƯỚI (ĐIỆN THOẠI), CHÂN TRANG
+// Mỗi trang chỉ cần <header id="appBar"></header>; phần còn lại dựng ở đây.
 // =========================================================
 const OPENPITCH_DEFAULT_SVG_LOGO = `
-<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="openPitch Logo">
-  <rect width="64" height="64" fill="#000000"/>
-  <g fill="#FFFFFF">
-    <polygon points="14,48 22,48 29,34 21,34"/>
-    <polygon points="26,48 34,48 45,25 37,25"/>
-    <polygon points="38,48 46,48 59,16 51,16"/>
-  </g>
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="openPitch">
+  <rect width="64" height="64" rx="10" fill="#79BDEA"/>
+  <path d="M12 0h12v64H12zM40 0h12v64H40z" fill="#fff"/>
 </svg>`;
 
-document.addEventListener("DOMContentLoaded", () => {
-    window.__LAST_TENANT_ID = getActiveTenantId();
-    try { initAdidasAnnouncementBar(); } catch (e) {}
-    try { initResponsiveSidebar(); } catch (e) {}
-    try { applyRoleBasedSidebar(); } catch (e) {}
-    try { syncBrandLogo(); } catch (e) {}
-    try { syncSidebarUserSession(); } catch (e) {}
-    try { syncSidebarAlertBadge(); } catch (e) {}
-    try { initUniversalHorizontalScroll(); } catch (e) {}
-    try { initBackToTopButton(); } catch (e) {}
-    try { initScrollReveal(); } catch (e) {}
-    try { initMobileBottomNav(); } catch (e) {}
-});
+const OPENPITCH_SHOP_PAGES = ["pos-products.html", "collection.html", "product.html"];
 
-function applyRoleBasedSidebar() {
-    const sidebar = document.querySelector(".sidebar");
-    if (!sidebar) return;
+function getCurrentFile() {
+    return (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+}
+
+function getNavItems() {
+    const role = getCurrentRole();
+    if (role !== "super_admin" && role !== "admin") {
+        return [
+            { href: "bookings.html", icon: "bi-calendar2-check", label: "Đặt sân" },
+            { href: "pitches.html", icon: "bi-grid-1x2", label: "Sân bóng" },
+            { href: "pos-products.html", icon: "bi-bag-heart-fill", label: "Cửa hàng" },
+            { href: "orders.html", icon: "bi-box-seam", label: "Đơn hàng" },
+            { href: "tournaments.html", icon: "bi-trophy", label: "Giải đấu" }
+        ];
+    }
+    // Cùng thứ tự, tên và biểu tượng với thanh menu của trang Hàng hóa
+    const items = [
+        { key: "dashboard", href: "index.html", icon: "bi-bar-chart-line-fill", label: "Doanh thu" },
+        { key: "bookings", href: "bookings.html", icon: "bi-calendar2-week", label: "Lịch sân" },
+        { key: "pitches", href: "pitches.html", icon: "bi-grid-1x2", label: "Sân bóng" },
+        { key: "pos", href: "pos-products.html", icon: "bi-cup-straw", label: "Hàng hóa" },
+        { key: "pos", href: "orders.html", icon: "bi-receipt", label: "Đơn hàng" },
+        { key: "inventory", href: "inventory.html", icon: "bi-box-seam", label: "Kho hàng" },
+        { key: "tournaments", href: "tournaments.html", icon: "bi-trophy", label: "Giải đấu" }
+    ].filter(it => canManage(it.key));
+    if (role === "super_admin") items.push({ key: "users", href: "users.html", icon: "bi-shield-lock-fill", label: "Tài khoản" });
+    return items;
+}
+
+function getBrandLogoHtml() {
+    const custom = opStore.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || "";
+    return `<img src="${opEsc(custom || "assets/img/ui/logo.webp")}" alt="" width="36" height="36" onerror="this.outerHTML=OPENPITCH_DEFAULT_SVG_LOGO">`;
+}
+
+function renderAppShell() {
+    const bar = document.getElementById("appBar");
+    if (!bar) return;
 
     const user = getCurrentUser();
     const role = user ? user.roleCode : "guest";
-    const currentFile = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const staff = isStaff();
+    const file = getCurrentFile();
+    const items = getNavItems();
+    const isActive = (it) => file === it.href || (it.href==="inventory.html" && ["pricing.html","receipts.html"].includes(file)) || (it.href === "pos-products.html" && OPENPITCH_SHOP_PAGES.includes(file));
+    const store = getActiveStoreInfo();
+    const badge = it => {
+        const key = it.href.split('.')[0];
+        return ['bookings','pitches','orders','inventory','tournaments'].includes(key)
+            ? `<span class="nav-count" aria-hidden="true" data-nav-count="${key}" data-nav-label="${it.label}" hidden></span>` : '';
+    };
 
-    // Đổi link logo theo vai trò
-    const brandLink = sidebar.querySelector(":scope > a");
-    if (brandLink) {
-        brandLink.setAttribute("href", getDefaultHomeForUser(user));
+    let storeHtml;
+    if (role === "admin") {
+        storeHtml = `<div class="store-name" title="Cửa hàng của bạn"><span class="truncate">${opEsc(store.name)}</span></div>`;
+    } else {
+        const stores = role === "super_admin" ? getAllStores() : getAllStores().filter(s => s.active);
+        storeHtml = `<select aria-label="${staff ? "Cửa hàng đang xem" : "Chọn cụm sân"}" onchange="switchActiveTenant(this.value)">
+            ${stores.map(s => `<option value="${opEsc(s.tenantId)}" ${s.tenantId === store.tenantId ? "selected" : ""}>${opEsc(s.name)}${s.active ? "" : " (đã khóa)"}</option>`).join("")}
+        </select>`;
     }
 
-    const navList = sidebar.querySelector("ul.nav");
-    if (navList) {
-        const items = [];
-        if (role === "super_admin" || role === "admin") {
-            if (canManage("dashboard")) {
-                items.push({ href: "index.html", icon: "bi-bar-chart-line-fill", label: "Quản lý doanh thu" });
-            }
-            if (canManage("bookings")) {
-                items.push({ href: "bookings.html", icon: "bi-calendar2-week", label: "Quản lý lịch đặt sân" });
-            }
-            if (canManage("pitches")) {
-                items.push({ href: "pitches.html", icon: "bi-grid-1x2", label: "Quản lý sân bóng" });
-            }
-            if (canManage("pos")) {
-                items.push({ href: "pos-products.html", icon: "bi-cup-straw", label: "Quản lý hàng hóa (POS)" });
-            }
-            if (canManage("inventory")) {
-                items.push({ href: "inventory.html", icon: "bi-box-seam", label: "Quản lý kho hàng", hasBadge: true });
-            }
-            if (canManage("tournaments")) {
-                items.push({ href: "tournaments.html", icon: "bi-trophy", label: "Quản lý giải đấu" });
-            }
-            if (role === "super_admin") {
-                items.push({ href: "users.html", icon: "bi-shield-lock-fill", label: "Phân quyền & Tài khoản" });
-            }
-        } else {
-            // Menu sạch & thân thiện dành riêng cho Khách hàng & Khách vãng lai
-            items.push({ href: "bookings.html", icon: "bi-calendar2-check", label: "Xem & Đặt lịch sân" });
-            items.push({ href: "pitches.html", icon: "bi-grid-1x2", label: "Danh sách sân bóng" });
-            items.push({ href: "pos-products.html", icon: "bi-bag-heart-fill", label: "Cửa hàng (Mua sắm)" });
-            items.push({ href: "tournaments.html", icon: "bi-trophy", label: "Giải đấu phong trào" });
-        }
-
-        // Hiển thị hộp Cửa hàng / Bộ chuyển cửa hàng trên Sidebar
-        const existingStoreBox = sidebar.querySelector("#sidebarStoreBox");
-        if (existingStoreBox) existingStoreBox.remove();
-
-        const activeStore = getActiveStoreInfo();
-        const allStores = getAllStores();
-        const storeBox = document.createElement("div");
-        storeBox.id = "sidebarStoreBox";
-        storeBox.className = "px-2 py-2 mb-3 rounded-3";
-        storeBox.style.cssText = "background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);";
-
-        if (role === "admin") {
-            storeBox.innerHTML = `
-                <div class="text-secondary" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                    <i class="bi bi-shop text-success me-1"></i>Cửa hàng của bạn (Dữ liệu riêng)
+    const userHtml = user
+        ? `<div class="dropdown">
+            <button type="button" class="bar-user" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản ${opEsc(user.fullName)}">
+                <span class="avatar" aria-hidden="true">${opEsc((user.fullName || "?").trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span>
+                <span class="name truncate">${opEsc(user.fullName)}</span>
+                <i class="bi bi-chevron-down small u-caret" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+                <div class="dropdown-head">
+                    <strong>${opEsc(user.fullName)}</strong>
+                    <div class="small muted">${opEsc(getRoleLabel(user.roleCode))}</div>
                 </div>
-                <div class="text-white fw-bold small text-truncate mt-1" title="${opEsc(activeStore.name)}">${opEsc(activeStore.name)}</div>
-            `;
-        } else {
-            const visibleStores = role === "super_admin" ? allStores : allStores.filter(s => s.active);
-            const labelTxt = role === "super_admin" ? "Không gian dữ liệu đang xem" : "Chọn Cụm sân / Cửa hàng";
-            storeBox.innerHTML = `
-                <label class="text-secondary d-block mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                    <i class="bi bi-buildings text-success me-1"></i>${labelTxt}
-                </label>
-                <select class="form-select form-select-sm bg-dark text-white border-secondary" style="font-size: 0.78rem;" onchange="switchActiveTenant(this.value)">
-                    ${visibleStores.map(s => `<option value="${s.tenantId}" ${s.tenantId === activeStore.tenantId ? 'selected' : ''}>${s.isMain ? '★ ' : '🏪 '}${opEsc(s.name)}${!s.active ? ' (Đã khóa)' : ''}</option>`).join("")}
-                </select>
-            `;
-        }
+                ${role === "super_admin" ? `
+                <button type="button" class="dropdown-item" onclick="exportSavedDataForGithub()" title="Tải file dữ liệu mới nhất để chép vào dự án trước khi git push"><i class="bi bi-download"></i>Xuất dữ liệu</button>
+                <button type="button" class="dropdown-item" onclick="openLogoUploader()"><i class="bi bi-image"></i>Đổi logo</button>` : ""}
+                <button type="button" class="dropdown-item" onclick="logoutSystem()"><i class="bi bi-box-arrow-right"></i>Đăng xuất</button>
+            </div>
+        </div>`
+        : `<button type="button" class="btn btn-gold btn-sm" onclick="openQuickLoginModal()">Đăng nhập</button>`;
 
-        if (brandLink && brandLink.parentNode === sidebar) {
-            brandLink.insertAdjacentElement("afterend", storeBox);
-        }
+    const showCart = !staff || OPENPITCH_SHOP_PAGES.includes(file);
 
-        navList.innerHTML = items.map(it => {
-            const isShopSubpage = (currentFile === "collection.html" || currentFile === "product.html") && it.href === "pos-products.html";
-            const act = (currentFile === it.href || isShopSubpage) ? " active" : "";
-            if (it.hasBadge) {
-                return `
-                    <li class="nav-item">
-                        <a href="${it.href}" class="nav-link${act} d-flex justify-content-between align-items-center">
-                            <span><i class="bi ${it.icon} me-2"></i> ${it.label}</span>
-                            <span class="badge bg-danger rounded-pill" id="sidebarAlertCount">0</span>
-                        </a>
-                    </li>`;
-            }
-            return `<li class="nav-item"><a href="${it.href}" class="nav-link${act}"><i class="bi ${it.icon}"></i> ${it.label}</a></li>`;
-        }).join("");
+    bar.className = "app-bar";
+    bar.innerHTML = `
+        <div class="shell">
+            <a class="brand" href="${getDefaultHomeForUser(user)}" aria-label="openPitch, về trang chính">${getBrandLogoHtml()}<span class="d-none d-xl-inline">openPitch</span></a>
+            <nav class="bar-nav d-none d-lg-flex" aria-label="Điều hướng chính">
+                ${items.map(it => `<a href="${it.href}" class="${isActive(it) ? "active" : ""}" ${isActive(it) ? 'aria-current="page"' : ""}><i class="bi ${it.icon}" aria-hidden="true"></i>${it.label}${badge(it)}</a>`).join("")}
+            </nav>
+            <div class="bar-tools">
+                <div class="bar-store">${storeHtml}</div>
+                <button type="button" class="bar-btn" id="btnGlobalThemeToggle" onclick="toggleOpenPitchTheme()"></button>
+                ${showCart ? `<button type="button" class="bar-btn" onclick="openCartFromBar()" aria-label="Mở giỏ hàng"><i class="bi bi-bag"></i><span class="count js-cart-count" hidden></span></button>` : ""}
+                ${userHtml}
+            </div>
+        </div>`;
+
+    renderMobileNav(items, isActive, badge);
+    renderAppFooter(staff);
+    updateGlobalThemeButtonUI();
+    syncCartBadges();
+    syncSidebarAlertBadge();
+}
+// Giữ tên cũ để các hàm nghiệp vụ gọi lại sau khi đăng nhập / đổi vai trò
+function applyRoleBasedSidebar() { renderAppShell(); }
+
+function renderMobileNav(items, isActive, badge) {
+    let nav = document.getElementById("opMobileBottomNav");
+    if (!nav) {
+        nav = document.createElement("nav");
+        nav.id = "opMobileBottomNav";
+        nav.className = "mobile-nav";
+        nav.setAttribute("aria-label", "Điều hướng trên điện thoại");
+        document.body.appendChild(nav);
+        document.body.classList.add("has-mobile-nav");
     }
+    const main = items.length > 5 ? items.slice(0, 4) : items;
+    const rest = items.slice(main.length);
+    const restActive = rest.some(isActive);
+    nav.innerHTML = main.map(it => `
+        <a href="${it.href}" class="${isActive(it) ? "active" : ""}" ${isActive(it) ? 'aria-current="page"' : ""}><i class="bi ${it.icon}" aria-hidden="true"></i><span>${it.label}</span>${badge(it)}</a>`).join("") +
+        (rest.length ? `
+        <div class="dropup">
+            <button type="button" class="${restActive ? "active" : ""}" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-three-dots" aria-hidden="true"></i><span>Thêm</span><span class="nav-count" aria-hidden="true" data-nav-count="${rest.map(it => it.href.split('.')[0]).join(' ')}" data-nav-label="Thêm" hidden></span></button>
+            <div class="dropdown-menu dropdown-menu-end">${rest.map(it => `<a class="dropdown-item" href="${it.href}"><i class="bi ${it.icon}"></i>${it.label}${badge(it)}</a>`).join("")}</div>
+        </div>` : "");
+}
 
-    // Nút 1-chạm "Xuất dữ liệu Push GitHub" cho Chủ web (không cần mở F12 Console)
-    const oldExportBtn = sidebar.querySelector("#btnExportGithubData");
-    if (oldExportBtn) oldExportBtn.remove();
-    if (role === "super_admin") {
-        const exportBtn = document.createElement("button");
-        exportBtn.type = "button";
-        exportBtn.id = "btnExportGithubData";
-        exportBtn.className = "btn btn-outline-warning btn-sm w-100 mb-2";
-        exportBtn.title = "Tải file saved-data.js mới nhất (gồm Web chính + các Admin + Tài khoản) để chép vào assets/js/ trước khi git push";
-        exportBtn.innerHTML = `<i class="bi bi-cloud-arrow-up-fill me-1"></i> Xuất dữ liệu Push GitHub`;
-        exportBtn.setAttribute("onclick", "exportSavedDataForGithub()");
-        const userCard = sidebar.querySelector(".mt-auto");
-        if (userCard) {
-            userCard.insertAdjacentElement("beforebegin", exportBtn);
-        }
+// Chân trang chỉ dành cho khách; trang quản trị không cần
+function renderAppFooter(staff) {
+    if (document.querySelector("footer[data-store-footer]")) return;
+    let foot = document.getElementById("appFoot");
+    if (staff) { if (foot) foot.remove(); return; }
+    if (!foot) {
+        foot = document.createElement("footer");
+        foot.id = "appFoot";
+        foot.className = "app-foot";
+        (document.querySelector("main") || document.body.lastElementChild).insertAdjacentElement("afterend", foot);
     }
+    foot.innerHTML = `
+        <div class="shell">
+            <div>Hotline đặt sân <a href="tel:0905123456"><strong>0905 123 456</strong></a>, mở cửa 04:00–23:00</div>
+            <nav aria-label="Liên kết nhanh">
+                <a href="bookings.html">Đặt sân</a>
+                <a href="pitches.html">Bảng giá</a>
+                <a href="collection.html?cat=promo">Khuyến mãi</a>
+                <a href="tournaments.html">Giải đấu</a>
+                ${getCurrentUser() ? "" : `<button type="button" onclick="openQuickLoginModal('Tạo tài khoản miễn phí để đặt sân, mua hàng và đánh giá sản phẩm')">Đăng ký hội viên</button>`}
+            </nav>
+        </div>`;
+}
 
-    // Cập nhật nút Đăng nhập / Đăng xuất ở chân Sidebar
-    const existingAuthBtn = sidebar.querySelector("button[onclick*='logoutSystem'], button[onclick*='openQuickLoginModal'], a[href='login.html'].btn");
-    if (existingAuthBtn) {
-        if (!user) {
-            const loginBtn = document.createElement("button");
-            loginBtn.type = "button";
-            loginBtn.className = "btn btn-pitch btn-sm w-100";
-            loginBtn.innerHTML = `<i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập / Đăng ký`;
-            loginBtn.setAttribute("onclick", "openQuickLoginModal()");
-            existingAuthBtn.replaceWith(loginBtn);
+function openCartFromBar() {
+    if (typeof openCartDrawer === "function") openCartDrawer();
+    else window.location.href = "pos-products.html#posBillCard";
+}
+
+function syncCartBadges() {
+    if (typeof getSharedCartCount !== "function") return;
+    const c = getSharedCartCount();
+    document.querySelectorAll(".js-cart-count").forEach(el => { el.innerText = c; el.hidden = c <= 0; });
+}
+window.addEventListener("openpitch:cart-updated", syncCartBadges);
+
+function syncSidebarUserSession() { /* tên người dùng đã nằm trong renderAppShell */ }
+
+// Mỗi đơn chỉ tính một lần, dù có nhiều lý do cần xử lý.
+function orderNeedsAttention(o, staff) {
+    if (o.channel !== 'online' || o.status === 'cancelled') return false;
+    if (o.messages?.some(m => !m.read && m.staff !== staff)) return true;
+    if (!staff) {
+        return (['shipping','done'].includes(o.status) && !o.receipt?.status)
+            || !!o.returns?.some(r => r.status === 'approved');
+    }
+    return ['pending','confirmed','shipping'].includes(o.status)
+        || o.receipt?.status === 'missing'
+        || !!o.returns?.some(r => r.status === 'requested' || r.status === 'approved');
+}
+
+function orderVisible(o, u, staff = canManage('pos')) {
+    if (staff) return true;
+    if (!u) return false;
+    if (o.buyerId != null) return o.buyerId === u.id;
+    return o.channel === 'online' && u.phone && o.customer === `${u.fullName} (${u.phone})`;
+}
+
+function bookingDue(db, b) {
+    if (b.paid || b.status === 'cancelled') return 0;
+    return Math.max(0, getBookingPrice(db,b) - getBookingCollected(db,b) + getBookingDrinksTotal(b));
+}
+
+function pendingGames(t) {
+    if (t?.status !== 'Đang diễn ra') return 0;
+    const ready = m => m.teamAId && m.teamBId && !m.isBye && m.teamAId !== 'BYE' && m.teamBId !== 'BYE';
+    const groups = t.format === 'knockout' ? [] : t.groupMatches || [];
+    const bracket = t.format === 'round_robin' ? [] : (t.bracket?.rounds || []).flat();
+    return groups.filter(m => ready(m) && !m.played).length
+        + bracket.filter(m => ready(m) && !m.winnerId).length;
+}
+
+function navigationAlerts(db, user) {
+    const result = {};
+    if (!user) return result;
+    const staff = canManage('pos');
+    if (staff || user.roleCode === 'customer') {
+        const orders = [...(db.webOrders || []), ...(db.posOrders || [])];
+        const count = orders.filter(o => orderVisible(o,user,staff) && orderNeedsAttention(o,staff)).length;
+        result.orders = [count, staff ? 'đơn đang xử lý hoặc cần phản hồi' : 'đơn có tin mới, cần xác nhận hoặc gửi trả'];
+    }
+    if (canManage('bookings')) result.bookings = [(db.bookings || []).filter(b => bookingDue(db,b) > 0).length, 'ca chưa thu đủ tiền'];
+    if (canManage('pitches')) result.pitches = [(db.pitches || []).filter(p => p.status === 'maintenance').length, 'sân đang bảo trì'];
+    if (canManage('inventory')) result.inventory = [getInventoryAlertSummary(db).totalAlerts, 'mặt hàng cần xử lý'];
+    if (canManage('tournaments')) {
+        const pending=db.tournaments?.entries?.filter(r=>r.state==='waiting').length || 0;
+        result.tournaments = pending ? [pending,'đội đang chờ duyệt'] : [pendingGames(db.tournaments),'trận đã có đủ hai đội, chưa có kết quả'];
+    }
+    return result;
+}
+
+// Thanh trên, thanh dưới và mục Thêm dùng chung số liệu của cửa hàng đang xem.
+function syncSidebarAlertBadge() {
+    const badges = document.querySelectorAll('[data-nav-count]');
+    if (!badges.length) return;
+    const user = getCurrentUser();
+    const alerts = user ? navigationAlerts(getPitchData(), user) : {};
+    for (const badge of badges) {
+        const entries = badge.dataset.navCount.split(' ').map(k => alerts[k]).filter(a => a?.[0] > 0);
+        const total = entries.reduce((sum, a) => sum + a[0], 0);
+        const link = badge.parentElement;
+        badge.hidden = total === 0;
+        badge.textContent = total > 99 ? '99+' : total ? String(total) : '';
+        const detail = entries.map(([n,label]) => n + ' ' + label).join(' · ');
+        if (total) {
+            link.title = detail;
+            link.setAttribute('aria-label', badge.dataset.navLabel + ', ' + detail);
         } else {
-            const logoutBtn = document.createElement("button");
-            logoutBtn.type = "button";
-            logoutBtn.className = "btn btn-outline-danger btn-sm w-100";
-            logoutBtn.innerHTML = `<i class="bi bi-box-arrow-right me-1"></i> Đăng xuất`;
-            logoutBtn.setAttribute("onclick", "logoutSystem()");
-            existingAuthBtn.replaceWith(logoutBtn);
+            link.removeAttribute('title');
+            link.removeAttribute('aria-label');
         }
     }
 }
 
-function syncBrandLogo() {
-    const brandLinks = document.querySelectorAll(".sidebar > a");
-    const customLogo = localStorage.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || null;
+window.addEventListener('openpitch:saved', e => {
+    if (e.detail === getActiveTenantId()) syncSidebarAlertBadge();
+});
+window.addEventListener('storage', e => {
+    if (e.storageArea !== localStorage || !document.getElementById('appBar')) return;
+    if (!e.key || ['OPENPITCH_SESSION','OPENPITCH_SELECTED_TENANT'].includes(e.key)) {
+        location.reload();
+        return;
+    }
+    const tenant = getActiveTenantId();
+    if (e.key !== getTenantStorageKey(tenant)) return;
+    if (window.__OPENPITCH_MEM_DBS) delete window.__OPENPITCH_MEM_DBS[tenant];
+    syncSidebarAlertBadge();
+    window.dispatchEvent(new Event('openpitch:store-updated'));
+});
 
-    brandLinks.forEach(link => {
-        const iconBox = link.querySelector(".bg-success, .brand-logo-box");
-        if (!iconBox) return;
 
-        link.classList.add("brand-logo-wrap");
-        iconBox.className = "brand-logo-box";
-        iconBox.innerHTML = "";
-
-        const img = document.createElement("img");
-        img.alt = "openPitch Logo";
-
-        if (customLogo) {
-            img.src = customLogo;
-            img.onerror = () => { iconBox.innerHTML = OPENPITCH_DEFAULT_SVG_LOGO; };
-        } else {
-            img.src = "assets/img/logo.jpg";
-            img.dataset.triedPng = "0";
-            img.onerror = function () {
-                if (this.dataset.triedPng === "0") {
-                    this.dataset.triedPng = "1";
-                    this.src = "assets/img/logo.png";
-                } else {
-                    iconBox.innerHTML = OPENPITCH_DEFAULT_SVG_LOGO;
-                }
-            };
-        }
-        iconBox.appendChild(img);
-
-        // Chỉ Chủ web (super_admin) mới được bấm đổi logo hệ thống
-        if (isSuperAdmin() && !link.querySelector(".brand-logo-edit-btn")) {
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "brand-logo-edit-btn";
-            editBtn.title = "Đổi logo openPitch";
-            editBtn.innerHTML = `<i class="bi bi-camera-fill"></i>`;
-            editBtn.addEventListener("click", (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                openLogoUploader();
-            });
-            iconBox.appendChild(editBtn);
-        }
+// Ô chọn ngày luôn hiện dd/mm/yyyy, không phụ thuộc ngôn ngữ của trình duyệt
+function enhanceDateInputs(root = document) {
+    const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    root.querySelectorAll('input[type="date"]:not([data-op-date])').forEach(el => {
+        el.dataset.opDate = "1";
+        const box = document.createElement("span");
+        box.className = "op-date" + (el.classList.contains("form-control-sm") ? " sm" : "");
+        el.parentNode.insertBefore(box, el);
+        box.appendChild(el);
+        const sync = () => {
+            const v = native.get.call(el);
+            box.dataset.text = v ? v.split("-").reverse().join("/") : "Chọn ngày";
+            box.classList.toggle("empty-date", !v);
+            box.classList.toggle("off", el.disabled);
+        };
+        Object.defineProperty(el, "value", { configurable: true, get: () => native.get.call(el), set: (v) => { native.set.call(el, v); sync(); } });
+        el.addEventListener("input", sync);
+        el.addEventListener("change", sync);
+        el.addEventListener("click", () => { try { el.showPicker(); } catch (e) {} });
+        if (el.form) el.form.addEventListener("reset", () => setTimeout(sync));
+        new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ["disabled"] });
+        sync();
     });
+}
+
+// Danh sách giờ cách nhau 15 phút, dạng 24 giờ; giữ được cả giờ lẻ đã lưu trước đó
+function fillTimeSelect(sel, value) {
+    if (!sel.options.length) {
+        sel.innerHTML = Array.from({ length: 96 }, (_, i) => {
+            const t = `${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`;
+            return `<option value="${t}">${t}</option>`;
+        }).slice(16, 93).join("");
+    }
+    if (value && ![...sel.options].some(o => o.value === value)) sel.add(new Option(value, value));
+    if (value) sel.value = value;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    enhanceDateInputs();
+    window.__LAST_TENANT_ID = getActiveTenantId();
+    renderAppShell();
+    initBackToTopButton();
+});
+
+// Câu cảnh báo đồ ăn sắp/đã hết hạn, dùng chung cho Doanh thu, Bán hàng và Kho
+function urgentFoodText(items) {
+    return `<i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>` + items.map(({ p, st }) => {
+        const text = st.expiryStatusText.replace("!", "");
+        return `<strong>${escapeHtml(p.name)}</strong> ${escapeHtml(text.charAt(0).toLowerCase() + text.slice(1))}`;
+    }).join("; ");
+}
+
+// Chữ thường, bỏ dấu, bỏ cách thừa: dùng cho mọi ô tìm kiếm
+function opNormalize(str) {
+    return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim().replace(/\s+/g, " ");
 }
 
 function openLogoUploader() {
@@ -807,7 +900,7 @@ function openLogoUploader() {
                     ? safeSetLocalStorage("OPENPITCH_CUSTOM_LOGO", dataUrl)
                     : (() => {
                         try {
-                            localStorage.setItem("OPENPITCH_CUSTOM_LOGO", dataUrl);
+                            opStore.setItem("OPENPITCH_CUSTOM_LOGO", dataUrl);
                             return true;
                         } catch (err) {
                             showToast("Bộ nhớ trình duyệt đã đầy, không thể lưu logo mới!", "danger");
@@ -815,7 +908,7 @@ function openLogoUploader() {
                         }
                     })();
                 if (saved) {
-                    syncBrandLogo();
+                    renderAppShell();
                     showToast("Đã cập nhật logo openPitch mới cho toàn bộ hệ thống!", "success");
                 }
             });
@@ -839,7 +932,6 @@ function handleProductImgError(imgEl, iconClass, isThumb = false) {
     imgEl.replaceWith(fallback);
 }
 
-// Nén ảnh tối ưu dung lượng (ưu tiên WebP, tự fallback về JPEG nền trắng)
 function compressImageToDataURL(file, maxWidth = 640, quality = 0.75, callback) {
     if (typeof compressImageForStorage === "function") {
         compressImageForStorage(file, maxWidth, quality)
@@ -884,217 +976,38 @@ function compressImageToDataURL(file, maxWidth = 640, quality = 0.75, callback) 
     img.src = objectUrl;
 }
 
-function syncSidebarUserSession() {
-    const user = getCurrentUser();
-    const nameEl = document.getElementById("sidebarUserName");
-    const roleEl = document.getElementById("sidebarUserRole");
-    if (!user) {
-        if (nameEl) nameEl.innerText = "Khách vãng lai";
-        if (roleEl) roleEl.innerText = "Chế độ xem tự do";
-        return;
-    }
-    if (nameEl) nameEl.innerText = user.fullName;
-    if (roleEl) roleEl.innerText = getRoleLabel(user.roleCode);
-}
-
-function syncSidebarAlertBadge() {
-    if (!canManage("inventory")) return;
-    if (typeof getPitchData !== "function" || typeof getInventoryAlertSummary !== "function") return;
-    const db = getPitchData();
-    const summary = getInventoryAlertSummary(db);
-    const badge = document.getElementById("sidebarAlertCount") || document.getElementById("lowStockBadge");
-    if (badge) {
-        badge.innerText = summary.totalAlerts;
-        badge.style.display = summary.totalAlerts > 0 ? "inline-block" : "none";
-    }
-}
-
-function initResponsiveSidebar() {
-    const sidebar = document.querySelector(".sidebar");
-    const topbar = document.querySelector(".topbar");
-    if (!sidebar || !topbar) return;
-    if (topbar.querySelector(".btn-mobile-menu")) return;
-
-    const backdrop = document.createElement("div");
-    backdrop.className = "sidebar-backdrop";
-    backdrop.addEventListener("click", () => {
-        sidebar.classList.remove("show");
-        backdrop.classList.remove("show");
-    });
-    document.body.appendChild(backdrop);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-outline-secondary btn-sm btn-mobile-menu me-2";
-    btn.title = "Mở menu điều hướng";
-    btn.innerHTML = `<i class="bi bi-list fs-5"></i>`;
-    btn.addEventListener("click", () => {
-        sidebar.classList.toggle("show");
-        backdrop.classList.toggle("show");
-    });
-
-    const firstChild = topbar.firstElementChild;
-    if (firstChild) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "d-flex align-items-center";
-        topbar.insertBefore(wrapper, firstChild);
-        wrapper.appendChild(btn);
-        wrapper.appendChild(firstChild);
-    }
-}
-
 function showToast(message, type = "success") {
     let container = document.getElementById("openPitchToastContainer");
     if (!container) {
         container = document.createElement("div");
         container.id = "openPitchToastContainer";
+        container.setAttribute("role", "status");
+        container.setAttribute("aria-live", "polite");
         document.body.appendChild(container);
     }
-
-    const styles = {
-        success: { cls: "op-toast-success", icon: "bi-check-lg" },
-        danger:  { cls: "op-toast-danger",  icon: "bi-exclamation-octagon-fill" },
-        warning: { cls: "op-toast-warning", icon: "bi-exclamation-triangle-fill" },
-        info:    { cls: "op-toast-info",    icon: "bi-info-circle-fill" }
-    };
-    const cfg = styles[type] || styles.info;
-
+    const icons = { success: "bi-check-circle-fill", danger: "bi-x-circle-fill", warning: "bi-exclamation-triangle-fill", info: "bi-info-circle-fill" };
     const toast = document.createElement("div");
-    toast.className = `op-toast ${cfg.cls}`;
-    toast.innerHTML = `<i class="bi ${cfg.icon} fs-5"></i><span>${message}</span>`;
+    toast.className = `op-toast ${icons[type] ? type : "info"}`;
+    toast.innerHTML = `<i class="bi ${icons[type] || icons.info}" aria-hidden="true"></i><span></span>`;
+    toast.lastElementChild.textContent = message;
+    while (container.children.length >= 3) container.firstElementChild.remove();
     container.appendChild(toast);
-
     setTimeout(() => {
-        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
         toast.style.opacity = "0";
-        toast.style.transform = "translateY(10px)";
         setTimeout(() => toast.remove(), 260);
-    }, 3200);
+    }, 3600);
 }
 
 function logoutSystem() {
     opConfirm({
-        title: "Đăng xuất hệ thống",
-        message: "Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc openPitch hiện tại?",
-        confirmText: "Đăng xuất",
-        danger: true
+        title: "Đăng xuất khỏi openPitch?",
+        message: "Bạn sẽ cần đăng nhập lại để quản lý hoặc đặt sân.",
+        confirmText: "Đăng xuất"
     }).then(ok => {
         if (!ok) return;
-        localStorage.removeItem("OPENPITCH_SESSION");
+        opStore.removeItem("OPENPITCH_SESSION");
         window.location.href = "login.html";
     });
-}
-
-// =========================================================
-// THANH KÉO SANG NGANG ĐỒNG BỘ CHO MỌI TRANG
-// =========================================================
-const _opScrollRegistry = new Set();
-
-function attachHorizontalScrollBar(targetEl) {
-    if (!targetEl || targetEl.dataset.opHscrollBound === "1") return;
-    targetEl.dataset.opHscrollBound = "1";
-
-    const isDark = targetEl.classList.contains("ucl-arena") || Boolean(targetEl.closest(".ucl-arena"));
-
-    const bar = document.createElement("div");
-    bar.className = "op-hscroll-bar" + (isDark ? " op-hscroll-dark" : "");
-    bar.innerHTML = `
-        <button type="button" class="op-hscroll-btn op-hscroll-left" title="Kéo sang trái">
-            <i class="bi bi-chevron-left"></i>
-        </button>
-        <div class="op-hscroll-track">
-            <div class="op-hscroll-spacer"></div>
-        </div>
-        <button type="button" class="op-hscroll-btn op-hscroll-right" title="Kéo sang phải">
-            <i class="bi bi-chevron-right"></i>
-        </button>
-        <span class="op-hscroll-hint d-none d-sm-inline">Kéo ngang để xem hết</span>
-    `;
-
-    targetEl.parentNode.insertBefore(bar, targetEl);
-
-    const track = bar.querySelector(".op-hscroll-track");
-    const spacer = bar.querySelector(".op-hscroll-spacer");
-    const btnLeft = bar.querySelector(".op-hscroll-left");
-    const btnRight = bar.querySelector(".op-hscroll-right");
-
-    let syncingFromTrack = false;
-    let syncingFromTarget = false;
-
-    const refresh = () => {
-        const sw = targetEl.scrollWidth;
-        const cw = targetEl.clientWidth;
-        const needsScroll = sw > cw + 3;
-        bar.classList.toggle("is-visible", needsScroll);
-        if (needsScroll) {
-            const trackWidth = track.clientWidth || cw;
-            spacer.style.width = Math.max(trackWidth + 20, Math.round((sw / Math.max(1, cw)) * trackWidth)) + "px";
-            const maxTarget = Math.max(1, sw - cw);
-            const maxTrack = Math.max(1, track.scrollWidth - track.clientWidth);
-            track.scrollLeft = Math.round((targetEl.scrollLeft / maxTarget) * maxTrack);
-        }
-    };
-
-    track.addEventListener("scroll", () => {
-        if (syncingFromTarget) return;
-        syncingFromTrack = true;
-        const maxTrack = Math.max(1, track.scrollWidth - track.clientWidth);
-        const maxTarget = Math.max(1, targetEl.scrollWidth - targetEl.clientWidth);
-        targetEl.scrollLeft = Math.round((track.scrollLeft / maxTrack) * maxTarget);
-        requestAnimationFrame(() => { syncingFromTrack = false; });
-    });
-
-    targetEl.addEventListener("scroll", () => {
-        if (syncingFromTrack) return;
-        syncingFromTarget = true;
-        const maxTarget = Math.max(1, targetEl.scrollWidth - targetEl.clientWidth);
-        const maxTrack = Math.max(1, track.scrollWidth - track.clientWidth);
-        track.scrollLeft = Math.round((targetEl.scrollLeft / maxTarget) * maxTrack);
-        requestAnimationFrame(() => { syncingFromTarget = false; });
-    });
-
-    btnLeft.addEventListener("click", () => targetEl.scrollBy({ left: -260, behavior: "smooth" }));
-    btnRight.addEventListener("click", () => targetEl.scrollBy({ left: 260, behavior: "smooth" }));
-
-    targetEl.addEventListener("wheel", (e) => {
-        if (e.shiftKey && targetEl.scrollWidth > targetEl.clientWidth + 3) {
-            e.preventDefault();
-            targetEl.scrollLeft += e.deltaY;
-        }
-    }, { passive: false });
-
-    if (typeof ResizeObserver === "function") {
-        const ro = new ResizeObserver(refresh);
-        ro.observe(targetEl);
-        if (targetEl.firstElementChild) ro.observe(targetEl.firstElementChild);
-    }
-
-    _opScrollRegistry.add(refresh);
-    refresh();
-}
-
-function refreshAllHorizontalScrollBars() {
-    document.querySelectorAll(".table-responsive, .ucl-arena").forEach(el => {
-        attachHorizontalScrollBar(el);
-    });
-    _opScrollRegistry.forEach(fn => fn());
-}
-
-function initUniversalHorizontalScroll() {
-    refreshAllHorizontalScrollBars();
-
-    let timer = null;
-    const scheduleRefresh = () => {
-        clearTimeout(timer);
-        timer = setTimeout(refreshAllHorizontalScrollBars, 80);
-    };
-
-    window.addEventListener("resize", scheduleRefresh);
-    document.addEventListener("shown.bs.tab", scheduleRefresh);
-    document.addEventListener("shown.bs.modal", scheduleRefresh);
-
-    const observer = new MutationObserver(scheduleRefresh);
-    observer.observe(document.body, { childList: true, subtree: true });
 }
 
 // =========================================================
@@ -1170,9 +1083,9 @@ async function exportSavedDataForGithub() {
 
     let JSZipLib;
     try {
-        JSZipLib = await loadScriptOnce("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", "JSZip");
+        JSZipLib = await loadScriptOnce("assets/vendor/jszip/jszip.min.js", "JSZip");
     } catch (err) {
-        showToast("Cần kết nối Internet để tải thư viện nén ZIP rồi thử lại.", "danger");
+        showToast("Không nạp được thư viện nén ZIP (assets/vendor/jszip). Tải lại trang rồi thử lại.", "danger");
         return;
     }
 
@@ -1180,7 +1093,7 @@ async function exportSavedDataForGithub() {
     const accounts = JSON.parse(JSON.stringify(getSystemAccounts()));
     // Dùng bản sao sâu: tuyệt đối không sửa dữ liệu đang chạy của trang
     const mainDb = JSON.parse(JSON.stringify(
-        typeof getPitchData === "function" ? getPitchData("main") : JSON.parse(localStorage.getItem("OPENPITCH_DB") || "null")
+        typeof getPitchData === "function" ? getPitchData("main") : JSON.parse(opStore.getItem("OPENPITCH_DB") || "null")
     ));
 
     const tenantDbs = {};
@@ -1188,7 +1101,7 @@ async function exportSavedDataForGithub() {
         if (acc.roleCode === "admin" && acc.tenantId && acc.tenantId !== "main") {
             const key = `OPENPITCH_DB_${acc.tenantId}`;
             let raw = null;
-            try { raw = localStorage.getItem(key); } catch (e) {}
+            try { raw = opStore.getItem(key); } catch (e) {}
             if (raw) {
                 try { tenantDbs[acc.tenantId] = JSON.parse(raw); } catch (e) {}
             } else if (typeof getPitchData === "function") {
@@ -1202,7 +1115,7 @@ async function exportSavedDataForGithub() {
     relocateStoreImages(mainDb, "", extract);
     Object.keys(tenantDbs).forEach(tid => relocateStoreImages(tenantDbs[tid], tid.replace(/^store_/, "") + "-", extract));
 
-    let customLogo = localStorage.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || "";
+    let customLogo = opStore.getItem("OPENPITCH_CUSTOM_LOGO") || window.OPENPITCH_SAVED_LOGO || "";
     customLogo = extract(customLogo, "logo-custom", "assets/img");
 
     const lines = [
@@ -1234,48 +1147,30 @@ async function exportSavedDataForGithub() {
     showToast(`Đã tải openpitch-export.zip (${storeCount} cửa hàng, ${accounts.length} tài khoản, ${imageFiles.length} ảnh). Giải nén vào thư mục dự án (ghi đè) rồi git push.`, "success");
 }
 
-function initAdidasAnnouncementBar() {
-    const main = document.querySelector(".main-content");
-    if (!main || main.querySelector(".ad-announcement-bar")) return;
-    const store = getActiveStoreInfo();
-    const bar = document.createElement("div");
-    bar.className = "ad-announcement-bar";
-    bar.innerHTML = `
-        <span class="ad-three-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>${(store && store.name ? store.name : "OPENPITCH").toUpperCase()} &nbsp;•&nbsp; ĐẶT SÂN NHANH &nbsp;•&nbsp; CỬA HÀNG THỂ THAO CHÍNH HÃNG</span>
-        <span class="ad-three-stripes d-none d-md-inline-flex" aria-hidden="true"><i></i><i></i><i></i></span>
-    `;
-    main.insertBefore(bar, main.firstChild);
-}
-
 // =========================================================
-// HỘP THOẠI XÁC NHẬN & NHẬP LIỆU CHUẨN ADIDAS (THAY CONFIRM/PROMPT)
+// HỘP THOẠI XÁC NHẬN & NHẬP LIỆU (THAY CONFIRM / PROMPT CỦA TRÌNH DUYỆT)
 // =========================================================
 function ensureOpDialogModal() {
     if (document.getElementById("opDialogModal")) return;
-    const html = `
-    <div class="modal fade" id="opDialogModal" tabindex="-1">
+    document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal fade" id="opDialogModal" tabindex="-1" aria-labelledby="opDialogTitle" aria-hidden="true" style="z-index:1080">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
-                <div class="modal-header bg-dark text-white py-2 px-3">
-                    <h6 class="modal-title fw-bold mb-0" id="opDialogTitle">Xác nhận</h6>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-3">
-                    <p class="small text-secondary mb-2" id="opDialogMessage"></p>
+                <div class="modal-body stack-sm">
+                    <h2 class="modal-title" id="opDialogTitle">Xác nhận</h2>
+                    <p class="muted mb-0" id="opDialogMessage"></p>
                     <div id="opDialogInputWrap" class="d-none">
-                        <input type="text" id="opDialogInput" class="form-control form-control-sm">
+                        <input type="text" id="opDialogInput" class="form-control" aria-labelledby="opDialogTitle">
                         <div id="opDialogInputErr" class="op-field-error d-none"></div>
                     </div>
                 </div>
-                <div class="modal-footer py-2 px-3 bg-light">
-                    <button type="button" class="btn btn-light btn-sm" id="opDialogCancelBtn" data-bs-dismiss="modal">Hủy</button>
-                    <button type="button" class="btn btn-pitch btn-sm px-3" id="opDialogOkBtn">Xác nhận</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-line" id="opDialogCancelBtn" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-pitch" id="opDialogOkBtn">Xác nhận</button>
                 </div>
             </div>
         </div>
-    </div>`;
-    document.body.insertAdjacentHTML("beforeend", html);
+    </div>`);
 }
 
 function opConfirm({ title = "Xác nhận thao tác", message = "Bạn có chắc chắn muốn tiếp tục?", confirmText = "Xác nhận", cancelText = "Hủy", danger = false } = {}) {
@@ -1295,7 +1190,7 @@ function opConfirm({ title = "Xác nhận thao tác", message = "Bạn có chắ
         msgEl.innerText = message;
         inputWrap.classList.add("d-none");
         okBtn.innerText = confirmText;
-        okBtn.className = danger ? "btn btn-danger btn-sm px-3" : "btn btn-pitch btn-sm px-3";
+        okBtn.className = danger ? "btn btn-danger" : "btn btn-pitch";
         cancelBtn.innerText = cancelText;
 
         let settled = false;
@@ -1344,7 +1239,7 @@ function opPrompt({ title = "Nhập thông tin", message = "", defaultValue = ""
         inputEl.classList.remove("is-invalid");
         errEl.classList.add("d-none");
         okBtn.innerText = confirmText;
-        okBtn.className = "btn btn-pitch btn-sm px-3";
+        okBtn.className = "btn btn-pitch";
         cancelBtn.innerText = "Hủy";
 
         let settled = false;
@@ -1388,86 +1283,58 @@ function opPrompt({ title = "Nhập thông tin", message = "", defaultValue = ""
     });
 }
 
-// =========================================================
-// SCROLL REVEAL, BACK-TO-TOP & MOBILE BOTTOM NAVIGATION
-// =========================================================
 function initBackToTopButton() {
-    if (document.querySelector(".login-panel") || document.getElementById("opBackToTop")) return;
+    if (document.getElementById("opBackToTop") || !document.getElementById("appBar")) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "opBackToTop";
     btn.className = "op-back-top";
-    btn.title = "Lên đầu trang";
     btn.setAttribute("aria-label", "Lên đầu trang");
     btn.innerHTML = `<i class="bi bi-arrow-up"></i>`;
     btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     document.body.appendChild(btn);
-
-    const onScroll = () => btn.classList.toggle("is-visible", window.scrollY > 340);
+    const onScroll = () => btn.classList.toggle("is-visible", window.scrollY > 900);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 }
 
-function initScrollReveal() {
-    if (typeof IntersectionObserver !== "function") return;
-    const targets = document.querySelectorAll(".card-custom, .ad-bf-cat-card, .ad-ed-card, .ad-spot-item, .pitch-card");
-    if (targets.length === 0) return;
+// =========================================================
+// CHẾ ĐỘ SÁNG / TỐI (màu khai báo bằng biến trong assets/css/app.css)
+// =========================================================
+const OP_THEME_STORAGE_KEY = "openpitch_theme_v1";
 
-    const io = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("is-revealed");
-                io.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" });
-
-    targets.forEach(el => {
-        if (!el.classList.contains("op-reveal")) {
-            el.classList.add("op-reveal");
-            io.observe(el);
-        }
-    });
+function getSavedOpenPitchTheme() {
+    try {
+        return opStore.getItem(OP_THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch (e) {
+        return "light";
+    }
 }
 
-function initMobileBottomNav() {
-    if (!document.querySelector(".sidebar") || document.getElementById("opMobileBottomNav")) return;
-    document.body.classList.add("has-mobile-nav");
-    const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-    const cartCount = typeof getSharedCartCount === "function" ? getSharedCartCount() : 0;
-
-    const nav = document.createElement("nav");
-    nav.id = "opMobileBottomNav";
-    nav.className = "op-mobile-bottom-nav";
-    nav.setAttribute("aria-label", "Điều hướng nhanh trên di động");
-
-    const homeHref = canManage("dashboard") ? "index.html" : "pitches.html";
-    const homeLabel = canManage("dashboard") ? "Doanh thu" : "Sân bóng";
-    const homeIcon = canManage("dashboard") ? "bi-bar-chart-line-fill" : "bi-grid-1x2";
-    const isShopActive = ["pos-products.html", "collection.html", "product.html"].includes(file);
-
-    nav.innerHTML = `
-        <a href="${homeHref}" class="op-mbn-item ${file === homeHref ? 'active' : ''}">
-            <i class="bi ${homeIcon}"></i><span>${homeLabel}</span>
-        </a>
-        <a href="bookings.html" class="op-mbn-item ${file === 'bookings.html' ? 'active' : ''}">
-            <i class="bi bi-calendar2-week"></i><span>Lịch sân</span>
-        </a>
-        <a href="pos-products.html" class="op-mbn-item ${isShopActive ? 'active' : ''}">
-            <i class="bi bi-bag-heart"></i><span>Cửa hàng</span>
-            <span class="op-mbn-badge ${cartCount > 0 ? '' : 'd-none'}" id="mbnCartBadge">${cartCount}</span>
-        </a>
-        <a href="tournaments.html" class="op-mbn-item ${file === 'tournaments.html' ? 'active' : ''}">
-            <i class="bi bi-trophy"></i><span>Giải đấu</span>
-        </a>
-    `;
-    document.body.appendChild(nav);
-
-    window.addEventListener("openpitch:cart-updated", () => {
-        const badge = document.getElementById("mbnCartBadge");
-        if (!badge || typeof getSharedCartCount !== "function") return;
-        const c = getSharedCartCount();
-        badge.innerText = c;
-        badge.classList.toggle("d-none", c <= 0);
-    });
+function updateGlobalThemeButtonUI() {
+    const btn = document.getElementById("btnGlobalThemeToggle");
+    if (!btn) return;
+    const isDark = getSavedOpenPitchTheme() === "dark";
+    const label = isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    btn.innerHTML = `<i class="bi ${isDark ? "bi-sun" : "bi-moon"}"></i>`;
 }
+
+function opCssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function applyOpenPitchTheme(theme) {
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-bs-theme", normalized);
+    try { opStore.setItem(OP_THEME_STORAGE_KEY, normalized); } catch (e) {}
+    updateGlobalThemeButtonUI();
+    if (typeof window.onThemeChanged === "function") window.onThemeChanged(normalized);
+}
+
+function toggleOpenPitchTheme() {
+    applyOpenPitchTheme(getSavedOpenPitchTheme() === "dark" ? "light" : "dark");
+}
+
+applyOpenPitchTheme(getSavedOpenPitchTheme());

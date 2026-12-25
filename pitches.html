@@ -1,354 +1,97 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý Sân Bóng - openPitch</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Sân bóng và bảng giá - openPitch</title>
+    <meta name="description" content="Đặt sân bóng, mua đồ thể thao và quản lý cụm sân openPitch">
+    <link rel="icon" href="assets/img/ui/favicon.png">
+    <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem("openpitch_theme_v1") === "dark" ? "dark" : "light"; } catch (e) {}</script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/sales.css">
 </head>
 <body>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar d-flex flex-column p-3">
-        <a href="index.html" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
-            <div class="bg-success rounded-3 p-2 d-flex align-items-center justify-content-center">
-                <i class="bi bi-dribbble fs-4 text-white"></i>
-            </div>
-            <div>
-                <h5 class="mb-0 fw-bold">openPitch</h5>
-                <small class="text-secondary" style="font-size: 0.75rem;">Quản lý sân bóng phong trào</small>
-            </div>
-        </a>
-
-        <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item"><a href="index.html" class="nav-link"><i class="bi bi-bar-chart-line-fill"></i> Quản lý doanh thu</a></li>
-            <li class="nav-item"><a href="bookings.html" class="nav-link"><i class="bi bi-calendar2-week"></i> Quản lý lịch đặt sân</a></li>
-            <li class="nav-item"><a href="pitches.html" class="nav-link active"><i class="bi bi-grid-1x2"></i> Quản lý sân bóng</a></li>
-            <li class="nav-item"><a href="pos-products.html" class="nav-link"><i class="bi bi-cup-straw"></i> Quản lý hàng hóa (POS)</a></li>
-            <li class="nav-item">
-                <a href="inventory.html" class="nav-link d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-box-seam me-2"></i> Quản lý kho hàng</span>
-                    <span class="badge bg-danger rounded-pill" id="sidebarAlertCount">0</span>
-                </a>
-            </li>
-            <li class="nav-item"><a href="tournaments.html" class="nav-link"><i class="bi bi-trophy"></i> Quản lý giải đấu</a></li>
-        </ul>
-
-        <div class="p-3 rounded-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
-            <div class="d-flex align-items-center gap-2 text-white">
-                <i class="bi bi-person-circle fs-4 text-success"></i>
-                <div class="small text-truncate">
-                    <div class="fw-semibold text-truncate" id="sidebarUserName">Chủ sân Quốc Huy</div>
-                    <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chủ sân</span>
-                </div>
+    <header id="appBar" class="app-bar"><div class="shell"></div></header>
+    <section class="stage">
+        <div class="shell stage-row">
+            <div data-in><h1 id="pitchPageTitle">Sân bóng</h1><p id="pitchSummary"></p></div>
+            <div class="actions" data-in>
+                <button type="button" class="btn btn-gold" id="btnAddPitch" hidden onclick="openPitchModal()"><i class="bi bi-plus-lg" aria-hidden="true"></i>Thêm sân</button>
             </div>
         </div>
-        <button type="button" onclick="logoutSystem()" class="btn btn-outline-danger btn-sm w-100">
-            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
-        </button>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-        <header class="topbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 sticky-top">
-            <div>
-                <h5 class="mb-0 fw-bold" id="pitchPageTitle">Quản lý Danh sách Sân bóng</h5>
-                <small class="text-muted" id="pitchPageSub">Thiết lập thông tin sân, bảng giá thuê theo giờ và trạng thái vận hành thực tế</small>
+    </section>
+    <main class="shell lift">
+        <div class="panel toolbar bar-card" data-in>
+            <div class="seg" role="group" id="pitchStatusFilter" aria-label="Trạng thái sân">
+                <button type="button" class="btn active" onclick="filterPitches('all', this)">Tất cả <span id="pmCountAll">0</span></button>
+                <button type="button" class="btn" onclick="filterPitches('active', this)">Đang mở <span id="pmCountActive">0</span></button>
+                <button type="button" class="btn" onclick="filterPitches('maintenance', this)">Bảo trì <span id="pmCountMaint">0</span></button>
             </div>
-            <button class="btn btn-pitch btn-sm px-3 py-2" id="btnAddPitch" onclick="openPitchModal()">
-                <i class="bi bi-plus-lg me-1"></i> Thêm sân bóng mới
-            </button>
-        </header>
-
-        <main class="p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                <div class="btn-group btn-group-sm" role="group">
-                    <button class="btn btn-outline-secondary active" onclick="filterPitches('all', this)">Tất cả sân</button>
-                    <button class="btn btn-outline-secondary" onclick="filterPitches('active', this)">Đang hoạt động</button>
-                    <button class="btn btn-outline-secondary" onclick="filterPitches('maintenance', this)">Đang bảo trì</button>
-                </div>
-                <span class="small text-muted" id="pitchHelperText">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Sửa giá sân tự động cập nhật doanh thu; gạt công tắc bảo trì sẽ tạm khóa sân bên Lịch đặt sân.
-                </span>
+            <div class="row-x pitch-search">
+                <select id="pitchTypeFilter" class="form-select form-select-sm w-auto" aria-label="Loại sân" onchange="onPitchTypeFilter(this.value)">
+                    <option value="all">Mọi loại sân</option>
+                    <option value="Sân 5 người">Sân 5 người</option>
+                    <option value="Sân 7 người">Sân 7 người</option>
+                    <option value="Sân 11 người">Sân 11 người</option>
+                </select>
+                <div class="search"><i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="pitchSearchInput" class="form-control form-control-sm" placeholder="Tìm sân" aria-label="Tìm sân" oninput="onPitchSearch(this.value)"></div>
             </div>
-
-            <div class="row g-3" id="pitchGrid"></div>
-        </main>
-    </div>
-
-    <!-- MODAL THÊM / SỬA SÂN BÓNG -->
-    <div class="modal fade" id="pitchModal" tabindex="-1">
-        <div class="modal-dialog">
+        </div>
+        <div class="grid-3" id="pitchGrid" aria-live="polite"></div>
+    </main>
+    <div class="modal fade" id="pitchModal" tabindex="-1" aria-labelledby="pitchModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" onsubmit="savePitch(event)">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="pitchModalTitle">Thêm sân bóng mới</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h2 class="modal-title" id="pitchModalTitle">Thêm sân</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body stack">
                     <input type="hidden" id="editPitchId">
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-7">
-                            <label class="form-label small fw-semibold">Tên sân bóng</label>
-                            <input type="text" id="pitchName" class="form-control" placeholder="VD: Sân 5D (Cỏ mới)" required>
-                        </div>
-                        <div class="col-5">
-                            <label class="form-label small fw-semibold">Loại sân</label>
+                    <div class="fields">
+                        <div><label class="form-label" for="pitchName">Tên sân</label>
+                            <input type="text" id="pitchName" maxlength="80" class="form-control" placeholder="VD: Sân 5D" required></div>
+                        <div><label class="form-label" for="pitchType">Loại sân</label>
                             <select id="pitchType" class="form-select">
                                 <option value="Sân 5 người">Sân 5 người</option>
                                 <option value="Sân 7 người">Sân 7 người</option>
                                 <option value="Sân 11 người">Sân 11 người</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Giá giờ thường (VNĐ / giờ)</label>
+                            </select></div>
+                        <div><label class="form-label" for="pitchNormalPrice">Giá giờ thường (đ/giờ)</label>
                             <input type="number" id="pitchNormalPrice" class="form-control" step="10000" min="0" value="250000" required>
-                            <div class="form-text">Áp dụng 04:00 - 17:00 &amp; sau 21:00</div>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-semibold">Giá giờ vàng (VNĐ / giờ)</label>
+                            <div class="form-hint">04:00–17:00 và sau 21:00</div></div>
+                        <div><label class="form-label" for="pitchPeakPrice">Giá giờ vàng (đ/giờ)</label>
                             <input type="number" id="pitchPeakPrice" class="form-control" step="10000" min="0" value="350000" required>
-                            <div class="form-text">Áp dụng khung 17:00 - 21:00</div>
-                        </div>
+                            <div class="form-hint">17:00–21:00</div></div>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Trạng thái vận hành</label>
+                    <div><label class="form-label" for="pitchStatus">Trạng thái</label>
                         <select id="pitchStatus" class="form-select">
-                            <option value="active">Đang hoạt động (Mở nhận lịch)</option>
-                            <option value="maintenance">Đang bảo trì (Tạm khóa lịch)</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">Ghi chú tình trạng mặt cỏ / cơ sở vật chất</label>
-                        <input type="text" id="pitchNote" class="form-control" placeholder="VD: Đèn LED mới, lưới khung thành tốt">
-                    </div>
+                            <option value="active">Đang mở, nhận lịch đặt</option>
+                            <option value="maintenance">Bảo trì, khóa trên lịch sân</option>
+                        </select></div>
+                    <div><label class="form-label" for="pitchNote">Ghi chú</label>
+                        <input type="text" id="pitchNote" class="form-control" placeholder="VD: cỏ mới thay, đèn LED"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-pitch">Lưu thông tin sân</button>
+                    <button type="button" class="btn btn-line" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-pitch">Lưu sân</button>
                 </div>
             </form>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mode.js"></script>
+    <script src="assets/js/motion.js"></script>
     <script src="assets/js/saved-data.js"></script>
     <script src="assets/js/data.js"></script>
+    <script src="assets/js/drinks.js"></script>
     <script src="assets/js/app.js"></script>
-    <script>
-        let currentFilter = 'all';
-        const pitchModal = new bootstrap.Modal(document.getElementById('pitchModal'));
-
-        function renderPitches() {
-            const db = getPitchData();
-            const today = getTodayISO();
-            syncSidebarAlertBadge();
-
-            const grid = document.getElementById('pitchGrid');
-            const filtered = db.pitches.filter(p => currentFilter === 'all' || p.status === currentFilter);
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-12">
-                        <div class="card card-custom p-5 text-center text-muted">
-                            Không có sân bóng nào trong mục lọc này.
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(p => {
-                const isActive = p.status === 'active';
-                const is7 = p.type.includes('7') || p.type.includes('11');
-                const todayCount = db.bookings.filter(b => b.pitchId === p.id && b.date === today).length;
-
-                return `
-                    <div class="col-lg-4 col-md-6">
-                        <div class="card pitch-card ${isActive ? '' : 'maintenance'} p-3 h-100 d-flex flex-column">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge ${is7 ? 'bg-primary' : 'bg-secondary'}">${p.type}</span>
-                                <span class="badge ${isActive ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
-                                    <i class="bi ${isActive ? 'bi-check-circle-fill' : 'bi-tools'} me-1"></i>
-                                    ${isActive ? 'Hoạt động' : 'Bảo trì'}
-                                </span>
-                            </div>
-
-                            <h5 class="fw-bold mb-1">${p.name}</h5>
-                            <p class="small text-muted mb-3">
-                                <i class="bi bi-info-circle me-1"></i>${p.note || 'Không có ghi chú'}
-                            </p>
-
-                            <div class="bg-light rounded-3 p-2 px-3 mb-3 small">
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span class="text-muted">Khung giờ thường:</span>
-                                    <strong class="text-dark">${formatVND(p.normalPrice)} / giờ</strong>
-                                </div>
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span class="text-muted">Khung giờ vàng (17:00 - 21:00):</span>
-                                    <strong class="text-success">${formatVND(p.peakPrice)} / giờ</strong>
-                                </div>
-                                <div class="d-flex justify-content-between pt-1 border-top">
-                                    <span class="text-muted">Lịch đặt hôm nay:</span>
-                                    <strong class="text-primary">${todayCount} ca</strong>
-                                </div>
-                            </div>
-
-                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-                                ${canManage('pitches')
-                                    ? `<div class="form-check form-switch mb-0">
-                                           <input class="form-check-input" type="checkbox" role="switch"
-                                               id="switch_${p.id}" ${isActive ? 'checked' : ''}
-                                               onchange="togglePitchStatus('${p.id}')">
-                                           <label class="form-check-label small" for="switch_${p.id}">
-                                               ${isActive ? 'Mở nhận lịch' : 'Đang khóa sân'}
-                                           </label>
-                                       </div>
-                                       <div class="d-flex gap-1">
-                                           <button class="btn btn-outline-secondary btn-sm" title="Sửa thông tin & giá sân" onclick="openPitchModal('${p.id}')">
-                                               <i class="bi bi-pencil-square"></i>
-                                           </button>
-                                           <button class="btn btn-outline-danger btn-sm" title="Xóa sân" onclick="deletePitch('${p.id}')">
-                                               <i class="bi bi-trash"></i>
-                                           </button>
-                                       </div>`
-                                    : (isActive
-                                        ? `<a href="bookings.html?pitch=${encodeURIComponent(p.id)}" class="btn btn-pitch btn-sm w-100">
-                                               <i class="bi bi-calendar2-plus me-1"></i> Xem lịch &amp; Đặt sân này
-                                           </a>`
-                                        : `<button type="button" class="btn btn-secondary btn-sm w-100" disabled>
-                                               <i class="bi bi-tools me-1"></i> Sân đang bảo trì
-                                           </button>`)
-                                }
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function filterPitches(status, btn) {
-            currentFilter = status;
-            document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderPitches();
-        }
-
-        function togglePitchStatus(pitchId) {
-            const db = getPitchData();
-            const pitch = db.pitches.find(p => p.id === pitchId);
-            if (!pitch) return;
-            pitch.status = pitch.status === 'active' ? 'maintenance' : 'active';
-            savePitchData(db);
-            renderPitches();
-            showToast(
-                pitch.status === 'active'
-                    ? `Đã mở nhận lịch lại cho ${pitch.name}!`
-                    : `Đã chuyển ${pitch.name} sang trạng thái Bảo trì.`,
-                pitch.status === 'active' ? 'success' : 'warning'
-            );
-        }
-
-        function openPitchModal(pitchId = '') {
-            const db = getPitchData();
-            if (pitchId) {
-                const p = db.pitches.find(item => item.id === pitchId);
-                if (!p) return;
-                document.getElementById('pitchModalTitle').innerText = `Cập nhật ${p.name}`;
-                document.getElementById('editPitchId').value = p.id;
-                document.getElementById('pitchName').value = p.name;
-                document.getElementById('pitchType').value = p.type;
-                document.getElementById('pitchNormalPrice').value = p.normalPrice;
-                document.getElementById('pitchPeakPrice').value = p.peakPrice;
-                document.getElementById('pitchStatus').value = p.status;
-                document.getElementById('pitchNote').value = p.note || '';
-            } else {
-                document.getElementById('pitchModalTitle').innerText = 'Thêm sân bóng mới';
-                document.getElementById('editPitchId').value = '';
-                document.getElementById('pitchName').value = '';
-                document.getElementById('pitchType').value = 'Sân 5 người';
-                document.getElementById('pitchNormalPrice').value = 250000;
-                document.getElementById('pitchPeakPrice').value = 350000;
-                document.getElementById('pitchStatus').value = 'active';
-                document.getElementById('pitchNote').value = '';
-            }
-            pitchModal.show();
-        }
-
-        function savePitch(e) {
-            e.preventDefault();
-            const db = getPitchData();
-            const editId = document.getElementById('editPitchId').value;
-
-            const pitchObj = {
-                id: editId || genId('S'),
-                name: document.getElementById('pitchName').value.trim(),
-                type: document.getElementById('pitchType').value,
-                normalPrice: Number(document.getElementById('pitchNormalPrice').value),
-                peakPrice: Number(document.getElementById('pitchPeakPrice').value),
-                status: document.getElementById('pitchStatus').value,
-                note: document.getElementById('pitchNote').value.trim()
-            };
-
-            if (editId) {
-                const idx = db.pitches.findIndex(p => p.id === editId);
-                if (idx !== -1) db.pitches[idx] = pitchObj;
-            } else {
-                db.pitches.push(pitchObj);
-            }
-
-            savePitchData(db);
-            pitchModal.hide();
-            renderPitches();
-            showToast(editId ? `Đã cập nhật thông tin ${pitchObj.name}!` : `Đã thêm ${pitchObj.name} thành công!`, 'success');
-        }
-
-        function deletePitch(pitchId) {
-            const db = getPitchData();
-            const pitch = db.pitches.find(p => p.id === pitchId);
-            if (!pitch) return;
-
-            const hasBookings = db.bookings.some(b => b.pitchId === pitchId);
-            const msg = hasBookings
-                ? `Sân "${pitch.name}" đang có lịch đặt trong hệ thống. Bạn vẫn chắc chắn muốn xóa sân này?`
-                : `Bạn có chắc chắn muốn xóa "${pitch.name}"?`;
-
-            opConfirm({
-                title: 'Xóa sân bóng',
-                message: msg,
-                confirmText: 'Xóa sân',
-                danger: true
-            }).then(ok => {
-                if (!ok) return;
-                db.pitches = db.pitches.filter(p => p.id !== pitchId);
-                savePitchData(db);
-                renderPitches();
-                showToast(`Đã xóa ${pitch.name}.`, 'info');
-            });
-        }
-
-        function applyPitchesRoleUI() {
-            const isMgr = canManage('pitches');
-            document.getElementById('btnAddPitch').classList.toggle('d-none', !isMgr);
-            document.getElementById('pitchPageTitle').innerText = isMgr ? 'Quản lý Danh sách Sân bóng' : 'Danh sách Sân bóng & Bảng giá';
-            document.getElementById('pitchPageSub').innerText = isMgr
-                ? 'Thiết lập thông tin sân, bảng giá thuê theo giờ và trạng thái vận hành thực tế'
-                : 'Tham khảo loại sân, tình trạng mặt cỏ và bảng giá thuê theo khung giờ';
-            document.getElementById('pitchHelperText').innerHTML = isMgr
-                ? '<i class="bi bi-info-circle me-1"></i> Sửa giá sân tự động cập nhật doanh thu; gạt công tắc bảo trì sẽ tạm khóa sân bên Lịch đặt sân.'
-                : '<i class="bi bi-info-circle me-1"></i> Bấm "Xem lịch &amp; Đặt sân này" để chọn khung giờ đá phù hợp.';
-            renderPitches();
-        }
-
-        window.onAuthStateChanged = function() { applyPitchesRoleUI(); };
-        applyPitchesRoleUI();
-    </script>
+    <script src="assets/js/sales.js"></script>
+    <script src="assets/js/pages/pitches.js"></script>
 </body>
 </html>

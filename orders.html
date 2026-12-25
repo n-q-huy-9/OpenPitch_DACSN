@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Đơn hàng - openPitch</title>
+    <meta name="description" content="Đặt sân bóng, mua đồ thể thao và quản lý cụm sân openPitch">
+    <link rel="icon" href="assets/img/ui/favicon.png">
+    <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem("openpitch_theme_v1") === "dark" ? "dark" : "light"; } catch (e) {}</script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/sales.css">
+    <link rel="stylesheet" href="assets/css/aftercare.css">
+    <link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body>
+    <header id="appBar" class="app-bar"><div class="shell"></div></header>
+    <section class="stage stage-tight">
+        <div class="shell stage-row">
+            <div><h1 id="pageTitle">Đơn hàng</h1><p id="pageLead">Theo dõi từng bước từ giữ hàng đến thu tiền.</p></div>
+            <div class="actions"><a class="btn btn-gold" href="pos-products.html"><i class="bi bi-bag"></i>Cửa hàng</a></div>
+        </div>
+    </section>
+    <main class="shell lift stack">
+        <div class="panel toolbar bar-card" id="orderTools">
+            <div class="chips" id="orderChips" aria-label="Lọc đơn"></div>
+            <div class="search"><i class="bi bi-search"></i><input type="search" class="form-control form-control-sm" id="orderQuery" aria-label="Tìm đơn" placeholder="Mã đơn, tên, sản phẩm"></div>
+        </div>
+        <div class="sale-split">
+            <section class="panel" id="orderBrowse">
+                <div class="panel-head"><h2>Danh sách đơn</h2><span id="orderCount" role="status" class="muted small"></span></div>
+                <div id="orderRows" class="sale-list"></div>
+            </section>
+            <section class="panel panel-pad stack" id="invoice" aria-live="polite" tabindex="-1"></section>
+        </div>
+    </main>
+    <div class="modal fade" tabindex="-1" id="careDialog" aria-labelledby="careTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" id="careForm">
+                <div class="modal-header"><div><div class="small muted" id="careRef"></div><h2 class="modal-title" id="careTitle"></h2></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body" id="careBody"></div>
+                <div class="modal-footer"><div class="care-error text-danger small" role="alert" id="careError"></div>
+                    <button class="btn btn-line" type="button" data-bs-dismiss="modal">Đóng</button>
+                    <button class="btn btn-pitch" type="submit" id="careSubmit"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mode.js"></script>
+    <script src="assets/js/motion.js"></script>
+    <script src="assets/js/saved-data.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/drinks.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/sales.js"></script>
+    <script src="assets/js/print.js"></script>
+    <script src="assets/js/aftercare.js"></script>
+    <script src="assets/js/pages/orders.js"></script>
+    <script src="assets/js/pages/order-care.js"></script>
+</body>
+</html>

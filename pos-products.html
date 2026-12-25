@@ -1,153 +1,85 @@
 <!DOCTYPE html>
-<html lang="vi">
-
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cửa Hàng &amp; Bán Hàng (POS) - openPitch Flagship Store</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <script>
-        // Ảnh có thể báo lỗi trước khi script cuối trang nạp xong -> xếp hàng, xử lý lại bằng hàm thật bên dưới
-        window.__pendingImgFallbacks = [];
-        window.handleFlagshipImgFallback = function (img, key) { window.__pendingImgFallbacks.push([img, key]); };
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cửa hàng (POS) - openPitch</title>
+    <meta name="description" content="Đặt sân bóng, mua đồ thể thao và quản lý cụm sân openPitch">
+    <link rel="icon" href="assets/img/ui/favicon.png">
+    <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem("openpitch_theme_v1") === "dark" ? "dark" : "light"; } catch (e) {}</script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/sales.css">
+    <link rel="stylesheet" href="assets/pos/style.css">
 </head>
-
 <body>
+    <header id="appBar" class="app-bar"><div class="shell"></div></header>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar d-flex flex-column p-3">
-        <a href="index.html"
-            class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
-            <div class="bg-success p-2 d-flex align-items-center justify-content-center">
-                <i class="bi bi-dribbble fs-4 text-white"></i>
+    <nav class="ad-flagship-nav" id="posTopbar" aria-label="Mua sắm">
+        <div class="shell ad-flagship-nav-inner">
+            <div class="ad-nav-links" id="flagshipQuickNav">
+                <button type="button" class="ad-nav-link is-sale" data-nav="promo">Ưu đãi</button>
+                <button type="button" class="ad-nav-link active" data-nav="all">Tất cả</button>
+                <button type="button" class="ad-nav-link" data-nav="Giày">Giày</button>
+                <button type="button" class="ad-nav-link" data-nav="Phụ kiện">Phụ kiện</button>
+                <button type="button" class="ad-nav-link" data-nav="rail">Áo <span class="d-none d-sm-inline">đấu </span>3D</button>
             </div>
-            <div>
-                <h5 class="mb-0 fw-bold">openPitch</h5>
-                <small class="text-secondary" style="font-size: 0.75rem;">Quản lý sân bóng phong trào</small>
-            </div>
-        </a>
-
-        <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item"><a href="index.html" class="nav-link"><i class="bi bi-bar-chart-line-fill"></i> Quản lý doanh thu</a></li>
-            <li class="nav-item"><a href="bookings.html" class="nav-link"><i class="bi bi-calendar2-week"></i> Quản lý lịch đặt sân</a></li>
-            <li class="nav-item"><a href="pitches.html" class="nav-link"><i class="bi bi-grid-1x2"></i> Quản lý sân bóng</a></li>
-            <li class="nav-item"><a href="pos-products.html" class="nav-link active"><i class="bi bi-cup-straw"></i> Quản lý hàng hóa (POS)</a></li>
-            <li class="nav-item">
-                <a href="inventory.html" class="nav-link d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-box-seam me-2"></i> Quản lý kho hàng</span>
-                    <span class="badge bg-danger" id="sidebarAlertCount">0</span>
-                </a>
-            </li>
-            <li class="nav-item"><a href="tournaments.html" class="nav-link"><i class="bi bi-trophy"></i> Quản lý giải đấu</a></li>
-        </ul>
-
-        <div class="p-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
-            <div class="d-flex align-items-center gap-2 text-white">
-                <i class="bi bi-person-circle fs-4"></i>
-                <div class="small text-truncate">
-                    <div class="fw-semibold text-truncate" id="sidebarUserName">Khách vãng lai</div>
-                    <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chế độ xem tự do</span>
+            <div class="ad-nav-tools">
+                <div class="ad-nav-search d-none d-md-flex">
+                    <input type="search" id="flagshipSearchSync" placeholder="Tìm sản phẩm" aria-label="Tìm trong cửa hàng">
+                    <i class="bi bi-search small" aria-hidden="true"></i>
                 </div>
-            </div>
-        </div>
-        <button type="button" onclick="logoutSystem()" class="btn btn-outline-danger btn-sm w-100">
-            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
-        </button>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-        <!-- THANH ĐIỀU HƯỚNG FLAGSHIP DARK KÍNH MỜ -->
-        <header class="topbar ad-flagship-nav sticky-top" id="posTopbar">
-            <div class="ad-flagship-nav-inner w-100">
-                <div class="ad-nav-links" id="flagshipQuickNav">
-                    <button type="button" class="ad-nav-link is-sale" data-nav="promo" onclick="jumpToCatalogFilter('promo', this)">BLACK FRIDAY SALE</button>
-                    <button type="button" class="ad-nav-link active" data-nav="all" onclick="jumpToCatalogFilter('all', this)">TẤT CẢ</button>
-                    <button type="button" class="ad-nav-link" data-nav="Phụ kiện" onclick="jumpToCatalogFilter('Phụ kiện', this)">GIÀY &amp; PHỤ KIỆN</button>
-                    <button type="button" class="ad-nav-link" data-nav="rail" onclick="jumpToWardrobe3D(this)">ÁO ĐẤU 3D</button>
-                    <button type="button" class="ad-nav-link" data-nav="Nước uống" onclick="jumpToCatalogFilter('Nước uống', this)">NƯỚC UỐNG</button>
-                    <button type="button" class="ad-nav-link" data-nav="Đồ ăn" onclick="jumpToCatalogFilter('Đồ ăn', this)">ĐỒ ĂN</button>
-                </div>
-
-                <div class="ad-nav-tools">
-                    <div class="ad-nav-search d-none d-md-flex">
-                        <input type="text" id="flagshipSearchSync" placeholder="tìm kiếm sản phẩm..." oninput="syncFlagshipSearch(this.value)">
-                        <i class="bi bi-search text-white small"></i>
-                    </div>
-                    <button type="button" class="ad-nav-icon-btn" title="Tài khoản" onclick="handleHeaderUserClick()">
-                        <i class="bi bi-person"></i>
-                    </button>
-                    <button type="button" class="ad-nav-icon-btn" id="navWishBtn" title="Sản phẩm yêu thích" onclick="filterWishlistQuick()">
-                        <i class="bi bi-heart"></i>
-                        <span class="ad-nav-badge" id="navWishCount">0</span>
-                    </button>
-                    <button type="button" class="ad-nav-icon-btn" title="Xem giỏ hàng / hóa đơn" onclick="scrollToPosBill()">
-                        <i class="bi bi-bag"></i>
-                        <span class="ad-nav-badge" id="navCartCount">0</span>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- THANH CÔNG CỤ QUẢN TRỊ (CHỈ HIỆN VỚI CHỦ WEB & ADMIN POS) -->
-        <div class="bg-white border-bottom px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2" id="posAdminActions">
-            <div class="small fw-bold text-uppercase" style="letter-spacing: 0.05em;">
-                <i class="bi bi-sliders me-1"></i> Bảng Điều Khiển Bán Hàng (POS &amp; Khuyến Mãi)
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-warning btn-sm px-3" onclick="openItemPromoModal()">
-                    <i class="bi bi-tags-fill me-1"></i> Chọn món khuyến mãi
-                </button>
-                <button type="button" class="btn btn-outline-dark btn-sm px-3" onclick="openPromoVoucherModal()">
-                    <i class="bi bi-ticket-perforated-fill me-1"></i> Tạo Voucher hóa đơn
-                </button>
-                <button type="button" class="btn btn-pitch btn-sm px-3" onclick="openProductFormModal()">
-                    <i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm
+                <button type="button" class="ad-nav-icon-btn d-md-none" aria-label="Tìm sản phẩm" onclick="focusCatalogSearch()"><i class="bi bi-search"></i></button>
+                <button type="button" class="ad-nav-icon-btn" id="navWishBtn" title="Yêu thích" aria-label="Sản phẩm yêu thích" onclick="jumpToCatalogFilter('wishlist')">
+                    <i class="bi bi-heart"></i><span class="ad-nav-badge js-wish-count" id="navWishCount" hidden></span>
                 </button>
             </div>
         </div>
-
+    </nav>
+    <div class="shell row-x wrap between py-2 d-none" id="posAdminActions">
+        <button type="button" class="btn btn-soft btn-sm" onclick="startCounterSale()"><i class="bi bi-receipt"></i>Bán tại quầy</button>
+        <div class="row-x wrap">
+            <button type="button" class="btn btn-line btn-sm" onclick="openItemPromoModal()"><i class="bi bi-tags"></i>Khuyến mãi</button>
+            <button type="button" class="btn btn-line btn-sm" data-bs-toggle="modal" data-bs-target="#promoModal"><i class="bi bi-ticket-perforated"></i>Tạo voucher</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openProductFormModal('', currentCat)"><i class="bi bi-plus-lg"></i>Thêm sản phẩm</button>
+        </div>
+    </div>
+    <main>
         <!-- PHẦN TRƯNG BÀY FLAGSHIP STORE -->
-        <section class="ad-flagship-showcase" id="adidasFlagshipShowcase">
-            <!-- 1. BLACK FRIDAY 4-COLUMN HERO -->
+        <section class="ad-flagship-showcase" aria-labelledby="offerTitle">
+            <!-- Ưu đãi và danh mục nổi bật -->
             <div class="ad-bf-section">
                 <div class="ad-bf-grid">
                     <div class="ad-bf-hero-card">
                         <div>
-                            <div class="ad-bf-title">BLACK FRIDAY |<br>BÙNG NỔ ƯU ĐÃI</div>
-                            <p class="ad-bf-desc">
-                                Giảm đến 50% cho các sản phẩm thể thao, giày sân cỏ, áo đấu chính hãng &amp; đồ uống tại sân, đồng thời nhận thêm 10% ưu đãi Voucher khi thanh toán.
-                            </p>
+                            <h1 class="ad-bf-title" id="offerTitle">Cửa hàng<br>thể thao</h1>
+                            <p class="ad-bf-desc" id="offerDesc"></p>
                         </div>
-                        <a href="collection.html?cat=promo&title=BLACK%20FRIDAY%20SALE" class="ad-bf-cta text-decoration-none">
-                            <span>MUA TẤT CẢ ƯU ĐÃI</span>
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
+                        <button type="button" class="ad-bf-cta" onclick="showStoreOffer()">
+                            <span id="offerAction">Xem sản phẩm</span><i class="bi bi-arrow-right"></i>
+                        </button>
                     </div>
 
-                    <a href="collection.html?cat=Phụ%20kiện&title=GIÀY%20SÂN%20CỎ" class="ad-bf-cat-card text-decoration-none">
+                    <a href="collection.html?cat=Giày&title=GIÀY%20SÂN%20CỎ" class="ad-bf-cat-card text-decoration-none">
                         <div class="ad-bf-inset-photo">
-                            <img src="assets/img/Giay_DJa_Bong_San_Co_Tu_Nhien_F50_MESSI_ELITE_Be_IH1892_HM4.avif"
-                                alt="Giày bóng đá sân cỏ" onerror="handleFlagshipImgFallback(this, 'boots')">
+                            <img src="assets/img/Giay_DJa_Bong_San_Co_Tu_Nhien_F50_MESSI_ELITE_Be_IH1892_HM4.avif" alt="Giày bóng đá sân cỏ" onerror="this.onerror=null;this.src='assets/img/products/sp161-1.webp'">
                         </div>
                         <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> GIÀY SÂN CỎ</span>
                     </a>
 
-                    <a href="collection.html?cat=Áo%20đấu&title=ÁO%20ĐẤU%203D&view=rail" class="ad-bf-cat-card text-decoration-none">
+                    <a href="collection.html?cat=Áo%20Đấu&title=ÁO%20ĐẤU%203D&view=rail" class="ad-bf-cat-card text-decoration-none">
                         <div class="ad-bf-inset-photo">
-                            <img src="assets/img/AO_THUN_MESSI_HOUSE_OF_TIRO_trang_KH0334_HM10.avif"
-                                alt="Áo đấu bóng đá chính hãng" onerror="handleFlagshipImgFallback(this, 'jersey')">
+                            <img src="assets/img/AO_THUN_MESSI_HOUSE_OF_TIRO_trang_KH0334_HM10.avif" alt="Áo đấu bóng đá chính hãng" onerror="this.onerror=null;this.src='assets/img/products/sp765-1.webp'">
                         </div>
                         <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> ÁO ĐẤU 3D</span>
                     </a>
 
-                    <a href="collection.html?cat=all&title=BÓNG%20%26%20PHỤ%20KIỆN" class="ad-bf-cat-card text-decoration-none">
+                    <a href="collection.html?cat=Phụ%20kiện&title=BÓNG%20%26%20PHỤ%20KIỆN" class="ad-bf-cat-card text-decoration-none">
                         <div class="ad-bf-inset-photo">
-                            <img src="assets/img/phukienbongda.jpg" alt="Bóng thi đấu và phụ kiện"
-                                onerror="handleFlagshipImgFallback(this, 'ball')">
+                            <img src="assets/img/phukienbongda.jpg" alt="Bóng thi đấu và phụ kiện">
                         </div>
                         <span class="ad-bf-cat-label"><span class="ad-bf-pct">%</span> BÓNG &amp; PHỤ KIỆN</span>
                     </a>
@@ -157,45 +89,41 @@
             <!-- 2. ROYAL BLUE EDITORIAL 4-CARD STRIP -->
             <div class="ad-editorial-section">
                 <div class="ad-editorial-grid">
-                    <a href="collection.html?cat=promo&title=SIZE%20CUỐI%20-%20GIẢM%2050%25" class="ad-ed-card text-decoration-none">
-                        <div class="ad-ed-visual has-stripes">
-                            <div class="ad-ed-headline">
-                                <div style="font-size: 1.05rem; letter-spacing: 0.16em;">SIZE CUỐI</div>
-                                <div style="font-size: 1.15rem; margin-top: 4px;">GIẢM NGAY</div>
-                                <span class="ad-ed-big-num">50%</span>
-                            </div>
-                        </div>
-                        <div class="ad-ed-caption">
-                            <div class="ad-ed-caption-title">SIZE CUỐI - GIẢM NGAY 50%</div>
-                            <span class="ad-ed-link">Mua ngay</span>
-                        </div>
-                    </a>
+                    <button type="button" class="ad-ed-card" onclick="showStoreOffer()">
+                        <span class="ad-ed-visual has-stripes">
+                            <span class="ad-ed-headline">OpenPitch<br><span id="offerLabel">Sân cỏ</span>
+                                <span class="ad-ed-big-num" id="offerValue"></span>
+                            </span>
+                        </span>
+                        <span class="ad-ed-caption">
+                            <span class="ad-ed-caption-title" id="offerCaption"></span>
+                            <span class="ad-ed-link">Xem ngay</span>
+                        </span>
+                    </button>
 
-                    <div class="ad-ed-card" role="button" tabindex="0" onclick="jumpToWardrobe3D()" onkeydown="if(event.key==='Enter') jumpToWardrobe3D()">
-                        <div class="ad-ed-visual has-stripes">
-                            <div class="ad-ed-headline" style="font-size: 2rem;">THỜI TRANG<br>CHẤT, GU XỊN</div>
-                        </div>
-                        <div class="ad-ed-caption">
-                            <div class="ad-ed-caption-title">GIÁ TREO ÁO ĐẤU 3D TƯƠNG TÁC</div>
+                    <button type="button" class="ad-ed-card" onclick="jumpToWardrobe3D()">
+                        <span class="ad-ed-visual has-stripes">
+                            <span class="ad-ed-headline">THỜI TRANG<br>CHẤT, GU XỊN</span>
+                        </span>
+                        <span class="ad-ed-caption">
+                            <span class="ad-ed-caption-title">GIÁ TREO ÁO ĐẤU 3D TƯƠNG TÁC</span>
                             <span class="ad-ed-link">Khám phá ngay</span>
-                        </div>
-                    </div>
+                        </span>
+                    </button>
 
-                    <a href="collection.html?cat=Phụ%20kiện&title=DÉP%20%26%20PHỤ%20KIỆN" class="ad-ed-card text-decoration-none">
+                    <a href="collection.html?cat=Phụ%20kiện&title=PHỤ%20KIỆN" class="ad-ed-card text-decoration-none">
                         <div class="ad-ed-visual is-photo">
-                            <img src="assets/img/sp07.jpg" alt="Dép thể thao hồi phục"
-                                onerror="handleFlagshipImgFallback(this, 'slides')">
+                            <img src="assets/img/sp07.jpg" alt="Băng keo thể thao">
                         </div>
                         <div class="ad-ed-caption">
-                            <div class="ad-ed-caption-title">Dép &amp; Phụ kiện từ 15.000đ</div>
+                            <div class="ad-ed-caption-title">Phụ kiện thể thao</div>
                             <span class="ad-ed-link">Mua ngay</span>
                         </div>
                     </a>
 
                     <a href="collection.html?q=giày,boot,tango&title=GIÀY%20TỐC%20ĐỘ" class="ad-ed-card text-decoration-none">
                         <div class="ad-ed-visual is-photo">
-                            <img src="assets/img/giaytocdo.jpg" alt="Giày bóng đá tốc độ"
-                                onerror="handleFlagshipImgFallback(this, 'cleats')">
+                            <img src="assets/img/giaytocdo.jpg" alt="Giày bóng đá tốc độ">
                         </div>
                         <div class="ad-ed-caption">
                             <div class="ad-ed-caption-title">Giày tốc độ sân cỏ nhân tạo</div>
@@ -205,7 +133,7 @@
                 </div>
             </div>
 
-            <!-- 3. COLLABORATIONS ARCHIVE BANNER + LIVE COUNTDOWN -->
+            <!-- 3. COLLABORATIONS ARCHIVE BANNER -->
             <div class="ad-archive-banner">
                 <div class="ad-archive-bg-title">
                     OPENPITCH &nbsp; COLLABORATIONS<br>
@@ -213,10 +141,10 @@
                     ARCHIVE
                 </div>
                 <div class="ad-archive-overlay">
-                    <span class="ad-black-pill is-timer" id="archiveCountdownText">KẾT THÚC TRONG 01 : 56 : 02</span>
+                    <span class="ad-black-pill" id="archiveCount"></span>
                     <span class="ad-black-pill">OPENPITCH COLLABORATIONS ARCHIVE</span>
                     <div class="ad-black-copy">
-                        Quyền truy cập bộ sưu tập phiên bản giới hạn gồm Giày thi đấu, Áo Argentina &amp; Phụ kiện tuyển chọn với ưu đãi trực tiếp ngay hôm nay.
+                        Khám phá giày thi đấu, áo Argentina và phụ kiện sân cỏ trong bộ sưu tập openPitch.
                     </div>
                     <button type="button" class="ad-cta-arrow-btn" onclick="scrollToArchiveCarousel()">
                         <span>KHÁM PHÁ</span>
@@ -229,23 +157,22 @@
             <div class="ad-carousel-section" id="archiveCarouselSection">
                 <div class="ad-carousel-head">
                     <div class="ad-dark-pill-tabs" id="archiveFilterTabs">
-                        <button type="button" class="ad-dark-tab active" onclick="setArchiveTab('all', this)">Archive Sale</button>
-                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('promo', this)">Đang Giảm Giá</button>
-                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('gear', this)">Giày &amp; Áo Đấu</button>
-                        <button type="button" class="ad-dark-tab" onclick="setArchiveTab('canteen', this)">Đồ Uống &amp; Đồ Ăn</button>
+                        <button type="button" class="ad-dark-tab active" aria-pressed="true" onclick="setArchiveTab('all', this)">Tất cả</button>
+                        <button type="button" class="ad-dark-tab" aria-pressed="false" onclick="setArchiveTab('promo', this)">Đang giảm giá</button>
+                        <button type="button" class="ad-dark-tab" aria-pressed="false" onclick="setArchiveTab('gear', this)">Giày &amp; áo đấu</button>
                     </div>
                     <a href="collection.html?cat=all&title=TẤT%20CẢ%20SẢN%20PHẨM"
-                        class="btn btn-link text-white small fw-bold text-uppercase p-0" style="text-underline-offset: 4px;">
+                        class="text-white small fw-bold text-uppercase text-decoration-underline" style="text-underline-offset: 4px;">
                         Xem tất cả
                     </a>
                 </div>
 
                 <div class="ad-carousel-wrap">
-                    <button type="button" class="ad-carousel-arrow prev" onclick="scrollArchiveCarousel(-320)" title="Sản phẩm trước">
+                    <button type="button" class="ad-carousel-arrow prev" onclick="scrollArchiveCarousel(-1)" title="Sản phẩm trước">
                         <i class="bi bi-arrow-left"></i>
                     </button>
-                    <div class="ad-carousel-track" id="archiveCarouselTrack"></div>
-                    <button type="button" class="ad-carousel-arrow next" onclick="scrollArchiveCarousel(320)" title="Sản phẩm tiếp theo">
+                    <div class="ad-carousel-track" aria-live="polite" id="archiveCarouselTrack"></div>
+                    <button type="button" class="ad-carousel-arrow next" onclick="scrollArchiveCarousel(1)" title="Sản phẩm tiếp theo">
                         <i class="bi bi-arrow-right"></i>
                     </button>
                 </div>
@@ -253,8 +180,7 @@
 
             <!-- 5. LIFESTYLE LOOKBOOK HERO -->
             <div class="ad-lifestyle-hero">
-                <img src="assets/img/ckwc2022.jpg" alt="openPitch Turf Classic Lifestyle" class="ad-lifestyle-bg"
-                    onerror="handleFlagshipImgFallback(this, 'lifestyle')">
+                <img src="assets/img/ckwc2022.jpg" alt="openPitch Turf Classic Lifestyle" class="ad-lifestyle-bg">
                 <div class="ad-lifestyle-content">
                     <div class="d-flex flex-column align-items-start gap-2" style="max-width: 440px;">
                         <span class="ad-black-pill">GIÀY &amp; PHONG CÁCH SÂN CỎ</span>
@@ -279,36 +205,31 @@
                 <div class="ad-spotlight-grid">
                     <a href="collection.html?cat=Lionel%20Messi&title=MESSI%20EDITION" class="ad-spot-item d-block text-decoration-none">
                         <div class="ad-spot-circle">
-                            <img src="assets/img/SnapInsta-Ai_3993842198863379922.jpg" alt="Messi Edition"
-                                onerror="handleFlagshipImgFallback(this, 'spot1')">
+                            <img src="assets/img/SnapInsta-Ai_3993842198863379922.jpg" alt="Messi Edition">
                         </div>
                         <div class="ad-spot-label">MESSI EDITION</div>
                     </a>
-                    <a href="collection.html?cat=Áo%20đấu&title=FOOTBALL%20JERSEY" class="ad-spot-item d-block text-decoration-none">
+                    <a href="collection.html?cat=Áo%20Đấu&title=FOOTBALL%20JERSEY" class="ad-spot-item d-block text-decoration-none">
                         <div class="ad-spot-circle">
-                            <img src="assets/img/Ao_DJau_San_Khach_Dang_Lung_DJoi_Tuyen_Argentina_26_DJen_KE5984_25_model.avif"
-                                alt="Football Jersey" onerror="handleFlagshipImgFallback(this, 'spot2')">
+                            <img src="assets/img/Ao_DJau_San_Khach_Dang_Lung_DJoi_Tuyen_Argentina_26_DJen_KE5984_25_model.avif" alt="Football Jersey" onerror="this.onerror=null;this.src='assets/img/products/sp581-1.webp'">
                         </div>
                         <div class="ad-spot-label">FOOTBALL JERSEY</div>
                     </a>
                     <a href="collection.html?q=giày,boot,tango,f50&title=TURF%20CLASSIC" class="ad-spot-item d-block text-decoration-none">
                         <div class="ad-spot-circle">
-                            <img src="assets/img/giay pedri.avif" alt="Football Boots"
-                                onerror="handleFlagshipImgFallback(this, 'boots')">
+                            <img src="assets/img/giay pedri.avif" alt="Football Boots" onerror="this.onerror=null;this.src='assets/img/products/sp950-1.webp'">
                         </div>
                         <div class="ad-spot-label">FOOTBALL BOOTS</div>
                     </a>
-                    <a href="collection.html?cat=Đồ%20ăn&title=FAST%20FOOD" class="ad-spot-item d-block text-decoration-none">
+                    <a href="collection.html?q=tất&title=TẤT%20BÓNG%20ĐÁ" class="ad-spot-item d-block text-decoration-none">
                         <div class="ad-spot-circle">
-                            <img src="assets/img/fastfood.jpg" alt="Fast Food"
-                                onerror="handleFlagshipImgFallback(this, 'cleats')">
+                            <img src="assets/img/Tat_Adi_26_trang_KB7163_01_02_hover_standard.avif" alt="Football Socks" onerror="this.onerror=null;this.src='assets/img/products/sp253-1.webp'">
                         </div>
-                        <div class="ad-spot-label">FAST FOOD</div>
+                        <div class="ad-spot-label">FOOTBALL SOCKS</div>
                     </a>
-                    <a href="collection.html?cat=Nước%20uống&title=MATCH%20GEAR" class="ad-spot-item d-block text-decoration-none">
+                    <a href="collection.html?cat=Phụ%20kiện&title=MATCH%20GEAR" class="ad-spot-item d-block text-decoration-none">
                         <div class="ad-spot-circle">
-                            <img src="assets/img/flagship_ball.png" alt="Match Gear"
-                                onerror="handleFlagshipImgFallback(this, 'ball')">
+                            <img src="assets/img/phukienbongda.jpg" alt="Match Gear">
                         </div>
                         <div class="ad-spot-label">MATCH GEAR</div>
                     </a>
@@ -316,588 +237,85 @@
             </div>
         </section>
 
-        <!-- KHU VỰC MUA SẮM CHI TIẾT, GIÁ TREO 3D & HÓA ĐƠN POS -->
-        <main class="p-4" id="shopCatalogSection">
-            <div id="posFoodExpiryBanner" class="food-alert-banner p-3 mb-3 d-none"></div>
-
-            <div class="row g-4 align-items-start">
-                <!-- CỘT TRÁI (8 CỘT) -->
-                <div class="col-lg-8">
-                    <div class="pos-filter-sticky" id="posStickyFilterBar">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                            <div class="cat-scroll-strip flex-grow-1" id="categoryFilterBar"></div>
-
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <select id="posSortSelect" class="form-select form-select-sm" style="width: 145px;" onchange="onPosSortChange(this.value)" title="Sắp xếp sản phẩm">
-                                    <option value="default">Mặc định</option>
-                                    <option value="price_asc">Giá: Thấp → Cao</option>
-                                    <option value="price_desc">Giá: Cao → Thấp</option>
-                                    <option value="rating">Đánh giá cao nhất</option>
-                                    <option value="discount">Giảm giá sâu nhất</option>
-                                </select>
-
-                                <div class="pos-view-switch" role="group" aria-label="Chế độ trưng bày">
-                                    <button type="button" class="pos-view-btn active" id="btnViewGrid" onclick="setPosViewMode('grid')">
-                                        <i class="bi bi-grid-3x3-gap-fill"></i> Lưới
-                                    </button>
-                                    <button type="button" class="pos-view-btn" id="btnViewRail" onclick="setPosViewMode('rail')">
-                                        <i class="bi bi-stars text-warning"></i> Giá treo 3D
-                                    </button>
-                                </div>
-
-                                <div class="input-group input-group-sm" style="max-width: 205px; min-width: 150px;">
-                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                                    <input type="text" id="posSearchInput" class="form-control border-start-0" placeholder="Tìm nhanh món hàng..." oninput="onMainSearchInput(this.value)">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- GIÁ TREO QUẦN ÁO 3D -->
-                    <div id="wardrobeRailSection" class="wardrobe-card mb-3 d-none">
-                        <div class="wardrobe-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-dark text-white"><i class="bi bi-stars me-1"></i>Tủ treo đồ 3D</span>
-                                <span class="text-muted d-none d-sm-inline" id="wardrobeCountLabel">0 sản phẩm trên thanh treo</span>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="form-check form-switch mb-0 small">
-                                    <input class="form-check-input" type="checkbox" id="wardrobeOnlyApparelToggle" checked onchange="renderProducts()">
-                                    <label class="form-check-label text-secondary fw-semibold" for="wardrobeOnlyApparelToggle">Chỉ treo quần áo</label>
-                                </div>
-                                <div class="btn-group btn-group-sm">
-                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(-1)"><i class="bi bi-chevron-left"></i></button>
-                                    <button type="button" class="btn btn-outline-secondary py-0 px-2" onclick="stepWardrobeFocus(1)"><i class="bi bi-chevron-right"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="wardrobe-stage-scroll" id="wardrobeStageScroll">
-                            <div class="wardrobe-stage-inner" id="wardrobeStageInner">
-                                <div class="wardrobe-bracket wardrobe-bracket-left"></div>
-                                <div class="wardrobe-rail-bar"></div>
-                                <div class="wardrobe-bracket wardrobe-bracket-right"></div>
-                                <div id="wardrobeItemsLayer"></div>
-                            </div>
-                        </div>
-                        <div class="wardrobe-caption-bar" id="wardrobeCaptionBar"></div>
-                    </div>
-
-                    <!-- LƯỚI TRƯNG BÀY SẢN PHẨM -->
-                    <div class="row g-3" id="productGrid"></div>
-                </div>
-
-                <!-- CỘT PHẢI (4 CỘT): HÓA ĐƠN / GIỎ HÀNG ĐỒNG BỘ -->
-                <div class="col-lg-4">
-                    <div class="card card-custom p-3 pos-bill" id="posBillCard">
-                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-                            <h6 class="fw-bold mb-0" id="posBillTitle"><i class="bi bi-receipt-cutoff me-1"></i> Hóa đơn bán hàng</h6>
-                            <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0" onclick="clearCart()">Xóa hết</button>
-                        </div>
-
-                        <div id="posStaffOrderControls">
-                            <div class="mb-2">
-                                <label class="form-label small fw-semibold">Khách hàng / Gắn vào sân đang đặt:</label>
-                                <select id="posCustomerSelect" class="form-select form-select-sm"></select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold"><i class="bi bi-laptop me-1"></i> Hình thức mua hàng:</label>
-                                <select id="posChannelSelect" class="form-select form-select-sm">
-                                    <option value="online">Mua Online trên Web (Điện thoại / Laptop — Có đánh giá)</option>
-                                    <option value="counter">Mua trực tiếp tại quầy</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div id="posCustomerBuyerBox" class="mb-3 p-2 px-3 bg-light border small d-none"></div>
-                        <div id="cartItemsContainer" class="mb-3" style="max-height: 270px; overflow-y: auto;"></div>
-
-                        <div class="mb-3 pt-2 border-top">
-                            <label class="form-label small fw-semibold"><i class="bi bi-ticket-perforated me-1"></i> Voucher giảm giá hóa đơn:</label>
-                            <select id="posVoucherSelect" class="form-select form-select-sm" onchange="renderCart()"></select>
-                            <div id="voucherWarningHint" class="text-danger small mt-1 d-none" style="font-size: 0.76rem;"></div>
-                        </div>
-
-                        <div class="border-top pt-2 small">
-                            <div class="d-flex justify-content-between text-muted mb-1">
-                                <span>Tạm tính (Giá gốc):</span>
-                                <span id="cartGrossAmount">0đ</span>
-                            </div>
-                            <div class="d-flex justify-content-between text-danger mb-1">
-                                <span>Giảm giá KM (Món KM / Voucher):</span>
-                                <span id="cartDiscountAmount">-0đ</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-3 pt-2 border-top">
-                                <span class="fw-bold fs-6">Thực thu:</span>
-                                <h4 class="fw-bold text-dark mb-0" id="cartTotalAmount">0đ</h4>
-                            </div>
-                            <button type="button" class="btn btn-pitch w-100 py-2" id="posCheckoutBtn" onclick="checkoutPOS()">
-                                <i class="bi bi-check2-circle me-1"></i> Thanh toán &amp; Xuất kho
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- DẢI ĐĂNG KÝ HỘI VIÊN & FOOTER -->
-        <section class="ad-member-banner">
-            <h3 class="ad-member-title">TRỞ THÀNH HỘI VIÊN OPENPITCH &amp; HƯỞNG ƯU ĐÃI 10%</h3>
-            <button type="button" class="ad-member-btn" onclick="handleMemberBannerClick()">
-                <span>ĐĂNG KÝ MIỄN PHÍ</span>
-                <i class="bi bi-arrow-right"></i>
-            </button>
+        <section class="shell catalog-layout" id="shopCatalogSection" aria-label="Danh sách sản phẩm">
+            <div id="catalog"></div>
+            <aside id="cartColumn" hidden></aside>
         </section>
+    </main>
 
-        <footer class="ad-footer">
-            <div class="row g-4">
-                <div class="col-6 col-md-2">
-                    <div class="ad-footer-title">SẢN PHẨM</div>
-                    <ul class="ad-footer-list">
-                        <li><a href="collection.html?cat=Phụ%20kiện&title=GIÀY%20BÓNG%20ĐÁ">Giày bóng đá</a></li>
-                        <li><a href="collection.html?cat=Áo%20đấu&title=QUẦN%20ÁO%20ĐẤU&view=rail">Quần áo đấu 3D</a></li>
-                        <li><a href="collection.html?cat=Nước%20uống&title=NƯỚC%20BÙ%20KHOÁNG">Nước bù khoáng</a></li>
-                        <li><a href="collection.html?cat=Đồ%20ăn&title=ĐỒ%20ĂN%20NHANH">Đồ ăn nhanh</a></li>
-                        <li><a href="collection.html?cat=promo&title=HÀNG%20KHUYẾN%20MÃI">Hàng khuyến mãi</a></li>
-                    </ul>
+    <section class="ad-member-banner">
+        <h2 class="ad-member-title" id="memberTitle">Trở thành hội viên openPitch</h2>
+        <button type="button" class="ad-member-btn" onclick="handleMemberBannerClick()">
+            <span id="memberAction">Đăng ký miễn phí</span><i class="bi bi-arrow-right"></i>
+        </button>
+    </section>
+
+    <footer class="ad-footer" data-store-footer>
+        <div class="row g-4">
+            <div class="col-6 col-md-2">
+                <div class="ad-footer-title">SẢN PHẨM</div>
+                <ul class="ad-footer-list">
+                    <li><a href="collection.html?cat=Giày&title=GIÀY%20BÓNG%20ĐÁ">Giày bóng đá</a></li>
+                    <li><a href="collection.html?cat=Áo%20đấu&title=QUẦN%20ÁO%20ĐẤU&view=rail">Quần áo đấu 3D</a></li>
+                    <li><a href="collection.html?cat=promo&title=HÀNG%20KHUYẾN%20MÃI">Hàng khuyến mãi</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="ad-footer-title">DỊCH VỤ SÂN</div>
+                <ul class="ad-footer-list">
+                    <li><a href="bookings.html">Đặt lịch sân 5 / 7</a></li>
+                    <li><a href="bookings.html">Đặt nước uống kèm sân</a></li>
+                    <li><a href="pitches.html">Bảng giá khung giờ</a></li>
+                    <li><a href="tournaments.html">Tổ chức giải đấu C1</a></li>
+                    <li><button type="button" onclick="openCartDrawer()">Giỏ hàng trực tuyến</button></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="ad-footer-title">BỘ SƯU TẬP</div>
+                <ul class="ad-footer-list">
+                    <li><a href="collection.html?cat=Lionel%20Messi&title=MESSI%20EDITION">Messi Edition</a></li>
+                    <li><a href="collection.html?cat=Áo%20đấu&title=MATCH%20KITS&view=rail">Match Kits 3D</a></li>
+                    <li><a href="collection.html?cat=all&title=COLLABORATIONS%20ARCHIVE">Collaborations Archive</a></li>
+                    <li><a href="collection.html?cat=Giày&title=TURF%20CLASSIC">Turf Classic &amp; Speed</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="ad-footer-title">HỖ TRỢ KHÁCH HÀNG</div>
+                <ul class="ad-footer-list">
+                    <li><a href="bookings.html">Tra cứu giờ trống</a></li>
+                    <li><button type="button" onclick="handleMemberBannerClick()">Tài khoản hội viên</button></li>
+                    <li><button type="button" onclick="openCartDrawer()">Voucher trong giỏ hàng</button></li>
+                    <li><button type="button" onclick="scrollToArchiveCarousel()">Sản phẩm nổi bật</button></li>
+                </ul>
+            </div>
+            <div class="col-12 col-md-2">
+                <div class="ad-footer-title">KẾT NỐI OPENPITCH</div>
+                <div class="d-flex gap-3 fs-5 mt-2">
+                    <button type="button" class="ad-contact" title="Hotline đặt sân: 0905 123 456"
+                        onclick="showToast('Hotline hỗ trợ openPitch: 0905 123 456 (04:00 - 23:00)', 'info')"><i class="bi bi-telephone-fill"></i></button>
+                    <button type="button" class="ad-contact" title="Trang đặt lịch sân"
+                        onclick="window.location.href='bookings.html'"><i class="bi bi-calendar2-check-fill"></i></button>
+                    <button type="button" class="ad-contact" title="Giải đấu openPitch"
+                        onclick="window.location.href='tournaments.html'"><i class="bi bi-trophy-fill"></i></button>
+                    <button type="button" class="ad-contact" title="Chia sẻ cửa hàng"
+                        onclick="copyPageLink('Đã sao chép đường dẫn cửa hàng')"><i class="bi bi-share-fill"></i></button>
                 </div>
-                <div class="col-6 col-md-2">
-                    <div class="ad-footer-title">DỊCH VỤ SÂN</div>
-                    <ul class="ad-footer-list">
-                        <li><a href="bookings.html">Đặt lịch sân 5 / 7</a></li>
-                        <li><a href="pitches.html">Bảng giá khung giờ</a></li>
-                        <li><a href="tournaments.html">Tổ chức giải đấu C1</a></li>
-                        <li><a href="javascript:void(0)" onclick="scrollToPosBill()">Giỏ hàng trực tuyến</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="ad-footer-title">BỘ SƯU TẬP</div>
-                    <ul class="ad-footer-list">
-                        <li><a href="collection.html?cat=Lionel%20Messi&title=MESSI%20EDITION">Messi Edition</a></li>
-                        <li><a href="collection.html?cat=Áo%20đấu&title=MATCH%20KITS&view=rail">Match Kits 3D</a></li>
-                        <li><a href="collection.html?cat=promo&title=COLLABORATIONS%20ARCHIVE">Collaborations Archive</a></li>
-                        <li><a href="collection.html?cat=Phụ%20kiện&title=TURF%20CLASSIC">Turf Classic &amp; Speed</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="ad-footer-title">HỖ TRỢ KHÁCH HÀNG</div>
-                    <ul class="ad-footer-list">
-                        <li><a href="bookings.html">Tra cứu giờ trống</a></li>
-                        <li><a href="javascript:void(0)" onclick="handleMemberBannerClick()">Tài khoản hội viên</a></li>
-                        <li><a href="javascript:void(0)" onclick="jumpToCatalogFilter('promo')">Mã Voucher ưu đãi</a></li>
-                        <li><a href="javascript:void(0)" onclick="scrollToArchiveCarousel()">Đánh giá sản phẩm</a></li>
-                    </ul>
-                </div>
-                <div class="col-12 col-md-2">
-                    <div class="ad-footer-title">KẾT NỐI OPENPITCH</div>
-                    <div class="d-flex gap-3 fs-5 mt-2">
-                        <button type="button" class="btn btn-link text-white p-0" title="Hotline đặt sân: 0905 123 456"
-                            onclick="showToast('Hotline hỗ trợ openPitch: 0905 123 456 (04:00 - 23:00)', 'info')"><i class="bi bi-telephone-fill"></i></button>
-                        <button type="button" class="btn btn-link text-white p-0" title="Trang đặt lịch sân"
-                            onclick="window.location.href='bookings.html'"><i class="bi bi-calendar2-check-fill"></i></button>
-                        <button type="button" class="btn btn-link text-white p-0" title="Giải đấu openPitch"
-                            onclick="window.location.href='tournaments.html'"><i class="bi bi-trophy-fill"></i></button>
-                        <button type="button" class="btn btn-link text-white p-0" title="Chia sẻ cửa hàng"
-                            onclick="copyStoreLink()"><i class="bi bi-share-fill"></i></button>
-                    </div>
-                    <div class="small text-secondary mt-3" style="font-size: 0.72rem;">
-                        © 2026 openPitch Flagship Store.<br>Hệ thống Sân bóng &amp; Thể thao.
-                    </div>
+                <div class="small mt-3" style="font-size: 0.72rem;">
+                    © 2026 openPitch Cửa Hàng Thể Thao.<br>Hệ thống Sân bóng &amp; Thể thao.
                 </div>
             </div>
-        </footer>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        </div>
+    </footer>
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mode.js"></script>
+    <script src="assets/js/motion.js"></script>
     <script src="assets/js/saved-data.js"></script>
     <script src="assets/js/data.js"></script>
+    <script src="assets/js/drinks.js"></script>
     <script src="assets/js/app.js"></script>
+    <script src="assets/js/sales.js"></script>
     <script src="assets/js/shop-engine.js"></script>
-    <script>
-        let currentCat = 'all';
-        let currentPosSort = 'default';
-        let activeArchiveTab = 'all';
-
-        function syncStickyPositions() {
-            const topbar = document.getElementById('posTopbar');
-            const filterBar = document.getElementById('posStickyFilterBar');
-            const billCard = document.getElementById('posBillCard');
-            if (!topbar) return;
-            const h = topbar.offsetHeight;
-            if (filterBar) filterBar.style.top = (h + 8) + 'px';
-            if (billCard) billCard.style.top = (h + 12) + 'px';
-        }
-        window.addEventListener('resize', syncStickyPositions);
-
-        function openPromoVoucherModal() {
-            ensureShopModals();
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('promoModal')).show();
-        }
-
-        function copyStoreLink() {
-            const url = window.location.href;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url)
-                    .then(() => showToast('Đã copy đường link Cửa hàng openPitch!', 'success'))
-                    .catch(() => opPrompt({ title: 'Copy link cửa hàng', defaultValue: url, confirmText: 'Đóng' }));
-            } else {
-                opPrompt({ title: 'Copy link cửa hàng', defaultValue: url, confirmText: 'Đóng' });
-            }
-        }
-
-        function handleFlagshipImgFallback(imgEl, slotKey) {
-            if (!imgEl || !imgEl.parentNode) return;
-            const src = imgEl.getAttribute('src') || '';
-            if (!imgEl.dataset.triedJpg && src.endsWith('.png')) {
-                imgEl.dataset.triedJpg = '1';
-                imgEl.src = src.replace(/\.png$/, '.jpg');
-                return;
-            }
-            const db = getPitchData();
-            const prods = db.products || [];
-            const pickImg = (matcher, fallbackIdx) => {
-                const found = prods.find(p => matcher(p) && getProductImages(p).length > 0);
-                if (found) return getProductImages(found)[0];
-                const fb = prods[fallbackIdx] || prods.find(p => getProductImages(p).length > 0);
-                return fb ? getProductImages(fb)[0] : '';
-            };
-
-            let replacement = '';
-            if (slotKey === 'boots' || slotKey === 'cleats') replacement = pickImg(p => /giày|boot|tango|tất/i.test(p.name), 7);
-            else if (slotKey === 'jersey' || slotKey === 'spot2') replacement = pickImg(p => /áo|jersey|bib/i.test(p.name), 8);
-            else if (slotKey === 'ball' || slotKey === 'slides') replacement = pickImg(p => /băng|phụ kiện|tất|bib/i.test(p.name + formatProductCategories(p, ' ')), 6);
-            else replacement = pickImg(p => /áo|giày/i.test(p.name), 0);
-
-            if (replacement && imgEl.dataset.usedDbFallback !== '1') {
-                imgEl.dataset.usedDbFallback = '1';
-                imgEl.src = replacement;
-            } else {
-                imgEl.style.display = 'none';
-                if (!imgEl.parentNode.querySelector('.flagship-img-fallback') && !imgEl.classList.contains('ad-lifestyle-bg')) {
-                    const icon = slotKey === 'jersey' || slotKey === 'spot2' ? 'bi-tag' : 'bi-dribbble';
-                    const ph = document.createElement('div');
-                    ph.className = 'flagship-img-fallback';
-                    ph.innerHTML = `<i class="bi ${icon}"></i>`;
-                    imgEl.parentNode.appendChild(ph);
-                }
-            }
-        }
-
-        function setQuickNavActive(key) {
-            document.querySelectorAll('#flagshipQuickNav .ad-nav-link').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.nav === key);
-            });
-        }
-
-        function renderCategoryBar() {
-            const db = getPitchData();
-            const cats = db.categories || ['Nước uống', 'Đồ ăn', 'Phụ kiện'];
-            const bar = document.getElementById('categoryFilterBar');
-            let html = `
-                <button type="button" class="btn cat-chip ${currentCat === 'all' ? 'active' : ''}" onclick="filterCategory('all')">Tất cả</button>
-                <button type="button" class="btn cat-chip cat-chip-promo ${currentCat === 'promo' ? 'active' : ''}" onclick="filterCategory('promo')">
-                    <i class="bi bi-fire text-danger me-1"></i>${canManage('pos') ? 'Đang KM / Cần đẩy bán' : 'Đang khuyến mãi'}
-                </button>`;
-            if (wishlistIds.size > 0 || currentCat === 'wishlist') {
-                html += `
-                    <button type="button" class="btn cat-chip ${currentCat === 'wishlist' ? 'active' : ''}" onclick="filterCategory('wishlist')">
-                        <i class="bi bi-heart-fill text-danger me-1"></i>Yêu thích (${wishlistIds.size})
-                    </button>`;
-            }
-            cats.forEach(cat => {
-                const escaped = cat.replace(/'/g, "\\'");
-                html += `<button type="button" class="btn cat-chip ${currentCat === cat ? 'active' : ''}" onclick="filterCategory('${escaped}')">${escapeHtml(cat)}</button>`;
-            });
-            if (canManage('pos')) {
-                html += `<button type="button" class="btn cat-chip cat-chip-add" onclick="openCategoryModal()" title="Tạo thêm thanh danh mục mới"><i class="bi bi-plus-lg me-1"></i>Danh mục</button>`;
-            }
-            bar.innerHTML = html;
-        }
-
-        function filterCategory(cat) {
-            currentCat = cat;
-            setQuickNavActive(cat);
-            renderCategoryBar();
-            renderProducts();
-        }
-
-        function onPosSortChange(val) {
-            currentPosSort = val;
-            renderProducts();
-        }
-
-        function selectCardSize(prodId, size) {
-            cardSelectedSize[prodId] = size;
-            renderProducts();
-        }
-
-        function setPosViewMode(mode) {
-            posViewMode = mode === 'rail' ? 'rail' : 'grid';
-            document.getElementById('btnViewGrid')?.classList.toggle('active', posViewMode === 'grid');
-            document.getElementById('btnViewRail')?.classList.toggle('active', posViewMode === 'rail');
-            if (posViewMode === 'rail') setQuickNavActive('rail');
-            else setQuickNavActive(currentCat);
-            renderProducts();
-        }
-
-        function renderFoodExpiryBanner(db) {
-            const banner = document.getElementById('posFoodExpiryBanner');
-            if (!canManage('pos')) { banner.classList.add('d-none'); return; }
-            const summary = getInventoryAlertSummary(db);
-            if (summary.foodUrgentItems.length === 0) { banner.classList.add('d-none'); return; }
-            const itemsHtml = summary.foodUrgentItems.map(({ p, st }) =>
-                `<strong>${escapeHtml(p.name)}</strong> (HSD: ${formatDateVN(p.expiryDate)} — <span class="text-decoration-underline">${st.expiryStatusText}</span>)`
-            ).join(' • ');
-            banner.innerHTML = `
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-                    <div class="text-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i><strong>Thông báo đồ ăn sắp hết hạn (trước 1 ngày):</strong> ${itemsHtml}</div>
-                    <button type="button" class="btn btn-danger btn-sm px-3" onclick="openItemPromoModal('foodUrgent')"><i class="bi bi-tags-fill me-1"></i> Chọn món này để Khuyến mãi</button>
-                </div>`;
-            banner.classList.remove('d-none');
-        }
-
-        function resetPosFilters() {
-            currentCat = 'all';
-            currentPosSort = 'default';
-            const sortEl = document.getElementById('posSortSelect');
-            if (sortEl) sortEl.value = 'default';
-            const s1 = document.getElementById('posSearchInput');
-            const s2 = document.getElementById('flagshipSearchSync');
-            if (s1) s1.value = '';
-            if (s2) s2.value = '';
-            setQuickNavActive('all');
-            renderCategoryBar();
-            renderProducts();
-        }
-
-        function renderProducts() {
-            const db = getPitchData();
-            const grid = document.getElementById('productGrid');
-            const railSec = document.getElementById('wardrobeRailSection');
-            const keyword = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
-
-            syncSidebarAlertBadge();
-            renderFoodExpiryBanner(db);
-
-            let list = (db.products || []).filter(p => {
-                if (keyword && !p.name.toLowerCase().includes(keyword)) return false;
-                if (currentCat === 'all') return true;
-                if (currentCat === 'promo') return Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo;
-                if (currentCat === 'wishlist') return wishlistIds.has(p.id);
-                return productHasCategory(p, currentCat);
-            });
-
-            if (currentPosSort === 'price_asc') list.sort((a, b) => getEffectiveSellPrice(a) - getEffectiveSellPrice(b));
-            else if (currentPosSort === 'price_desc') list.sort((a, b) => getEffectiveSellPrice(b) - getEffectiveSellPrice(a));
-            else if (currentPosSort === 'rating') list.sort((a, b) => getProductRatingStats(b).avg - getProductRatingStats(a).avg);
-            else if (currentPosSort === 'discount') list.sort((a, b) => Number(b.discountPercent || 0) - Number(a.discountPercent || 0));
-
-            if (posViewMode === 'rail') {
-                grid.classList.add('d-none');
-                railSec.classList.remove('d-none');
-                renderWardrobeRail(list);
-                return;
-            }
-            stopWardrobePhysics();
-            railSec.classList.add('d-none');
-            grid.classList.remove('d-none');
-
-            if (list.length === 0) {
-                const isSearchOrWish = keyword.length > 0 || currentCat === 'wishlist';
-                grid.innerHTML = `
-                    <div class="col-12">
-                        <div class="card card-custom p-5 text-center text-muted">
-                            <i class="bi ${currentCat === 'wishlist' ? 'bi-heart' : 'bi-box2'} fs-2 mb-2 text-dark"></i>
-                            <div class="small mb-3">${
-                                keyword
-                                    ? `Không tìm thấy sản phẩm nào khớp từ khóa <strong>"${escapeHtml(keyword)}"</strong>.`
-                                    : currentCat === 'wishlist'
-                                        ? 'Danh sách sản phẩm yêu thích đang trống.'
-                                        : `Chưa có sản phẩm nào trong mục <strong>${escapeHtml(currentCat === 'all' ? 'này' : currentCat)}</strong>.`
-                            }</div>
-                            <div class="d-flex justify-content-center flex-wrap gap-2">
-                                ${isSearchOrWish ? `<button type="button" class="btn btn-outline-dark btn-sm px-3" onclick="resetPosFilters()">Xem lại tất cả sản phẩm</button>` : ''}
-                                ${canManage('pos') && currentCat !== 'wishlist' ? `<button type="button" class="btn btn-pitch btn-sm px-3" onclick="openProductFormModal('', '${currentCat !== 'all' && currentCat !== 'promo' ? currentCat.replace(/'/g, "\\'") : ''}')"><i class="bi bi-plus-lg me-1"></i> Thêm sản phẩm vào mục này</button>` : ''}
-                            </div>
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            grid.innerHTML = list.map(p => buildProductCardHtml(p)).join('');
-        }
-
-        function setArchiveTab(tab, btn) {
-            activeArchiveTab = tab;
-            document.querySelectorAll('#archiveFilterTabs .ad-dark-tab').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            renderArchiveCarousel();
-        }
-
-        function scrollArchiveCarousel(delta) {
-            document.getElementById('archiveCarouselTrack')?.scrollBy({ left: delta, behavior: 'smooth' });
-        }
-
-        function renderArchiveCarousel() {
-            const track = document.getElementById('archiveCarouselTrack');
-            if (!track) return;
-            const db = getPitchData();
-            let list = [...(db.products || [])];
-            if (activeArchiveTab === 'promo') list = list.filter(p => Number(p.discountPercent || 0) > 0 || getProductStatus(p).needsPromo);
-            else if (activeArchiveTab === 'gear') list = list.filter(p => !productHasCategory(p, 'Nước uống') && !productHasCategory(p, 'Đồ ăn'));
-            else if (activeArchiveTab === 'canteen') list = list.filter(p => productHasCategory(p, 'Nước uống') || productHasCategory(p, 'Đồ ăn'));
-
-            if (list.length === 0) {
-                track.innerHTML = `<div class="text-secondary small py-4 px-2">Chưa có sản phẩm nào trong nhóm này.</div>`;
-                return;
-            }
-
-            track.innerHTML = list.map(p => {
-                const imgs = getProductImages(p);
-                const cover = imgs[0] || '';
-                const hasDisc = Number(p.discountPercent || 0) > 0;
-                const effPrice = getEffectiveSellPrice(p);
-                const sellable = getSellableStock(p);
-                const expired = getExpiredStock(p);
-                const wished = wishlistIds.has(p.id);
-                const defaultSize = cardSelectedSize[p.id] || (Array.isArray(p.sizes) && p.sizes[0]) || '';
-                const detailUrl = getProductDetailUrl(p.id);
-
-                return `
-                    <div class="ad-carousel-card" onclick="window.location.href='${detailUrl}'">
-                        <div class="ad-carousel-img-box">
-                            ${cover
-                                ? `<img src="${cover}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="handleProductImgError(this, '${p.icon || 'bi-box-seam'}', false)">`
-                                : `<div class="product-img-fallback"><i class="bi ${p.icon || 'bi-box-seam'}"></i></div>`
-                            }
-                            <button type="button" class="ad-wish-btn ${wished ? 'is-wished' : ''}" title="Yêu thích" onclick="toggleWishlist('${p.id}', event)">
-                                <i class="bi ${wished ? 'bi-heart-fill' : 'bi-heart'}"></i>
-                            </button>
-                        </div>
-                        <div class="ad-carousel-body">
-                            ${hasDisc
-                                ? `<div class="ad-c-price-sale">${formatVND(effPrice)}</div>
-                                   <div class="ad-c-orig"><del>${formatVND(p.sellPrice)}</del> Giá gốc <span class="text-danger fw-bold">-${p.discountPercent}%</span></div>`
-                                : `<div class="ad-c-price-reg">${formatVND(p.sellPrice)}</div>`
-                            }
-                            <div class="ad-c-name">${escapeHtml(p.name)}</div>
-                            <div class="ad-c-cat mb-2">${escapeHtml(formatProductCategories(p))} • Còn: ${sellable}${expired > 0 && canManage('pos') ? ` (${expired} hết hạn)` : ''}</div>
-                            <button type="button" class="btn btn-outline-light btn-sm w-100 mt-auto py-1" style="font-size: 0.72rem; letter-spacing: 0.06em;"
-                                ${sellable <= 0 ? 'disabled' : ''}
-                                onclick="event.stopPropagation(); addToCart('${p.id}', '${defaultSize.replace(/'/g, "\\'")}')">
-                                ${sellable <= 0 ? 'TẠM HẾT HÀNG' : '+ THÊM VÀO GIỎ'}
-                            </button>
-                        </div>
-                    </div>`;
-            }).join('');
-        }
-
-        function syncFlagshipSearch(val) {
-            const mainSearch = document.getElementById('posSearchInput');
-            if (mainSearch) mainSearch.value = val;
-            renderProducts();
-            if (val.trim().length > 0) {
-                document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        function onMainSearchInput(val) {
-            const headerSearch = document.getElementById('flagshipSearchSync');
-            if (headerSearch && headerSearch.value !== val) headerSearch.value = val;
-            renderProducts();
-        }
-
-        function jumpToCatalogFilter(cat) {
-            setPosViewMode('grid');
-            const cats = getPitchData().categories || [];
-            const matchedCat = cat === 'all' || cat === 'promo'
-                ? cat
-                : (cats.find(c => c.toLowerCase() === cat.toLowerCase()) || 'all');
-            filterCategory(matchedCat);
-            document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function jumpToWardrobe3D() {
-            currentCat = 'all';
-            renderCategoryBar();
-            setPosViewMode('rail');
-            document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function scrollToArchiveCarousel() {
-            document.getElementById('archiveCarouselSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function scrollToPosBill() {
-            document.getElementById('posBillCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function handleHeaderUserClick() {
-            const u = getCurrentUser();
-            if (!u) openQuickLoginModal('Đăng nhập để đặt mua hàng và nhận ưu đãi hội viên');
-            else showToast(`Đang đăng nhập: ${u.fullName} (${getRoleLabel(u.roleCode)})`, 'info');
-        }
-
-        function handleMemberBannerClick() {
-            const u = getCurrentUser();
-            if (u) {
-                showToast(`Bạn đã là hội viên openPitch (${u.fullName})! Chọn Voucher trong giỏ hàng để giảm 10%.`, 'success');
-                scrollToPosBill();
-            } else {
-                openQuickLoginModal('Đăng ký hội viên miễn phí để nhận ưu đãi 10% đơn hàng đầu tiên');
-            }
-        }
-
-        function filterWishlistQuick() {
-            if (wishlistIds.size === 0) {
-                showToast('Bạn chưa lưu sản phẩm yêu thích nào. Bấm biểu tượng trái tim trên sản phẩm để lưu!', 'info');
-                return;
-            }
-            setPosViewMode('grid');
-            filterCategory('wishlist');
-            document.getElementById('shopCatalogSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast(`Đang hiển thị ${wishlistIds.size} sản phẩm trong danh sách yêu thích.`, 'info');
-        }
-
-        (function startArchiveCountdown() {
-            let totalSec = 1 * 3600 + 56 * 60 + 2;
-            const updateTimer = () => {
-                const el = document.getElementById('archiveCountdownText');
-                if (!el) return;
-                const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-                const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-                const s = String(totalSec % 60).padStart(2, '0');
-                el.innerText = `KẾT THÚC TRONG ${h} : ${m} : ${s}`;
-                totalSec = totalSec > 0 ? totalSec - 1 : 7200;
-            };
-            updateTimer();
-            setInterval(updateTimer, 1000);
-        })();
-
-        function applyPosRoleUI() {
-            document.getElementById('posAdminActions').classList.toggle('d-none', !canManage('pos'));
-            syncCartPanelRoleUI();
-            renderCategoryBar();
-            renderCustomerAndVoucherOptions();
-            renderArchiveCarousel();
-            renderProducts();
-            renderCart();
-            updateNavBadges(false);
-            syncStickyPositions();
-        }
-
-        window.onShopDataChanged = () => { renderCategoryBar(); renderArchiveCarousel(); renderProducts(); };
-        window.onAuthStateChanged = applyPosRoleUI;
-
-        // Xử lý lại các ảnh đã lỗi từ trước khi hàm handleFlagshipImgFallback ở trên được nạp
-        (window.__pendingImgFallbacks || []).forEach(function (item) { handleFlagshipImgFallback(item[0], item[1]); });
-        window.__pendingImgFallbacks = [];
-
-        ensureShopModals();
-        applyPosRoleUI();
-
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('openPromo') === 'food') openItemPromoModal('foodUrgent');
-    </script>
+    <script src="assets/js/pages/catalog.js"></script>
+    <script src="assets/pos/app.js"></script>
 </body>
-
 </html>

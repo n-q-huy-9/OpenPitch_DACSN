@@ -68,11 +68,17 @@ function renderStarsHtml(rating, extraClass = "") {
     return html;
 }
 
-// Kiểm tra sản phẩm đã từng được mua online trên web hay chưa
-function hasOnlinePurchase(db, productId) {
-    return (db.posOrders || []).some(order =>
-        order.channel === "online" &&
-        (order.items || []).some(it => it.productId === productId)
+// Mỗi mặt hàng được đánh giá một lần trên mỗi đơn của người mua.
+// Đơn cũ chưa có buyerId chỉ đối chiếu khi có cả họ tên và số điện thoại.
+function findReviewOrder(db, prod, orderId = "", includeReviewed = false) {
+    const user = getCurrentUser();
+    if (!user || !prod) return null;
+    return [...(db.webOrders || []),...(db.posOrders || [])].find(order =>
+        order.channel === "online" && order.receipt?.status==='received' && ['shipping','done'].includes(order.status||'done') && (!orderId || order.id === orderId) &&
+        (order.buyerId != null ? order.buyerId === user.id :
+            user.phone && order.customer === `${user.fullName} (${user.phone})`) &&
+        (order.items || []).some(item => item.productId === prod.id) &&
+        (includeReviewed || !(prod.reviews || []).some(review => review.orderId === order.id))
     );
 }
 
@@ -238,10 +244,10 @@ function getExpiredStock(p) {
 }
 
 // Nhập thêm 1 lô mới (không ghi đè HSD của các lô cũ)
-function addStockLot(p, { qty, expiryDate = "", costPrice = 0, supplierId = "", importDate = null, lotId = null }) {
+function addStockLot(p, { qty, expiryDate = "", costPrice = 0, supplierId = "", importDate = null, lotId = null, size = "" }) {
     ensureProductLots(p);
     const lot = {
-        lotId: lotId || genId("LOT"),
+        lotId: lotId || genId("LOT"), size,
         qty: Math.max(0, Math.floor(Number(qty) || 0)),
         expiryDate: expiryDate || "",
         costPrice: Number(costPrice) || 0,
@@ -257,7 +263,10 @@ function addStockLot(p, { qty, expiryDate = "", costPrice = 0, supplierId = "", 
 function consumeStockFEFO(p, qty, opts = {}) {
     const need0 = Math.floor(Number(qty) || 0);
     ensureProductLots(p);
-    const pool = sortLotsFEFO(p.lots).filter(l => Number(l.qty) > 0 && (opts.includeExpired || !isLotExpired(l)));
+    const pool = sortLotsFEFO(p.lots).filter(l => Number(l.qty) > 0 && (opts.includeExpired || !isLotExpired(l))
+        && (opts.size === undefined || !l.size || l.size === opts.size));
+    // Với lô có cỡ, chỉ dùng phần chưa chia cỡ sau khi hết phần đúng cỡ.
+    if (opts.size) pool.sort((a,b) => Number(!!b.size) - Number(!!a.size));
     const available = pool.reduce((s, l) => s + Number(l.qty), 0);
     if (need0 <= 0) return { ok: false, reason: "qty", available, consumed: [], cost: 0, avgCost: 0 };
     if (available < need0) return { ok: false, reason: "insufficient", available, consumed: [], cost: 0, avgCost: 0 };
@@ -269,7 +278,7 @@ function consumeStockFEFO(p, qty, opts = {}) {
         const take = Math.min(Number(lot.qty), need);
         lot.qty = Number(lot.qty) - take;
         need -= take;
-        consumed.push({ lotId: lot.lotId, qty: take, expiryDate: lot.expiryDate || "", costPrice: Number(lot.costPrice) || 0 });
+        consumed.push({ ...lot, qty: take, expiryDate: lot.expiryDate || "", costPrice: Number(lot.costPrice) || 0 });
     }
     syncProductFromLots(p);
     const cost = consumed.reduce((s, c) => s + c.qty * c.costPrice, 0);
@@ -337,7 +346,8 @@ function formatProductCategories(product, sep = " • ") {
 function getProductStatus(product) {
     const stock = Number(product.stock || 0);
     const isFood = productHasCategory(product, "Đồ ăn");
-    const isLowStock = stock <= Number(product.minStock || 0);
+    const sellableStock = getSellableStock(product);
+    const isLowStock = sellableStock <= Number(product.minStock || 0);
     const expiryThreshold = isFood ? 1 : 15;
 
     // Xét HSD theo từng lô (FEFO): lô gần hết hạn nhất quyết định cảnh báo
@@ -388,9 +398,9 @@ function getProductStatus(product) {
         expiryStatusText,
         expiredQty,
         nearExpiryQty,
-        sellableStock: getSellableStock(product),
+        sellableStock,
         nearestLot,
-        needsPromo: isNearExpiry || isSlowMoving || isExpired
+        needsPromo: isNearExpiry || isSlowMoving || isExpired || !!product.previousSeason
     };
 }
 
@@ -415,10 +425,26 @@ function getInventoryAlertSummary(db) {
     };
 }
 
-function getEffectiveSellPrice(product) {
-    const base = Number(product.sellPrice || 0);
-    const disc = Math.min(100, Math.max(0, Number(product.discountPercent || 0)));
-    return Math.round(base * (1 - disc / 100));
+// Giá chung của sản phẩm được giữ để đọc dữ liệu cũ. Cỡ có mức riêng có thể giảm 0%.
+function discountFor(product, size) {
+    const value = (size && product.sizeDiscounts && Object.prototype.hasOwnProperty.call(product.sizeDiscounts,size))
+        ? product.sizeDiscounts[size] : product.discountPercent;
+    return Math.min(100, Math.max(0, Number(value) || 0));
+}
+function productRates(p) {
+    return p.sizes?.length ? p.sizes.map(s=>discountFor(p,s)) : [discountFor(p)];
+}
+function bestDiscount(p) { return Math.max(...productRates(p)); }
+function discountText(p) {
+    const rates=productRates(p);
+    return (Math.min(...rates)===Math.max(...rates)?'−':'Đến −')+Math.max(...rates)+'%';
+}
+function productPriceText(p) {
+    const prices=p.sizes?.length?p.sizes.map(s=>getEffectiveSellPrice(p,s)):[getEffectiveSellPrice(p)];
+    return (Math.max(...prices)>Math.min(...prices)?'Từ ':'')+formatVND(Math.min(...prices));
+}
+function getEffectiveSellPrice(product, size) {
+    return Math.round(Number(product.sellPrice || 0) * (1 - discountFor(product,size) / 100));
 }
 
 function getSupplierName(db, supplierId) {
@@ -584,11 +610,11 @@ function resolveActiveTenantId() {
         return getActiveTenantId();
     }
     try {
-        const sess = JSON.parse(localStorage.getItem("OPENPITCH_SESSION") || "null");
+        const sess = JSON.parse(opStore.getItem("OPENPITCH_SESSION") || "null");
         if (sess && sess.roleCode === "admin" && sess.tenantId) {
             return sess.tenantId;
         }
-        return localStorage.getItem("OPENPITCH_SELECTED_TENANT") || "main";
+        return opStore.getItem("OPENPITCH_SELECTED_TENANT") || "main";
     } catch (e) {
         return "main";
     }
@@ -610,9 +636,9 @@ function getActiveStoreNameSafe(tenantId) {
 function getLocalStorageUsageKB() {
     try {
         let totalBytes = 0;
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i) || "";
-            const v = localStorage.getItem(k) || "";
+        for (let i = 0; i < opStore.length; i++) {
+            const k = opStore.key(i) || "";
+            const v = opStore.getItem(k) || "";
             totalBytes += (k.length + v.length) * 2;
         }
         return Math.round(totalBytes / 1024);
@@ -632,7 +658,7 @@ function safeSetLocalStorage(key, value, options = {}) {
         const serialized = typeof value === "string" ? value : JSON.stringify(value);
         const itemSizeKB = Math.round(new Blob([serialized]).size / 1024);
 
-        localStorage.setItem(key, serialized);
+        opStore.setItem(key, serialized);
 
         const totalUsageKB = getLocalStorageUsageKB();
         if (!silent && (itemSizeKB > warnThresholdKB || totalUsageKB > warnThresholdKB)) {
@@ -740,8 +766,8 @@ function getPitchData(forceTenantId = null) {
         const verKey = isMain ? "OPENPITCH_DB_VERSION" : `OPENPITCH_DB_VERSION_${tenantId}`;
         try {
             const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-            const hasLocalDb = Boolean(localStorage.getItem(storageKey));
-            const savedVer = localStorage.getItem(verKey);
+            const hasLocalDb = Boolean(opStore.getItem(storageKey));
+            const savedVer = opStore.getItem(verKey);
             if (isLocal && hasLocalDb) {
                 // Trên VS Code Live Server: luôn ưu tiên dữ liệu bạn đang làm trong localStorage
                 needSync = false;
@@ -753,10 +779,11 @@ function getPitchData(forceTenantId = null) {
         if (needSync) {
             const cloned = JSON.parse(JSON.stringify(savedSnapshot));
             migrateDbLots(cloned);
+            if(isMain && !opStore.getItem(storageKey)) seedSizeExamples(cloned);
             window.__OPENPITCH_MEM_DBS[tenantId] = cloned;
             try {
-                localStorage.setItem(storageKey, JSON.stringify(cloned));
-                localStorage.setItem(verKey, window.OPENPITCH_SAVED_VERSION);
+                opStore.setItem(storageKey, JSON.stringify(cloned));
+                opStore.setItem(verKey, window.OPENPITCH_SAVED_VERSION);
             } catch (err) {
                 // Safari điện thoại đầy 5MB -> vẫn chạy mượt từ RAM
             }
@@ -765,7 +792,7 @@ function getPitchData(forceTenantId = null) {
     }
 
     let raw = null;
-    try { raw = localStorage.getItem(storageKey); } catch (e) {}
+    try { raw = opStore.getItem(storageKey); } catch (e) {}
 
     if (!raw) {
         let fresh;
@@ -777,6 +804,7 @@ function getPitchData(forceTenantId = null) {
             fresh = buildEmptyTenantData(getActiveStoreNameSafe(tenantId));
         }
         migrateDbLots(fresh);
+        if(isMain && savedSnapshot)seedSizeExamples(fresh);
         window.__OPENPITCH_MEM_DBS[tenantId] = fresh;
         safeSetLocalStorage(storageKey, fresh, { silent: true });
         return fresh;
@@ -887,19 +915,22 @@ function savePitchData(data, forceTenantId = null) {
     if (!window.__OPENPITCH_MEM_DBS) window.__OPENPITCH_MEM_DBS = {};
     window.__OPENPITCH_MEM_DBS[tenantId] = data;
 
-    return safeSetLocalStorage(storageKey, data, {
+    const saved = safeSetLocalStorage(storageKey, data, {
         warnThresholdKB: 4096,
         quotaMessage:
             "Bộ nhớ trình duyệt (localStorage ~5MB) đã đầy nên không thể lưu thêm dữ liệu/ảnh.\n" +
             "Hãy chuyển ảnh sang thư mục assets/img/... hoặc xóa bớt ảnh nặng rồi thử lại."
     });
+    if (!saved) delete window.__OPENPITCH_MEM_DBS[tenantId];
+    else window.dispatchEvent(new CustomEvent('openpitch:saved', {detail:tenantId}));
+    return saved;
 }
 
 // Đọc nhanh thống kê quy mô của 1 cửa hàng bất kỳ (hiển thị trong bảng quản lý của Chủ web)
 function getTenantQuickStats(tenantId) {
     const storageKey = getTenantStorageKey(tenantId);
     let raw = null;
-    try { raw = localStorage.getItem(storageKey); } catch (e) {}
+    try { raw = opStore.getItem(storageKey); } catch (e) {}
     if (!raw) {
         const snap = tenantId === "main"
             ? getPitchData("main")
@@ -927,7 +958,19 @@ function getTenantQuickStats(tenantId) {
     }
 }
 
+// Bảng giá mới chỉ áp dụng khi đặt mới hoặc đổi sân/ngày/giờ.
+function quotePitch(db, pitchId, startTime, endTime) {
+    const p = db.pitches.find(p => p.id === pitchId);
+    if (!p) return 0;
+    const start = timeToMinutes(startTime), end = timeToMinutes(endTime);
+    if (!(end > start)) return 0;
+    const peak = Math.max(0, Math.min(end, 21 * 60) - Math.max(start, 17 * 60));
+    return Math.round((peak * p.peakPrice + (end - start - peak) * p.normalPrice) / 60);
+}
+
 function getBookingPrice(db, booking) {
+    if (Number.isFinite(booking.pitchPrice)) return booking.pitchPrice;
+    // Lịch cũ đã chốt theo giá giờ bắt đầu. Giữ nguyên số tiền từng ghi nhận.
     const pitch = db.pitches.find(p => p.id === booking.pitchId);
     if (!pitch) return 0;
 
@@ -974,7 +1017,7 @@ function getPosOrderTotal(db, order) {
             : (prod ? Number(prod.sellPrice) : Number(it.unitPrice || 0));
         const finalPrice = it.unitPrice !== undefined
             ? Number(it.unitPrice)
-            : (prod ? getEffectiveSellPrice(prod) : origPrice);
+            : (prod ? getEffectiveSellPrice(prod,it.size) : origPrice);
         const costPrice = it.costPrice !== undefined
             ? Number(it.costPrice)
             : (prod ? Number(prod.costPrice) : 0);
@@ -983,7 +1026,7 @@ function getPosOrderTotal(db, order) {
         grossTotal += origPrice * qty;
         const subNet = finalPrice * qty;
         netItemsTotal += subNet;
-        cost += costPrice * qty;
+        cost += it.lineCost ?? (costPrice * qty);
 
         if (prod && (productHasCategory(prod, "Nước uống") || productHasCategory(prod, "Đồ ăn"))) rawFoodDrink += subNet;
         else rawAccessory += subNet;
@@ -1004,7 +1047,19 @@ function getPosOrderTotal(db, order) {
         accessory = Math.max(0, rawAccessory - accVoucher);
     }
 
-    return { grossTotal, productDiscount, voucherDiscount, totalDiscount, total, cost, foodDrink, accessory };
+    // Báo cáo mô phỏng điều chỉnh trên kỳ của đơn gốc, chỉ sau bước xác nhận hoàn tiền.
+    const settled=(order.returns||[]).filter(r=>r.status==='refunded');
+    const refund=settled.reduce((sum,r)=>sum+r.amount,0);
+    const returnedCost=settled.flatMap(r=>r.lines).reduce((sum,line)=>sum+(line.restock?line.cost:0),0);
+    const drinkRefund=settled.flatMap(r=>r.lines).reduce((sum,line)=>{
+        const p=db.products.find(x=>x.id===order.items[line.index].productId);
+        return sum+(p&&(productHasCategory(p,"Nước uống")||productHasCategory(p,"Đồ ăn"))?line.amount:0);
+    },0);
+    const net=Math.max(0,total-refund);
+    foodDrink=Math.min(net,Math.max(0,foodDrink-drinkRefund));
+    accessory=net-foodDrink;
+    return {grossTotal,productDiscount,voucherDiscount,totalDiscount,saleTotal:total,refund,returnedCost,
+        total:net,cost:Math.max(0,cost-returnedCost),foodDrink,accessory};
 }
 
 function getImportLogCost(db, log) {
@@ -1018,26 +1073,6 @@ function getImportLogCost(db, log) {
 
 function formatVND(amount) {
     return Number(amount || 0).toLocaleString("vi-VN") + "đ";
-}
-
-function resetDemoData() {
-    const tenantId = resolveActiveTenantId();
-    const isMain = tenantId === "main";
-    const msg = isMain
-        ? "Khôi phục lại dữ liệu mẫu gốc cho Hệ thống chính?"
-        : "Làm sạch toàn bộ dữ liệu cửa hàng này về trạng thái trống (0 dữ liệu)?";
-    const doReset = () => {
-        const fresh = isMain ? buildDefaultData() : buildEmptyTenantData(getActiveStoreNameSafe(tenantId));
-        savePitchData(fresh, tenantId);
-        location.reload();
-    };
-    if (typeof opConfirm === "function") {
-        opConfirm({ title: "Xác nhận đặt lại dữ liệu", message: msg, confirmText: "Xác nhận", danger: true }).then(ok => {
-            if (ok) doReset();
-        });
-    } else if (confirm(msg)) {
-        doReset();
-    }
 }
 
 // ==================== HELPER ĐƯỜNG DẪN SẢN PHẨM & GIỎ HÀNG ĐỒNG BỘ ====================
@@ -1071,7 +1106,7 @@ function getCartStorageKey(forceTenantId = null) {
 
 function loadSharedCart(forceTenantId = null) {
     try {
-        const raw = localStorage.getItem(getCartStorageKey(forceTenantId));
+        const raw = opStore.getItem(getCartStorageKey(forceTenantId));
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
@@ -1087,3 +1122,21 @@ function saveSharedCart(cartList, forceTenantId = null) {
 function getSharedCartCount(forceTenantId = null) {
     return loadSharedCart(forceTenantId).reduce((sum, it) => sum + Number(it.qty || 0), 0);
 }
+// Cơ cấu cỡ minh họa cho dữ liệu khởi tạo. Không áp lên kho đã lưu.
+function seedSizeExamples(db) {
+    const examples={
+        SP707:{38:1,39:2,40:20,41:4,42:3,43:2,44:1,45:1},
+        SP161:{40:1,41:2}, SP950:{40:2,42:1},
+        SP485:{S:2,M:5,L:4,XL:2,XXL:1}, SP581:{S:3,M:6,L:4,XL:3,XXL:1,XXXL:1},
+        SP547:{S:4,M:8,L:6,XL:4,XXL:2,XXXL:1}, SP765:{S:2,M:5,L:4,XL:3,XXL:1,XXXL:1}
+    };
+    for (const p of db.products||[]) {
+        const plan=examples[p.id], lot=p.lots?.[0];
+        if(!plan || p.lots?.length!==1 || lot.size || lot.lotId!=='LOT-OPEN-'+p.id ||
+           Object.keys(plan).some(size=>!p.sizes?.includes(size)) ||
+           Object.values(plan).reduce((a,b)=>a+b,0)!==Number(lot.qty)) continue;
+        p.lots=Object.entries(plan).map(([size,qty])=>({...lot,lotId:lot.lotId+'-'+size,size,qty}));
+        syncProductFromLots(p);
+    }
+}
+

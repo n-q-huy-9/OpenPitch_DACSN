@@ -1,575 +1,115 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>openPitch - Quản Lý Kinh Doanh Sân Bóng Đá Phong Trào</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Doanh thu - openPitch</title>
+    <meta name="description" content="Đặt sân bóng, mua đồ thể thao và quản lý cụm sân openPitch">
+    <link rel="icon" href="assets/img/ui/favicon.png">
+    <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem("openpitch_theme_v1") === "dark" ? "dark" : "light"; } catch (e) {}</script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="assets/css/sales.css">
 </head>
 <body>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar d-flex flex-column p-3">
-        <a href="index.html" class="d-flex align-items-center gap-2 text-white text-decoration-none px-2 py-3 mb-3 border-bottom border-secondary border-opacity-25">
-            <div class="bg-success p-2 d-flex align-items-center justify-content-center">
-                <i class="bi bi-dribbble fs-4 text-white"></i>
+    <header id="appBar" class="app-bar"><div class="shell"></div></header>
+    <section class="stage stage-money">
+        <div class="shell">
+            <div class="stage-row" data-in>
+                <h1>Doanh thu</h1>
+                <div class="actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnThisMonth" onclick="goToCurrentMonth()">Về tháng này</button>
+                    <div class="stepper glass">
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" onclick="shiftMonth(-1)" aria-label="Tháng trước"><i class="bi bi-chevron-left"></i></button>
+                        <strong id="monthLabel" aria-live="polite"></strong>
+                        <button type="button" class="btn btn-ghost btn-icon btn-sm" onclick="shiftMonth(1)" aria-label="Tháng sau"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                    <input type="hidden" id="dashboardMonthPicker">
+                </div>
             </div>
-            <div>
-                <h5 class="mb-0 fw-bold">openPitch</h5>
-                <small class="text-secondary" style="font-size: 0.75rem;">Quản lý sân bóng phong trào</small>
-            </div>
-        </a>
-
-        <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item"><a href="index.html" class="nav-link active"><i class="bi bi-bar-chart-line-fill"></i> Quản lý doanh thu</a></li>
-            <li class="nav-item"><a href="bookings.html" class="nav-link"><i class="bi bi-calendar2-week"></i> Quản lý lịch đặt sân</a></li>
-            <li class="nav-item"><a href="pitches.html" class="nav-link"><i class="bi bi-grid-1x2"></i> Quản lý sân bóng</a></li>
-            <li class="nav-item"><a href="pos-products.html" class="nav-link"><i class="bi bi-cup-straw"></i> Quản lý hàng hóa (POS)</a></li>
-            <li class="nav-item">
-                <a href="inventory.html" class="nav-link d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-box-seam me-2"></i> Quản lý kho hàng</span>
-                    <span class="badge bg-danger" id="sidebarAlertCount">0</span>
-                </a>
-            </li>
-            <li class="nav-item"><a href="tournaments.html" class="nav-link"><i class="bi bi-trophy"></i> Quản lý giải đấu</a></li>
-        </ul>
-
-        <div class="p-3 mt-auto mb-2" style="background: rgba(255,255,255,0.06);">
-            <div class="d-flex align-items-center gap-2 text-white">
-                <i class="bi bi-person-circle fs-4"></i>
-                <div class="small text-truncate">
-                    <div class="fw-semibold text-truncate" id="sidebarUserName">Chủ sân Quốc Huy</div>
-                    <span class="text-secondary" style="font-size: 0.75rem;" id="sidebarUserRole">Chủ sân</span>
+            <div class="money">
+                <div data-in>
+                    <div class="k">Tổng doanh thu</div>
+                    <div class="big h-num" id="kpiGrandTotal">0đ</div>
+                    <div class="k" id="kpiPendingNote"></div>
+                    <div class="split-bar" aria-hidden="true"><i id="splitPitch"></i><i id="splitFees" hidden></i><i id="splitSales"></i></div>
+                    <div class="k" id="feeKPI" hidden></div><div class="split-legend">
+                        <div><span class="k"><i class="dot c1"></i>Thuê sân</span><span class="v h-num" id="kpiPitchRev">0đ</span><span class="k" id="kpiPitchSub"></span></div>
+                        <div><span class="k"><i class="dot c2"></i>Bán hàng</span><span class="v h-num" id="kpiSalesRev">0đ</span><span class="k" id="kpiSalesSub"></span></div>
+                    </div>
+                </div>
+                <div class="daily glass" data-in>
+                    <div class="row-x between"><span class="k">Doanh thu từng ngày</span><span class="k" id="dailyPeak"></span></div>
+                    <div id="dailyChart"></div>
                 </div>
             </div>
         </div>
-        <button type="button" onclick="logoutSystem()" class="btn btn-outline-danger btn-sm w-100">
-            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
-        </button>
-    </aside>
+    </section>
+    <main class="shell lift">
+        <section class="stats" aria-label="Sổ quỹ">
+            <div data-in><i class="ico bi bi-arrow-down-left" aria-hidden="true"></i><div class="k">Tiền vào trong tháng</div><div class="v" id="cfMonthIn">0đ</div><div class="s">Tiền sân, tiền cọc và bán hàng</div></div>
+            <div data-in><i class="ico out bi bi-arrow-up-right" aria-hidden="true"></i><div class="k">Chi nhập kho</div><div class="v" id="cfMonthOut">0đ</div><div class="s" id="cfImportCount"></div></div>
+            <div data-in><i class="ico mid bi bi-calculator" aria-hidden="true"></i><div class="k">Còn lại trong tháng</div><div class="v" id="cfMonthNet">0đ</div><div class="s">Tiền vào trừ chi nhập kho</div></div>
+            <div data-in><i class="ico hot bi bi-safe2" aria-hidden="true"></i><div class="k">Quỹ hiện có</div><div class="v" id="cfAccumulated">0đ</div><div class="s">Gồm quỹ đầu kỳ <button type="button" class="link" onclick="editOpeningFund()" title="Sửa quỹ đầu kỳ"><span id="openingFundLabel">0đ</span> <i class="bi bi-pencil"></i></button></div></div>
+        </section>
+        <div id="dashboardFoodBanner" class="notice d-none"></div>
 
-    <!-- MAIN CONTENT -->
-    <div class="main-content">
-        <header class="topbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-4 sticky-top">
-            <div>
-                <h5 class="mb-0 fw-bold">Tổng quan Doanh thu, Lợi nhuận &amp; Sổ quỹ Dòng tiền</h5>
-                <small class="text-muted">Tự động cập nhật thời gian thực từ Lịch sân, POS, Khuyến mãi &amp; Kho hàng</small>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <input type="month" id="dashboardMonthPicker" class="form-control form-control-sm fw-semibold" style="width: 155px;" onchange="renderDashboard()">
-                <button type="button" class="btn btn-outline-dark btn-sm" onclick="goToCurrentMonth()" title="Về tháng hiện tại">Tháng này</button>
-                <a href="bookings.html" class="btn btn-pitch btn-sm px-3 py-2">
-                    <i class="bi bi-plus-lg me-1"></i> Đặt sân mới
-                </a>
-            </div>
-        </header>
+            <section class="panel panel-pad stack mb-3" id="salesBreakdown">
+                <div class="row-x between wrap"><h2 class="m-0">Kết quả bán hàng</h2><button class="btn btn-line btn-sm" id="exportSales"><i class="bi bi-download"></i>Xuất CSV</button></div>
+                <div class="sale-math" id="salesNumbers"></div>
+                <div class="small muted" id="salesNote"></div>
+                <div class="row-x wrap" id="salesLinks"></div>
+            </section>
+        <div class="bento">
+            <section class="panel" data-in>
+                <div class="panel-head"><h2>Theo thứ trong tuần</h2></div>
+                <div class="chart-box"><canvas id="revenueChart" role="img" aria-label="Biểu đồ cột doanh thu thuê sân và bán hàng theo thứ"></canvas></div>
+            </section>
+            <section class="panel" data-in>
+                <div class="panel-head"><h2>Nguồn thu</h2></div>
+                <div class="source">
+                    <div class="donut"><canvas id="sourceChart" role="img" aria-label="Biểu đồ tỷ trọng nguồn thu"></canvas></div>
+                    <ul id="sourceSummaryText"></ul>
+                </div>
+            </section>
+            <section class="panel profit" data-in aria-label="Lợi nhuận">
+                <div><span class="k">Lãi gộp hàng hóa</span><strong class="h-num" id="kpiGrossProfit">0đ</strong></div>
+                <div><span class="k">Đã giảm khuyến mãi</span><strong class="h-num" id="kpiPromoDiscount">0đ</strong></div>
+                <div><span class="k">Hàng hủy</span><strong class="h-num" id="kpiWaste">0đ</strong></div>
+            </section>
+            <section class="panel wide" data-in>
+                <div class="panel-head"><h2>Giao dịch trong tháng</h2><span class="small muted" id="txCount" aria-live="polite"></span>
+                    <div class="table-filters">
+                        <div class="search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" class="form-control form-control-sm" id="txSearch" aria-label="Tìm giao dịch" placeholder="Khách, sân, mã đơn" oninput="renderTransactions()"></div>
+                        <select id="txStatus" class="form-select form-select-sm" aria-label="Trạng thái thu tiền" onchange="renderTransactions()"><option value="">Mọi giao dịch</option><option value="pending">Chưa thu đủ</option><option value="paid">Đã thu</option></select>
+                    </div>
+                </div>
+                <div class="table-scroll scroll-y tx-scroll" tabindex="0" role="region" aria-label="Danh sách giao dịch">
+                    <table class="t t-cards">
+                        <thead><tr><th>Ngày</th><th>Khách</th><th class="end">Tiền sân</th><th class="end">Tiền hàng</th><th class="end">Tổng</th><th class="end">Trạng thái</th></tr></thead>
+                        <tbody id="recentTxBody"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel" data-in>
+                <div class="panel-head"><div><h2>Kho cần xử lý</h2><div class="small muted" id="kpiLowStockSub"></div></div><a class="btn btn-soft btn-sm" href="inventory.html">Mở kho</a></div>
+                <div class="list scroll-y tx-scroll" id="lowStockList"></div>
+            </section>
+        </div>
+    </main>
 
-        <main class="p-4">
-            <!-- BANNER THÔNG BÁO MÓN ĂN HẾT HẠN TRƯỚC 1 NGÀY -->
-            <div id="dashboardFoodBanner" class="food-alert-banner p-3 mb-3 d-none"></div>
-
-            <!-- HÀNG 1: 4 THẺ KPI -->
-            <div class="row g-3 mb-3">
-                <div class="col-md-3">
-                    <div class="card card-custom p-3 h-100">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Tổng doanh thu tháng</p>
-                                <h4 class="fw-bold mb-1 text-success" id="kpiGrandTotal">0đ</h4>
-                                <small class="text-primary fw-semibold d-block" id="kpiGrossProfit">Lợi nhuận gộp: 0đ</small>
-                                <small class="text-muted" id="kpiPendingNote">Chờ thu: 0đ</small>
-                            </div>
-                            <div class="icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-cash-stack"></i></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card card-custom p-3 h-100">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Doanh thu cho thuê sân</p>
-                                <h4 class="fw-bold mb-1" id="kpiPitchRev">0đ</h4>
-                                <small class="text-muted" id="kpiPitchSub">0 ca đã thu • 0%</small>
-                            </div>
-                            <div class="icon-box bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar-check"></i></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card card-custom p-3 h-100">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Doanh thu bán hàng (POS)</p>
-                                <h4 class="fw-bold mb-1" id="kpiSalesRev">0đ</h4>
-                                <small class="text-muted d-block" id="kpiSalesSub">Chiếm 0% tổng thu</small>
-                                <small class="text-danger" id="kpiPromoDiscount">Đã giảm KM: -0đ</small>
-                            </div>
-                            <div class="icon-box bg-info bg-opacity-10 text-info"><i class="bi bi-cup-straw"></i></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="card card-custom p-3 h-100 border-start border-danger border-4">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing: 0.04em; font-size: 0.72rem;">Cảnh báo tồn kho &amp; HSD</p>
-                                <h4 class="fw-bold mb-1 text-danger" id="kpiLowStock">00 cảnh báo</h4>
-                                <small class="text-muted" id="kpiLowStockSub">Sắp hết • Cận HSD • Tồn lâu</small>
-                            </div>
-                            <div class="icon-box bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- HÀNG 1.5: SỔ QUỸ & DÒNG TIỀN THỰC TẾ -->
-            <div class="card card-custom p-3 mb-4 border-start border-dark border-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h6 class="fw-bold mb-0 text-dark text-uppercase" style="letter-spacing: 0.04em;">
-                        <i class="bi bi-wallet2 me-1"></i> Sổ quỹ &amp; Dòng tiền thực tế (<span id="cashFlowMonthLabel">Tháng này</span>)
-                    </h6>
-                    <button type="button" class="btn btn-outline-dark btn-sm py-1 px-2" style="font-size: 0.76rem;" onclick="editOpeningFund()">
-                        <i class="bi bi-pencil me-1"></i> Quỹ đầu kỳ: <strong id="openingFundLabel">0đ</strong>
-                    </button>
-                </div>
-                <div class="row g-3 text-center text-md-start">
-                    <div class="col-md-3 border-end">
-                        <div class="text-muted small">Tổng thu tháng này</div>
-                        <div class="fs-5 fw-bold text-success" id="cfMonthIn">0đ</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">Sân đã thu + tiền cọc + Bán POS</div>
-                    </div>
-                    <div class="col-md-3 border-end">
-                        <div class="text-muted small">Tổng chi nhập kho tháng này</div>
-                        <div class="fs-5 fw-bold text-danger" id="cfMonthOut">-0đ</div>
-                        <div class="text-muted" style="font-size: 0.72rem;" id="cfImportCount">0 phiếu nhập hàng</div>
-                    </div>
-                    <div class="col-md-3 border-end">
-                        <div class="text-muted small">Dòng tiền ròng tháng (Thu − Chi)</div>
-                        <div class="fs-5 fw-bold" id="cfMonthNet">0đ</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">Tiền mặt dư/âm trong tháng</div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-muted small">Tổng quỹ tích lũy hiện có</div>
-                        <div class="fs-5 fw-bold text-dark" id="cfAccumulated">0đ</div>
-                        <div class="text-muted" style="font-size: 0.72rem;">Quỹ đầu kỳ + Tổng (Thu − Chi) tất cả</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- HÀNG 2: BIỂU ĐỒ ĐỘNG -->
-            <div class="row g-3 mb-4">
-                <div class="col-lg-8">
-                    <div class="card card-custom p-4 h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0">Biểu đồ Doanh thu Thuê sân &amp; Bán hàng (Theo thứ trong tuần)</h6>
-                            <span class="badge bg-light text-dark border">Đơn vị: VNĐ</span>
-                        </div>
-                        <canvas id="revenueChart" height="115"></canvas>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="card card-custom p-4 h-100">
-                        <h6 class="fw-bold mb-3">Tỷ trọng nguồn thu thực tế</h6>
-                        <canvas id="sourceChart" height="200"></canvas>
-                        <div class="mt-3 small text-muted text-center" id="sourceSummaryText"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- HÀNG 3: GIAO DỊCH & CẢNH BÁO KHO 3 CẤP ĐỘ -->
-            <div class="row g-3">
-                <div class="col-lg-7">
-                    <div class="card card-custom p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0">Giao dịch thanh toán trong tháng</h6>
-                            <a href="bookings.html" class="small text-dark text-decoration-underline fw-semibold">Xem lịch sân &rarr;</a>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0 small">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Mã HĐ</th>
-                                        <th>Khách hàng / Sân</th>
-                                        <th>Tiền sân</th>
-                                        <th>Tiền nước/PK</th>
-                                        <th>Tổng cộng</th>
-                                        <th>Trạng thái</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="recentTxBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-5">
-                    <div class="card card-custom p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0 text-danger"><i class="bi bi-bell-fill me-1"></i> Cảnh báo Kho (Hết hàng / Cận HSD / Tồn lâu)</h6>
-                            <a href="inventory.html" class="btn btn-outline-danger btn-sm">Xử lý kho</a>
-                        </div>
-                        <ul class="list-group list-group-flush small" id="lowStockList"></ul>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/mode.js"></script>
+    <script src="assets/js/motion.js"></script>
+    <script src="assets/vendor/chartjs/chart.umd.js"></script>
     <script src="assets/js/saved-data.js"></script>
     <script src="assets/js/data.js"></script>
+    <script src="assets/js/drinks.js"></script>
     <script src="assets/js/app.js"></script>
-    <script>
-        let barChartInstance = null;
-        let doughnutChartInstance = null;
-
-        const monthPicker = document.getElementById('dashboardMonthPicker');
-        monthPicker.value = getCurrentMonthISO();
-
-        function goToCurrentMonth() {
-            monthPicker.value = getCurrentMonthISO();
-            renderDashboard();
-        }
-
-        function formatCompactVND(val) {
-            const num = Number(val) || 0;
-            if (Math.abs(num) >= 1000000) return (num / 1000000).toFixed(num % 1000000 === 0 ? 0 : 1) + 'tr';
-            if (Math.abs(num) >= 1000) return Math.round(num / 1000) + 'k';
-            return String(num);
-        }
-
-        function editOpeningFund() {
-            const db = getPitchData();
-            opPrompt({
-                title: "Cập nhật Quỹ tiền mặt đầu kỳ",
-                message: "Nhập số dư quỹ tiền mặt đầu kỳ trước khi dùng phần mềm (VNĐ):",
-                defaultValue: db.openingCashFund || 0,
-                inputType: "number",
-                min: 0,
-                confirmText: "Lưu số dư"
-            }).then(val => {
-                if (val !== null && val !== '' && !isNaN(val) && Number(val) >= 0) {
-                    db.openingCashFund = Number(val);
-                    savePitchData(db);
-                    renderDashboard();
-                    showToast("Đã cập nhật số dư quỹ đầu kỳ!", "success");
-                }
-            });
-        }
-
-        function renderDashboard() {
-            const db = getPitchData();
-            const selectedMonth = monthPicker.value || getCurrentMonthISO();
-            const [y, m] = selectedMonth.split('-');
-            document.getElementById('cashFlowMonthLabel').innerText = `Tháng ${m}/${y}`;
-            document.getElementById('openingFundLabel').innerText = formatVND(db.openingCashFund || 0);
-
-            const monthBookings = db.bookings.filter(b => (b.date || getTodayISO()).startsWith(selectedMonth));
-            const monthPosOrders = db.posOrders.filter(o => (o.date || getTodayISO()).startsWith(selectedMonth));
-            const monthImports = (db.inventoryLogs || []).filter(l => l.type === 'IMPORT' && (l.date || getTodayISO()).startsWith(selectedMonth));
-
-            let pitchPaidRev = 0;
-            let pitchUnpaidRev = 0;
-            let pitchDepositRev = 0;
-            let paidBookingCount = 0;
-            const pitchByDay = [0, 0, 0, 0, 0, 0, 0];
-            const salesByDay = [0, 0, 0, 0, 0, 0, 0];
-
-            monthBookings.forEach(b => {
-                const price = getBookingPrice(db, b);
-                const dIdx = b.date ? getDayIndexFromISO(b.date) : (b.dayIndex ?? getTodayDayIndex());
-                if (b.paid) {
-                    pitchPaidRev += price;
-                    paidBookingCount++;
-                    pitchByDay[dIdx] += price;
-                } else {
-                    const dep = Math.min(price, Math.max(0, Number(b.deposit) || 0));
-                    pitchDepositRev += dep;
-                    pitchUnpaidRev += price - dep;
-                }
-            });
-
-            let salesTotalRev = 0;
-            let salesCOGS = 0;
-            let totalPromoDiscount = 0;
-            let foodDrinkRev = 0;
-            let accessoryRev = 0;
-
-            monthPosOrders.forEach(order => {
-                const calc = getPosOrderTotal(db, order);
-                const dIdx = order.date ? getDayIndexFromISO(order.date) : (order.dayIndex ?? getTodayDayIndex());
-                salesTotalRev += calc.total;
-                salesCOGS += calc.cost;
-                totalPromoDiscount += calc.totalDiscount;
-                foodDrinkRev += calc.foodDrink;
-                accessoryRev += calc.accessory;
-                salesByDay[dIdx] += calc.total;
-            });
-
-            const grandTotal = pitchPaidRev + salesTotalRev;
-            const grossProfit = grandTotal - salesCOGS;
-
-            const pitchPct = grandTotal > 0 ? ((pitchPaidRev / grandTotal) * 100).toFixed(1) : '0.0';
-            const salesPct = grandTotal > 0 ? ((salesTotalRev / grandTotal) * 100).toFixed(1) : '0.0';
-            const foodDrinkPct = grandTotal > 0 ? ((foodDrinkRev / grandTotal) * 100).toFixed(1) : '0.0';
-            const accPct = grandTotal > 0 ? (Math.max(0, 100 - Number(pitchPct) - Number(foodDrinkPct))).toFixed(1) : '0.0';
-
-            let monthImportCost = 0;
-            monthImports.forEach(log => monthImportCost += getImportLogCost(db, log));
-            const monthCashIn = grandTotal + pitchDepositRev;
-            const monthNetCashFlow = monthCashIn - monthImportCost;
-
-            let monthWaste = 0;
-            (db.inventoryLogs || []).forEach(l => {
-                if (l.type === 'EXPORT' && l.reason === 'waste' && (l.date || '').startsWith(selectedMonth)) {
-                    monthWaste += Number(l.qty || 0) * Number(l.costPrice || 0);
-                }
-            });
-
-            let allTimeIn = 0;
-            db.bookings.forEach(b => { allTimeIn += getBookingCollected(db, b); });
-            db.posOrders.forEach(o => { allTimeIn += getPosOrderTotal(db, o).total; });
-
-            let allTimeOut = 0;
-            (db.inventoryLogs || []).forEach(l => { allTimeOut += getImportLogCost(db, l); });
-
-            const accumulatedFund = Number(db.openingCashFund || 0) + allTimeIn - allTimeOut;
-
-            document.getElementById('cfMonthIn').innerText = formatVND(monthCashIn);
-            document.getElementById('cfMonthOut').innerText = `-${formatVND(monthImportCost)}`;
-            document.getElementById('cfImportCount').innerText = `${monthImports.length} phiếu nhập kho`;
-
-            const cfNetEl = document.getElementById('cfMonthNet');
-            cfNetEl.innerText = (monthNetCashFlow >= 0 ? '+' : '') + formatVND(monthNetCashFlow);
-            cfNetEl.className = `fs-5 fw-bold ${monthNetCashFlow >= 0 ? 'text-success' : 'text-danger'}`;
-
-            const cfAccEl = document.getElementById('cfAccumulated');
-            cfAccEl.innerText = formatVND(accumulatedFund);
-            cfAccEl.className = `fs-5 fw-bold ${accumulatedFund >= 0 ? 'text-dark' : 'text-danger'}`;
-
-            document.getElementById('kpiGrandTotal').innerText = formatVND(grandTotal);
-            document.getElementById('kpiGrossProfit').innerText = `Lợi nhuận gộp: ${formatVND(grossProfit)}`;
-            document.getElementById('kpiPendingNote').innerText =
-                (pitchUnpaidRev > 0
-                    ? `Chưa thu (đang đá/đặt): ${formatVND(pitchUnpaidRev)}${pitchDepositRev > 0 ? ` (đã cọc ${formatVND(pitchDepositRev)})` : ''}`
-                    : `Đã thu đủ 100% ca sân tháng này`) +
-                (monthWaste > 0 ? ` • Hao hụt hàng hủy: -${formatVND(monthWaste)}` : '');
-
-            document.getElementById('kpiPitchRev').innerText = formatVND(pitchPaidRev);
-            document.getElementById('kpiPitchSub').innerText = `${paidBookingCount}/${monthBookings.length} ca đã thu • Chiếm ${pitchPct}%`;
-
-            document.getElementById('kpiSalesRev').innerText = formatVND(salesTotalRev);
-            document.getElementById('kpiSalesSub').innerText = `Chiếm ${salesPct}% tổng thu (${monthPosOrders.length} đơn POS)`;
-            document.getElementById('kpiPromoDiscount').innerText = `Đã giảm KM: -${formatVND(totalPromoDiscount)}`;
-
-            const summary = getInventoryAlertSummary(db);
-            document.getElementById('kpiLowStock').innerText = String(summary.totalAlerts).padStart(2, '0') + ' cảnh báo';
-            document.getElementById('kpiLowStockSub').innerText = `Hết: ${summary.lowCount} • Cận HSD: ${summary.expiryCount} • Tồn lâu: ${summary.slowCount}`;
-            syncSidebarAlertBadge();
-
-            const foodBanner = document.getElementById('dashboardFoodBanner');
-            if (summary.foodUrgentItems.length > 0) {
-                const names = summary.foodUrgentItems
-                    .map(({ p, st }) => `<strong>${escapeHtml(p.name)}</strong> (HSD lô gần nhất: ${formatDateVN(p.expiryDate)} — ${escapeHtml(st.expiryStatusText)})`)
-                    .join(', ');
-                foodBanner.innerHTML = `
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-                        <div class="text-danger">
-                            <i class="bi bi-exclamation-octagon-fill me-1"></i>
-                            <strong>Thông báo món ăn sắp hết hạn (trước 1 ngày):</strong> ${names}
-                        </div>
-                        <a href="pos-products.html?openPromo=food" class="btn btn-danger btn-sm px-3">
-                            <i class="bi bi-tags-fill me-1"></i> Chọn món khuyến mãi ngay
-                        </a>
-                    </div>
-                `;
-                foodBanner.classList.remove('d-none');
-            } else {
-                foodBanner.classList.add('d-none');
-            }
-
-            const lowStockList = document.getElementById('lowStockList');
-            if (summary.totalAlerts === 0) {
-                lowStockList.innerHTML = `<li class="list-group-item text-success text-center py-4 px-0"><i class="bi bi-check-circle-fill me-1"></i> Kho hàng an toàn, không có cảnh báo!</li>`;
-            } else {
-                const sortedAlerts = [...summary.alertItems].sort((a, b) => {
-                    const sc = s => (s.isFoodUrgent ? 5 : 0) + (s.isExpired ? 4 : 0) + (s.isNearExpiry ? 3 : 0) + (s.isLowStock ? 2 : 0) + (s.isSlowMoving ? 1 : 0);
-                    return sc(b.st) - sc(a.st);
-                });
-                lowStockList.innerHTML = sortedAlerts.map(({ p, st }) => {
-                    const unitSafe = escapeHtml(p.unit || '');
-                    let tag = '';
-                    let sub = '';
-                    if (st.isFoodUrgent) {
-                        tag = `<span class="badge bg-danger">${escapeHtml(st.expiryStatusText)}</span>`;
-                        sub = `Đồ ăn • HSD: ${formatDateVN(p.expiryDate)}${p.discountPercent > 0 ? ` • Đang KM -${p.discountPercent}%` : ' • Cần xả hàng ngay'}`;
-                    } else if (st.isExpired) {
-                        tag = `<span class="badge bg-dark">Đã hết hạn</span>`;
-                        sub = `HSD: ${formatDateVN(p.expiryDate)} • Tồn ${p.stock} ${unitSafe}`;
-                    } else if (st.isNearExpiry) {
-                        tag = `<span class="badge bg-warning text-dark">Cận HSD (${st.daysToExpiry}n)</span>`;
-                        sub = `HSD: ${formatDateVN(p.expiryDate)}${p.discountPercent > 0 ? ` • Đang KM -${p.discountPercent}%` : ''}`;
-                    } else if (st.isLowStock) {
-                        tag = `<span class="badge bg-danger">Còn ${p.stock} ${unitSafe}</span>`;
-                        sub = `Định mức tối thiểu: ${p.minStock} ${unitSafe}`;
-                    } else if (st.isSlowMoving) {
-                        tag = `<span class="badge badge-slow">Tồn ${st.daysSinceSold} ngày</span>`;
-                        sub = p.discountPercent > 0 ? `Đang KM -${p.discountPercent}% xả kho` : `Hàng chậm bán / sắp lỗi thời`;
-                    }
-                    return `
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <div>
-                                <div class="fw-semibold">${escapeHtml(p.name)}</div>
-                                <span class="text-muted">${sub}</span>
-                            </div>
-                            ${tag}
-                        </li>
-                    `;
-                }).join('');
-            }
-
-            const txBody = document.getElementById('recentTxBody');
-            const standaloneOrders = monthPosOrders.filter(o => !o.bookingId);
-            const rowsHtml = [];
-
-            if (monthBookings.length === 0 && standaloneOrders.length === 0) {
-                rowsHtml.push(`<tr><td colspan="6" class="text-center text-muted py-4">Chưa có giao dịch nào trong tháng ${escapeHtml(m)}/${escapeHtml(y)}</td></tr>`);
-            } else {
-                monthBookings.forEach(b => {
-                    const pitch = db.pitches.find(p => p.id === b.pitchId);
-                    const pitchPrice = getBookingPrice(db, b);
-                    const linkedOrders = db.posOrders.filter(o => o.bookingId === b.id);
-                    let goodsPrice = 0;
-                    linkedOrders.forEach(o => goodsPrice += getPosOrderTotal(db, o).total);
-                    const totalRow = pitchPrice + goodsPrice;
-                    const safeId = escapeHtml(b.id);
-                    const jsId = String(b.id).replace(/'/g, "\\'");
-
-                    rowsHtml.push(`
-                        <tr>
-                            <td class="fw-semibold">#${safeId}</td>
-                            <td>
-                                <div class="fw-semibold">${escapeHtml(b.customer)}</div>
-                                <small class="text-muted">${pitch ? escapeHtml(pitch.name) : ''} • ${escapeHtml(getBookingTimeLabel(db, b))} (${formatDateVN(b.date)})</small>
-                            </td>
-                            <td>${formatVND(pitchPrice)}</td>
-                            <td>${formatVND(goodsPrice)}</td>
-                            <td class="fw-bold ${b.paid ? 'text-success' : 'text-warning'}">${formatVND(totalRow)}</td>
-                            <td>
-                                ${b.paid
-                                    ? `<span class="badge bg-success-subtle text-success">Đã thu tiền</span>`
-                                    : `<div class="d-flex align-items-center gap-1">
-                                         <span class="badge bg-warning-subtle text-warning">Chưa TT</span>
-                                         <button type="button" class="btn btn-pitch btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="markBookingPaid('${jsId}')">Thu tiền</button>
-                                       </div>`
-                                }
-                            </td>
-                        </tr>
-                    `);
-                });
-
-                standaloneOrders.forEach(o => {
-                    const calc = getPosOrderTotal(db, o);
-                    rowsHtml.push(`
-                        <tr>
-                            <td class="fw-semibold">#${escapeHtml(o.id)}</td>
-                            <td>
-                                <div class="fw-semibold">${escapeHtml(o.customer)}</div>
-                                <small class="text-muted">Bán lẻ tại quầy (${escapeHtml(o.time || '')})</small>
-                            </td>
-                            <td>0đ</td>
-                            <td>${formatVND(calc.total)}</td>
-                            <td class="fw-bold text-success">${formatVND(calc.total)}</td>
-                            <td><span class="badge bg-success-subtle text-success">Đã thu tiền</span></td>
-                        </tr>
-                    `);
-                });
-            }
-            txBody.innerHTML = rowsHtml.join('');
-
-            if (barChartInstance) barChartInstance.destroy();
-            barChartInstance = new Chart(document.getElementById('revenueChart'), {
-                type: 'bar',
-                data: {
-                    labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'],
-                    datasets: [
-                        { label: 'Tiền thuê sân (Đã thu)', data: pitchByDay, backgroundColor: '#000000', borderRadius: 0 },
-                        { label: 'Tiền bán hàng (POS)', data: salesByDay, backgroundColor: '#9A9A9A', borderRadius: 0 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: { position: 'top' },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => `${ctx.dataset.label}: ${formatVND(ctx.parsed.y || 0)}`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { callback: val => formatCompactVND(val) }
-                        }
-                    }
-                }
-            });
-
-            if (doughnutChartInstance) doughnutChartInstance.destroy();
-            const hasRevData = grandTotal > 0;
-            doughnutChartInstance = new Chart(document.getElementById('sourceChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: hasRevData
-                        ? [
-                            `Thuê sân bóng (${pitchPct}%)`,
-                            `Nước uống & Đồ ăn (${foodDrinkPct}%)`,
-                            `Giày, áo & phụ kiện thể thao (${accPct}%)`
-                        ]
-                        : ['Chưa có doanh thu'],
-                    datasets: [{
-                        data: hasRevData ? [pitchPaidRev, foodDrinkRev, accessoryRev] : [1],
-                        backgroundColor: hasRevData ? ['#000000', '#767677', '#D4D4D4'] : ['#EAEAEA'],
-                        borderWidth: 1,
-                        borderColor: '#FFFFFF'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    cutout: '62%',
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => hasRevData ? `${ctx.label}: ${formatVND(ctx.parsed || 0)}` : 'Chưa có dữ liệu doanh thu'
-                            }
-                        }
-                    }
-                }
-            });
-
-            document.getElementById('sourceSummaryText').innerText =
-                hasRevData
-                    ? `Thuê sân chiếm ${pitchPct}% • Bán hàng POS chiếm ${salesPct}% tổng doanh thu tháng ${m}/${y}.`
-                    : `Chưa có doanh thu thực thu trong tháng ${m}/${y}.`;
-        }
-
-        function markBookingPaid(bookingId) {
-            const db = getPitchData();
-            const bk = db.bookings.find(b => b.id === bookingId);
-            if (bk) {
-                bk.paid = true;
-                savePitchData(db);
-                renderDashboard();
-                showToast(`Đã xác nhận thu tiền hóa đơn #${bookingId}!`, "success");
-            }
-        }
-
-        window.onAuthStateChanged = renderDashboard;
-        renderDashboard();
-    </script>
+    <script src="assets/js/sales.js"></script>
+    <script src="assets/js/pages/dashboard.js"></script>
 </body>
 </html>

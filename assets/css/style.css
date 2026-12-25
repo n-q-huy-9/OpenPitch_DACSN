@@ -1,47 +1,230 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
 /* =========================================================
-   OPENPITCH — ADIDAS / NIKE FLAGSHIP PRO EDITION (V4)
-   Hệ thống giao diện Monochrome kết hợp điểm nhấn ngữ nghĩa tinh tế
-   Giữ nguyên 100% bố cục, class và toàn bộ tính năng hệ thống
+   OPENPITCH — UNIFIED DESIGN TOKENS (LIGHT DEFAULT + DARK)
+   Chế độ [A] SaaS Apple/Linear + Chế độ [B] Luxury Sport Editorial
+   Giữ nguyên 100% bố cục, class và toàn bộ selector JS hệ thống
    ========================================================= */
 
-:root {
-    --ad-black: #000000;
-    --ad-charcoal: #1A1A1A;
-    --ad-white: #FFFFFF;
-    --ad-studio: #ECEFF1;
-    --ad-surface: #F5F5F5;
-    --ad-border: #E5E5E5;
-    --ad-border-dark: #000000;
-    --ad-muted: #767677;
-    --ad-red: #E32B2B;
+:root,
+[data-bs-theme="light"],
+[data-theme="light"] {
+    color-scheme: light;
 
-    /* Hệ biến Flagship Pro */
-    --op-ink: #0A0A0A;
-    --op-canvas: #F6F7F8;
+    /* 1. Bảng màu nền & bề mặt (Light Mode mặc định — sáng thoáng) */
+    --op-canvas: #F7F8FA;
     --op-surface: #FFFFFF;
-    --op-studio: #EFEFEF;
-    --op-border-subtle: rgba(10, 10, 10, 0.09);
-    --op-border-strong: #0A0A0A;
-    --op-muted: #6B7280;
-    --op-accent-red: #E32B2B;
+    --op-surface-subtle: #F2F4F7;
+    --op-surface-elevated: #FFFFFF;
+    --op-surface-glass: rgba(255, 255, 255, 0.86);
+    --op-studio: #F1F3F5;
+
+    /* 2. Màu chữ đạt chuẩn tương phản WCAG AA */
+    --op-ink: #111315;
+    --op-ink-secondary: #475467;
+    --op-muted: #667085;
+    --op-ink-inverse: #FFFFFF;
+
+    /* 3. Hairline Border & Đường chia mảnh tinh tế */
+    --op-border-hairline: rgba(17, 19, 21, 0.08);
+    --op-border-subtle: rgba(17, 19, 21, 0.12);
+    --op-border-strong: rgba(17, 19, 21, 0.28);
+    --op-focus-ring: rgba(17, 19, 21, 0.22);
+
+    /* 4. Màu nhấn & Hành động chính */
+    --op-accent: #111315;
+    --op-accent-hover: #272B30;
+    --op-accent-contrast: #FFFFFF;
+    --op-accent-red: #DC2626;
     --op-accent-green: #0F766E;
     --op-accent-amber: #B45309;
+    --op-accent-blue: #1D4ED8;
+
+    /* 5. Soft-Tinted Semantic Badges (Dịu mắt, dễ quét nhanh) */
+    --op-badge-success-bg: rgba(16, 185, 129, 0.11);
+    --op-badge-success-text: #047857;
+    --op-badge-success-border: rgba(16, 185, 129, 0.24);
+
+    --op-badge-warning-bg: rgba(245, 158, 11, 0.12);
+    --op-badge-warning-text: #B45309;
+    --op-badge-warning-border: rgba(245, 158, 11, 0.28);
+
+    --op-badge-danger-bg: rgba(220, 38, 38, 0.10);
+    --op-badge-danger-text: #B91C1C;
+    --op-badge-danger-border: rgba(220, 38, 38, 0.24);
+
+    --op-badge-info-bg: rgba(37, 99, 235, 0.10);
+    --op-badge-info-text: #1D4ED8;
+    --op-badge-info-border: rgba(37, 99, 235, 0.22);
+
+    --op-badge-neutral-bg: rgba(17, 19, 21, 0.05);
+    --op-badge-neutral-text: #344054;
+    --op-badge-neutral-border: rgba(17, 19, 21, 0.10);
+
+    /* 6. Subtle Elevation (Bóng đổ nhẹ kiểu Apple / Linear) */
+    --op-shadow-xs: 0 1px 2px rgba(17, 19, 21, 0.04);
+    --op-shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.04), 0 4px 12px -4px rgba(17, 19, 21, 0.06);
+    --op-shadow-md: 0 4px 16px -4px rgba(17, 19, 21, 0.08), 0 12px 28px -12px rgba(17, 19, 21, 0.10);
+    --op-shadow-lg: 0 16px 40px -12px rgba(17, 19, 21, 0.18), 0 4px 12px -4px rgba(17, 19, 21, 0.06);
+
+    /* 7. Thang khoảng trắng chuẩn (4px base grid) */
+    --op-space-1: 0.25rem;
+    --op-space-2: 0.5rem;
+    --op-space-3: 0.75rem;
+    --op-space-4: 1rem;
+    --op-space-5: 1.25rem;
+    --op-space-6: 1.5rem;
+    --op-space-8: 2rem;
+    --op-space-10: 2.5rem;
+
+    /* 8. Typography Tokens */
+    --op-font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --op-font-display: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
+    --op-text-xs: 0.75rem;
+    --op-text-sm: 0.84rem;
+    --op-text-base: 0.9375rem;
+    --op-text-lg: 1.125rem;
+    --op-text-xl: 1.375rem;
+
+    /* 9. Hệ Bo góc: Mềm cho SaaS, Sắc tinh tế cho Luxury Editorial */
+    --op-radius-xs: 4px;
+    --op-radius-sm: 6px;
+    --op-radius-md: 8px;
+    --op-radius-lg: 12px;
+    --op-radius-xl: 16px;
+    --op-radius-pill: 999px;
+    --op-radius-editorial: 4px;
+
+    /* 10. Hệ thống Motion 60FPS */
     --op-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --op-dur-fast: 160ms;
+    --op-dur-base: 240ms;
+    --op-dur-slow: 360ms;
+    --op-dur-reveal: 460ms;
 
-    /* Đồng bộ các biến cũ sang tông Đen - Trắng */
-    --pitch-green: #0A0A0A;
-    --pitch-green-hover: #262626;
-    --sidebar-bg: #0A0A0A;
-    --body-bg: #F6F7F8;
-    --border-soft: #E5E5E5;
+    /* 11. Overlay (Tooltip / Popover) */
+    --op-tooltip-bg: #181B20;
+    --op-tooltip-text: #F9FAFB;
+    --op-popover-bg: #FFFFFF;
+    --op-popover-header-bg: #F7F8FA;
+    --op-popover-border: rgba(17, 19, 21, 0.12);
 
-    --bs-primary: #0A0A0A;
-    --bs-success: #0A0A0A;
-    --bs-border-radius: 0px;
-    --bs-border-radius-sm: 0px;
-    --bs-border-radius-lg: 0px;
+    /* 12. Thanh cuộn & Điều hướng */
+    --op-scroll-track: #EEF0F3;
+    --op-scroll-thumb: #C1C7D0;
+    --op-scroll-thumb-hover: #7A8494;
+    --op-nav-bg: #111315;
+    --op-nav-sub-bg: #171A1E;
+    --op-nav-border: rgba(255, 255, 255, 0.10);
+
+    /* 13. Tương thích ngược 100% với biến cũ & Bootstrap 5.3 */
+    --ad-black: #111315;
+    --ad-charcoal: #1E2228;
+    --ad-white: #FFFFFF;
+    --ad-studio: var(--op-studio);
+    --ad-surface: var(--op-surface-subtle);
+    --ad-border: var(--op-border-subtle);
+    --ad-border-dark: var(--op-ink);
+    --ad-muted: var(--op-muted);
+    --ad-red: var(--op-accent-red);
+
+    --pitch-green: var(--op-accent);
+    --pitch-green-hover: var(--op-accent-hover);
+    --sidebar-bg: var(--op-nav-bg);
+    --body-bg: var(--op-canvas);
+    --border-soft: var(--op-border-subtle);
+
+    --bs-primary: #111315;
+    --bs-success: #0F766E;
+    --bs-body-bg: var(--op-canvas);
+    --bs-body-color: var(--op-ink);
+    --bs-secondary-color: var(--op-muted);
+    --bs-border-color: var(--op-border-subtle);
+    --bs-border-radius: var(--op-radius-md);
+    --bs-border-radius-sm: var(--op-radius-sm);
+    --bs-border-radius-lg: var(--op-radius-lg);
+}
+
+/* --- DARK MODE SẠCH MẮT (CHUẨN WCAG AA, KHÔNG ĐEN KỊT #000) --- */
+[data-bs-theme="dark"],
+[data-theme="dark"],
+body.dark-mode {
+    color-scheme: dark;
+
+    --op-canvas: #0C0F14;
+    --op-surface: #141820;
+    --op-surface-subtle: #1B202A;
+    --op-surface-elevated: #222834;
+    --op-surface-glass: rgba(20, 24, 32, 0.86);
+    --op-studio: #1A1F28;
+
+    --op-ink: #F3F5F8;
+    --op-ink-secondary: #C5CDD9;
+    --op-muted: #93A0B4;
+    --op-ink-inverse: #0C0F14;
+
+    --op-border-hairline: rgba(255, 255, 255, 0.08);
+    --op-border-subtle: rgba(255, 255, 255, 0.13);
+    --op-border-strong: rgba(255, 255, 255, 0.28);
+    --op-focus-ring: rgba(243, 245, 248, 0.26);
+
+    --op-accent: #F3F5F8;
+    --op-accent-hover: #FFFFFF;
+    --op-accent-contrast: #0C0F14;
+    --op-accent-red: #F87171;
+    --op-accent-green: #34D399;
+    --op-accent-amber: #FBBF24;
+    --op-accent-blue: #60A5FA;
+
+    --op-badge-success-bg: rgba(16, 185, 129, 0.16);
+    --op-badge-success-text: #6EE7B7;
+    --op-badge-success-border: rgba(16, 185, 129, 0.30);
+
+    --op-badge-warning-bg: rgba(245, 158, 11, 0.16);
+    --op-badge-warning-text: #FCD34D;
+    --op-badge-warning-border: rgba(245, 158, 11, 0.30);
+
+    --op-badge-danger-bg: rgba(239, 68, 68, 0.18);
+    --op-badge-danger-text: #FCA5A5;
+    --op-badge-danger-border: rgba(239, 68, 68, 0.34);
+
+    --op-badge-info-bg: rgba(59, 130, 246, 0.18);
+    --op-badge-info-text: #93C5FD;
+    --op-badge-info-border: rgba(59, 130, 246, 0.32);
+
+    --op-badge-neutral-bg: rgba(255, 255, 255, 0.08);
+    --op-badge-neutral-text: #D1D8E3;
+    --op-badge-neutral-border: rgba(255, 255, 255, 0.14);
+
+    --op-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --op-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.42);
+    --op-shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.54);
+    --op-shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.68);
+
+    --op-tooltip-bg: #252C38;
+    --op-tooltip-text: #F9FAFB;
+    --op-popover-bg: #1B202A;
+    --op-popover-header-bg: #222834;
+    --op-popover-border: rgba(255, 255, 255, 0.14);
+
+    --op-scroll-track: #141820;
+    --op-scroll-thumb: #333C4D;
+    --op-scroll-thumb-hover: #536078;
+    --op-nav-bg: #0E1116;
+    --op-nav-sub-bg: #141820;
+    --op-nav-border: rgba(255, 255, 255, 0.09);
+
+    --ad-studio: var(--op-studio);
+    --ad-surface: var(--op-surface-subtle);
+    --ad-border: var(--op-border-subtle);
+    --ad-border-dark: var(--op-border-strong);
+    --ad-muted: var(--op-muted);
+
+    --bs-primary: #F3F5F8;
+    --bs-body-bg: var(--op-canvas);
+    --bs-body-color: var(--op-ink);
+    --bs-secondary-color: var(--op-muted);
+    --bs-border-color: var(--op-border-subtle);
 }
 
 html {
@@ -357,7 +540,7 @@ header.sticky-top {
     color: #FFFFFF !important;
 }
 
-/* --- HỆ THỐNG NÚT BẤM "DOUBLE-FRAME OFFSET" PHONG CÁCH ADIDAS --- */
+/* --- HỆ THỐNG NÚT BẤM --- */
 .btn {
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -476,7 +659,7 @@ header.sticky-top {
     background: #E5E5E5 !important;
 }
 
-/* Form controls sắc nét */
+/* Form controls */
 .form-control,
 .form-select {
     border: 1px solid #CCCCCC;
@@ -493,7 +676,7 @@ header.sticky-top {
     border-color: var(--op-ink) !important;
 }
 
-/* Chuyển tiện ích màu văn bản sang Monochrome & giữ sắc thái ngữ nghĩa cho Badge */
+/* Tiện ích màu văn bản & sắc thái ngữ nghĩa */
 .text-success,
 .text-primary,
 .text-info,
@@ -566,7 +749,7 @@ header.sticky-top {
     background-color: #F5F5F5 !important;
 }
 
-/* Sắc thái ngữ nghĩa tinh tế cho Badge giúp quét mắt nhanh trên Dashboard / Kho / Lịch sân */
+/* Sắc thái ngữ nghĩa tinh tế cho Badge */
 .badge.bg-success,
 .badge.bg-success-subtle {
     background-color: #ECFDF5 !important;
@@ -609,7 +792,7 @@ header.sticky-top {
     color: #991B1B !important;
 }
 
-/* Nav pills chuẩn tab gạch chân đen Adidas */
+/* Nav pills */
 .nav-pills .nav-link {
     color: #767677;
     background: transparent;
@@ -628,7 +811,7 @@ header.sticky-top {
     border-color: var(--op-ink) !important;
 }
 
-/* Bảng dữ liệu sạch sẽ, dòng tiêu đề sắc nét */
+/* Bảng dữ liệu */
 .table {
     --bs-table-hover-bg: rgba(10, 10, 10, 0.025);
 }
@@ -652,7 +835,7 @@ header.sticky-top {
     background-color: #FAFAFA !important;
 }
 
-/* Modal header đồng bộ đen tuyền & hiệu ứng mở mượt */
+/* Modal */
 .modal-backdrop.show {
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
@@ -705,7 +888,7 @@ header.sticky-top {
     border-left: 5px solid var(--op-accent-red);
 }
 
-/* --- TOAST THÔNG BÁO MONOCHROME ADIDAS --- */
+/* --- TOAST THÔNG BÁO --- */
 #openPitchToastContainer {
     position: fixed;
     bottom: 20px;
@@ -885,7 +1068,7 @@ header.sticky-top {
     color: #FFFFFF !important;
 }
 
-/* Thẻ sản phẩm chuẩn Adidas/Nike: ảnh vuông 1:1 studio, viền đen & nâng mượt khi hover */
+/* Thẻ sản phẩm */
 .product-card {
     border: 1px solid var(--op-border-subtle) !important;
     border-radius: 0 !important;
@@ -1040,7 +1223,7 @@ header.sticky-top {
     white-space: nowrap;
 }
 
-/* Size chips vuông sắc nét kiểu Adidas */
+/* Size chips */
 .size-chip-group {
     display: flex;
     flex-wrap: wrap;
@@ -1264,7 +1447,7 @@ header.sticky-top {
     color: #000000;
 }
 
-/* --- BẢNG LỊCH SÂN (BOOKINGS.HTML) MONOCHROME --- */
+/* --- BẢNG LỊCH SÂN (BOOKINGS.HTML) --- */
 .schedule-viewport {
     max-height: calc(100vh - 230px);
     min-height: 440px;
@@ -1462,7 +1645,7 @@ header.sticky-top {
     border: 1px solid #CCCCCC !important;
 }
 
-/* --- ĐĂNG NHẬP (LOGIN.HTML) ADIDAS MONOCHROME SPLIT --- */
+/* --- ĐĂNG NHẬP (LOGIN.HTML) --- */
 .login-banner {
     background: #000000 !important;
     background-image: repeating-linear-gradient(
@@ -1499,7 +1682,7 @@ header.sticky-top {
     color: #FFFFFF !important;
 }
 
-/* --- HỆ THỐNG ĐÁNH GIÁ SAO (VÀNG NỔI BẬT CHUẨN THƯƠNG MẠI ĐIỆN TỬ) --- */
+/* --- HỆ THỐNG ĐÁNH GIÁ SAO --- */
 .op-stars {
     display: inline-flex;
     align-items: center;
@@ -1696,7 +1879,6 @@ header.sticky-top {
     perspective: 1200px;
 }
 
-/* Thanh treo thép đen mờ (Matte Black Steel) chuẩn showroom Adidas */
 .wardrobe-rail-bar {
     position: absolute;
     top: 26px;
@@ -1936,7 +2118,6 @@ header.sticky-top {
    ADIDAS / NIKE FLAGSHIP STOREFRONT SECTIONS
    ========================================================= */
 
-/* --- FLAGSHIP DARK NAV STRIP (FROSTED GLASS) --- */
 .ad-flagship-nav {
     background: rgba(10, 10, 10, 0.9) !important;
     backdrop-filter: blur(16px);
@@ -3196,16 +3377,6 @@ header.sticky-top {
     }
 }
 
-/* Tôn trọng người dùng tắt hiệu ứng chuyển động */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
 /* Chế độ in báo cáo / hóa đơn sạch sẽ */
 @media print {
     .sidebar, .topbar, .op-mobile-bottom-nav, .op-back-top, #openPitchToastContainer, .btn {
@@ -3219,5 +3390,1050 @@ header.sticky-top {
     .card-custom {
         box-shadow: none !important;
         border: 1px solid #CCCCCC !important;
+    }
+}
+
+/* =====================================================================
+   CHUYỂN MENU DỌC THÀNH THANH MENU NGANG PHÍA TRÊN (DESKTOP >= 992px)
+   ===================================================================== */
+@media (min-width: 992px) {
+    .sidebar {
+        position: relative !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px 12px !important;
+        padding: 8px 20px 0 20px !important;
+        overflow: visible !important;
+        background: #0A0A0A !important;
+        border-right: none !important;
+        border-bottom: 1px solid #222222 !important;
+        z-index: 1040 !important;
+    }
+
+    .sidebar::before {
+        display: none !important;
+    }
+
+    .sidebar > a {
+        order: 1 !important;
+        padding: 0 12px 0 0 !important;
+        margin: 0 !important;
+        border-bottom: none !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+        flex-shrink: 0 !important;
+    }
+    .sidebar > a .brand-logo-box {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+    }
+    .sidebar > a h5 {
+        font-size: 1.05rem !important;
+        margin: 0 !important;
+        line-height: 1.1 !important;
+    }
+    .sidebar > a small {
+        display: none !important;
+    }
+
+    .sidebar #sidebarStoreBox {
+        order: 2 !important;
+        margin: 0 auto 0 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        max-width: 240px !important;
+        flex-shrink: 1 !important;
+    }
+    .sidebar #sidebarStoreBox > label,
+    .sidebar #sidebarStoreBox > .text-secondary {
+        display: none !important;
+    }
+    .sidebar #sidebarStoreBox select {
+        height: 32px !important;
+        font-size: 0.75rem !important;
+        padding: 2px 26px 2px 10px !important;
+    }
+    .sidebar #sidebarStoreBox > .text-white {
+        margin-top: 0 !important;
+        font-size: 0.78rem !important;
+    }
+
+    .sidebar #btnExportGithubData {
+        order: 3 !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 5px 11px !important;
+        font-size: 0.72rem !important;
+        white-space: nowrap !important;
+        border-radius: 0 !important;
+    }
+    .sidebar > .mt-auto {
+        order: 4 !important;
+        margin: 0 !important;
+        padding: 3px 10px !important;
+        max-width: 210px !important;
+        background: rgba(255, 255, 255, 0.07) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    .sidebar > .mt-auto i.bi-person-circle {
+        font-size: 1.15rem !important;
+    }
+    .sidebar #sidebarUserName {
+        font-size: 0.74rem !important;
+        line-height: 1.15 !important;
+    }
+    .sidebar #sidebarUserRole {
+        font-size: 0.64rem !important;
+        line-height: 1.15 !important;
+        display: block !important;
+    }
+    .sidebar > button[onclick*="logoutSystem"],
+    .sidebar > button[onclick*="openQuickLoginModal"],
+    .sidebar > a[href="login.html"].btn {
+        order: 5 !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 5px 11px !important;
+        font-size: 0.72rem !important;
+        white-space: nowrap !important;
+        border-radius: 0 !important;
+    }
+
+    .sidebar ul.nav {
+        order: 10 !important;
+        flex: 0 0 calc(100% + 40px) !important;
+        width: calc(100% + 40px) !important;
+        margin: 6px -20px 0 -20px !important;
+        padding: 0 20px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 2px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        background: #121212 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    .sidebar ul.nav::-webkit-scrollbar {
+        display: none;
+    }
+    .sidebar ul.nav .nav-item {
+        flex: 0 0 auto !important;
+        border: none !important;
+    }
+    .sidebar ul.nav .nav-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        height: 100% !important;
+        padding: 9px 14px !important;
+        margin: 0 !important;
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.05em !important;
+        text-transform: uppercase !important;
+        white-space: nowrap !important;
+        color: #B5B5B5 !important;
+        background: transparent !important;
+        border-left: none !important;
+        border-bottom: 3px solid transparent !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+    }
+    .sidebar ul.nav .nav-link i {
+        font-size: 0.95rem !important;
+        color: inherit !important;
+    }
+    .sidebar ul.nav .nav-link i.me-2 {
+        margin-right: 0 !important;
+    }
+    .sidebar ul.nav .nav-link > span:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .sidebar ul.nav .nav-link:hover {
+        color: #FFFFFF !important;
+        background: rgba(255, 255, 255, 0.08) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.45) !important;
+        padding-left: 14px !important;
+    }
+    .sidebar ul.nav .nav-link.active {
+        color: #000000 !important;
+        background: #FFFFFF !important;
+        border-left: none !important;
+        border-bottom: 3px solid #DC2626 !important;
+        font-weight: 800 !important;
+    }
+    .sidebar ul.nav .nav-link.active i {
+        color: #000000 !important;
+    }
+    .sidebar #sidebarAlertCount {
+        border-radius: 0 !important;
+        font-size: 0.65rem !important;
+        padding: 2px 5px !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    #scheduleCard .schedule-viewport {
+        max-height: calc(100vh - 265px);
+        min-height: 420px;
+    }
+}
+
+/* =====================================================================
+   OPENPITCH — DESIGN SYSTEM FOUNDATION LAYER (V5)
+   Chuẩn hóa SaaS (Apple/Linear) + Luxury Sport Editorial + Light/Dark
+   + Nút ? / ! (Tooltip/Popover) + Hệ Motion 60FPS & Reduced Motion
+   ===================================================================== */
+
+/* --- 1. NỀN TẢNG TYPOGRAPHY, TABULAR-NUMS & SCROLLBAR --- */
+body {
+    font-family: var(--op-font-sans);
+    background-color: var(--op-canvas) !important;
+    color: var(--op-ink) !important;
+    line-height: 1.55;
+    transition: background-color var(--op-dur-base) var(--op-ease),
+                color var(--op-dur-base) var(--op-ease);
+}
+
+h1, h2, h3, h4, h5, .display-6, .topbar h5 {
+    font-family: var(--op-font-display);
+    color: var(--op-ink);
+    letter-spacing: 0.02em;
+}
+
+.topbar h5 {
+    letter-spacing: 0.025em;
+}
+
+.table,
+.op-num,
+.schedule-table,
+.card-custom h2,
+.card-custom h3,
+.card-custom h4,
+.pdp-price,
+.ad-c-price-sale,
+.ad-c-price-reg,
+.ad-black-pill.is-timer,
+.product-price-main,
+.lot-chip {
+    font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+    outline: 2px solid var(--op-ink) !important;
+    outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--op-scroll-track);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--op-scroll-thumb);
+    border-radius: var(--op-radius-pill);
+    border: 2px solid var(--op-scroll-track);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--op-scroll-thumb-hover);
+}
+
+/* --- 2. [A] KHU QUẢN TRỊ SAAS: BỀ MẶT MỀM, HAIRLINE BORDER, ELEVATION NHẸ --- */
+.main-content {
+    background-color: var(--op-canvas) !important;
+}
+
+.topbar:not(.ad-flagship-nav) {
+    background: var(--op-surface-glass) !important;
+    border-bottom: 1px solid var(--op-border-hairline) !important;
+    box-shadow: var(--op-shadow-xs) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.card,
+.card-custom,
+.pitch-card,
+.wardrobe-card,
+.review-card,
+.pdp-perk-card,
+.food-alert-banner {
+    background-color: var(--op-surface) !important;
+    color: var(--op-ink);
+    border: 1px solid var(--op-border-hairline) !important;
+    border-radius: var(--op-radius-lg) !important;
+    box-shadow: var(--op-shadow-sm) !important;
+    transition: transform var(--op-dur-base) var(--op-ease),
+                box-shadow var(--op-dur-base) var(--op-ease),
+                border-color var(--op-dur-fast) var(--op-ease) !important;
+}
+
+.card-custom:hover {
+    border-color: var(--op-border-subtle) !important;
+    box-shadow: var(--op-shadow-md) !important;
+}
+
+.pitch-card {
+    border-top: 3px solid var(--op-ink) !important;
+}
+.pitch-card:hover {
+    border-color: var(--op-border-strong) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: var(--op-shadow-md) !important;
+}
+.pitch-card.maintenance {
+    background-color: var(--op-surface-subtle) !important;
+    border-top-color: var(--op-muted) !important;
+}
+
+.icon-box {
+    border-radius: var(--op-radius-md) !important;
+    background: var(--op-accent) !important;
+    color: var(--op-accent-contrast) !important;
+    border: 1px solid var(--op-border-hairline) !important;
+}
+
+/* Modal, Dropdown, Offcanvas: Bo góc mượt & chiều sâu nhẹ */
+.modal-content,
+.dropdown-menu {
+    background-color: var(--op-surface-elevated) !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    border-radius: var(--op-radius-xl) !important;
+    box-shadow: var(--op-shadow-lg) !important;
+}
+.modal-header,
+.modal-footer {
+    border-color: var(--op-border-hairline) !important;
+}
+.dropdown-item {
+    color: var(--op-ink);
+    border-radius: var(--op-radius-sm);
+    transition: background-color var(--op-dur-fast) var(--op-ease);
+}
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--op-surface-subtle);
+    color: var(--op-ink);
+}
+
+.op-cart-offcanvas {
+    background-color: var(--op-surface) !important;
+    color: var(--op-ink) !important;
+    border-left: 1px solid var(--op-border-subtle) !important;
+}
+
+/* --- 3. NÚT BẤM & FORM CONTROLS GỌN THANH LỊCH --- */
+.btn,
+.form-control,
+.form-select,
+.input-group-text,
+.alert,
+.nav-pills .nav-link,
+.op-toast {
+    border-radius: var(--op-radius-md) !important;
+}
+
+.btn {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform var(--op-dur-fast) var(--op-ease),
+                background-color var(--op-dur-fast) var(--op-ease),
+                border-color var(--op-dur-fast) var(--op-ease),
+                color var(--op-dur-fast) var(--op-ease),
+                box-shadow var(--op-dur-fast) var(--op-ease) !important;
+}
+.btn:active:not(:disabled) {
+    transform: scale(0.98) !important;
+}
+
+.btn-pitch,
+.btn-success,
+.btn-primary {
+    background-color: var(--op-accent) !important;
+    color: var(--op-accent-contrast) !important;
+    border: 1px solid var(--op-accent) !important;
+    box-shadow: var(--op-shadow-xs) !important;
+}
+.btn-pitch:hover, .btn-pitch:focus,
+.btn-success:hover, .btn-success:focus,
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--op-accent-hover) !important;
+    color: var(--op-accent-contrast) !important;
+    border-color: var(--op-accent-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--op-shadow-sm) !important;
+}
+
+.btn-outline-success,
+.btn-outline-primary,
+.btn-outline-dark,
+.btn-outline-info {
+    background-color: transparent !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-border-strong) !important;
+}
+.btn-outline-success:hover, .btn-outline-success.active,
+.btn-outline-primary:hover, .btn-outline-primary.active,
+.btn-outline-dark:hover, .btn-outline-dark.active,
+.btn-outline-info:hover, .btn-outline-info.active {
+    background-color: var(--op-accent) !important;
+    color: var(--op-accent-contrast) !important;
+    border-color: var(--op-accent) !important;
+}
+
+.btn-outline-secondary {
+    background-color: var(--op-surface) !important;
+    color: var(--op-ink-secondary) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary.active {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink) !important;
+    border-color: var(--op-border-strong) !important;
+}
+
+.btn-light {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-border-hairline) !important;
+}
+.btn-light:hover {
+    background-color: var(--op-surface-elevated) !important;
+    border-color: var(--op-border-subtle) !important;
+}
+
+.btn-warning,
+.btn-outline-warning {
+    background-color: var(--op-badge-warning-bg) !important;
+    color: var(--op-badge-warning-text) !important;
+    border: 1px solid var(--op-badge-warning-border) !important;
+}
+.btn-warning:hover,
+.btn-outline-warning:hover {
+    background-color: var(--op-accent-amber) !important;
+    color: #FFFFFF !important;
+    border-color: var(--op-accent-amber) !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    background-color: var(--op-surface) !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    transition: border-color var(--op-dur-fast) var(--op-ease),
+                box-shadow var(--op-dur-fast) var(--op-ease) !important;
+}
+.input-group-text {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink-secondary) !important;
+}
+.form-control::placeholder {
+    color: var(--op-muted);
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--op-ink) !important;
+    box-shadow: 0 0 0 3px var(--op-focus-ring) !important;
+}
+.form-label {
+    color: var(--op-ink);
+    font-weight: 600;
+    font-size: var(--op-text-sm);
+    margin-bottom: var(--op-space-1);
+}
+
+/* --- 4. SOFT-TINTED BADGES, PILLS, ALERTS & FEFO LOTS --- */
+.badge,
+.badge.rounded-pill,
+.cat-chip,
+.lot-chip,
+.perm-pill,
+.op-badge {
+    border-radius: var(--op-radius-pill) !important;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+}
+
+.badge.bg-success,
+.badge.bg-success-subtle,
+.op-badge-success {
+    background-color: var(--op-badge-success-bg) !important;
+    color: var(--op-badge-success-text) !important;
+    border: 1px solid var(--op-badge-success-border) !important;
+}
+.badge.bg-warning,
+.badge.bg-warning-subtle,
+.op-badge-warning {
+    background-color: var(--op-badge-warning-bg) !important;
+    color: var(--op-badge-warning-text) !important;
+    border: 1px solid var(--op-badge-warning-border) !important;
+}
+.badge.bg-danger-subtle,
+.op-badge-danger {
+    background-color: var(--op-badge-danger-bg) !important;
+    color: var(--op-badge-danger-text) !important;
+    border: 1px solid var(--op-badge-danger-border) !important;
+}
+.badge.bg-info,
+.badge.bg-info-subtle,
+.op-badge-info {
+    background-color: var(--op-badge-info-bg) !important;
+    color: var(--op-badge-info-text) !important;
+    border: 1px solid var(--op-badge-info-border) !important;
+}
+.badge.bg-secondary,
+.badge.bg-secondary-subtle,
+.badge.bg-light,
+.op-badge-neutral {
+    background-color: var(--op-badge-neutral-bg) !important;
+    color: var(--op-badge-neutral-text) !important;
+    border: 1px solid var(--op-badge-neutral-border) !important;
+}
+
+/* Lô hàng FEFO (Giữ nhận diện trực quan rõ ở cả Light & Dark Mode) */
+.lot-chip {
+    background-color: var(--op-surface-subtle);
+    color: var(--op-ink);
+    border: 1px solid var(--op-border-subtle);
+    padding: 2px 9px;
+}
+.lot-chip.lot-near {
+    background-color: var(--op-badge-warning-bg);
+    color: var(--op-badge-warning-text);
+    border: 1px solid var(--op-badge-warning-border);
+}
+.lot-chip.lot-expired {
+    background-color: var(--op-badge-danger-bg);
+    color: var(--op-badge-danger-text);
+    border: 1px solid var(--op-badge-danger-border);
+}
+
+.alert-success,
+.alert-primary,
+.alert-info {
+    background-color: var(--op-surface-subtle) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    color: var(--op-ink) !important;
+}
+.alert-warning {
+    background-color: var(--op-badge-warning-bg) !important;
+    border: 1px solid var(--op-badge-warning-border) !important;
+    color: var(--op-badge-warning-text) !important;
+}
+.alert-danger {
+    background-color: var(--op-badge-danger-bg) !important;
+    border: 1px solid var(--op-badge-danger-border) !important;
+    color: var(--op-badge-danger-text) !important;
+}
+
+/* --- 5. BẢNG DỮ LIỆU & LỊCH SÂN (AN TOÀN TUYỆT ĐỐI CHO #scheduleCard.is-full-fit) --- */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--op-ink);
+    --bs-table-border-color: var(--op-border-hairline);
+    --bs-table-hover-bg: var(--op-surface-subtle);
+    --bs-table-hover-color: var(--op-ink);
+    color: var(--op-ink);
+}
+.table thead.table-light th {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink-secondary) !important;
+    border-bottom: 1px solid var(--op-border-subtle) !important;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+}
+.table tbody td {
+    border-color: var(--op-border-hairline);
+}
+.table-hover tbody tr:hover {
+    background-color: var(--op-surface-subtle) !important;
+}
+
+.schedule-table th.time-col,
+.schedule-table td.time-col {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink) !important;
+    box-shadow: inset -1px 0 0 var(--op-border-subtle);
+}
+.schedule-table thead th,
+.schedule-table thead th.time-col {
+    background-color: var(--op-nav-bg) !important;
+    color: #FFFFFF !important;
+}
+.slot-empty {
+    border: 1px dashed var(--op-border-strong) !important;
+    border-radius: var(--op-radius-sm) !important;
+    background-color: var(--op-surface) !important;
+    color: var(--op-muted) !important;
+    transition: background-color var(--op-dur-fast) var(--op-ease),
+                border-color var(--op-dur-fast) var(--op-ease),
+                color var(--op-dur-fast) var(--op-ease);
+}
+.slot-empty:hover {
+    border-style: solid !important;
+    border-color: var(--op-ink) !important;
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink) !important;
+}
+.booking-card {
+    border-radius: var(--op-radius-sm) !important;
+    border-color: var(--op-border-hairline);
+    color: var(--op-ink);
+}
+.booking-booked {
+    background-color: var(--op-surface-subtle) !important;
+    border-left-color: var(--op-muted) !important;
+}
+.booking-playing {
+    background-color: var(--op-badge-success-bg) !important;
+    border-left-color: var(--op-accent-green) !important;
+}
+.booking-tournament {
+    background-color: var(--op-badge-info-bg) !important;
+    border-left-color: var(--op-accent-blue) !important;
+    border-color: var(--op-badge-info-border);
+}
+.slot-maintenance {
+    border-radius: var(--op-radius-sm) !important;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--op-surface-subtle),
+        var(--op-surface-subtle) 6px,
+        var(--op-border-hairline) 6px,
+        var(--op-border-hairline) 12px
+    ) !important;
+    color: var(--op-muted) !important;
+}
+
+/* --- 6. [B] KHU BÁN QUẦN ÁO & ĐỒ THỂ THAO (LUXURY SPORT EDITORIAL) --- */
+.pos-filter-sticky {
+    background: var(--op-surface-glass) !important;
+    border: 1px solid var(--op-border-hairline) !important;
+    border-radius: var(--op-radius-lg) !important;
+    box-shadow: var(--op-shadow-sm) !important;
+}
+
+.cat-chip {
+    background-color: var(--op-surface) !important;
+    color: var(--op-ink-secondary) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    transition: background-color var(--op-dur-fast) var(--op-ease),
+                color var(--op-dur-fast) var(--op-ease),
+                border-color var(--op-dur-fast) var(--op-ease);
+}
+.cat-chip:hover {
+    background-color: var(--op-surface-subtle) !important;
+    color: var(--op-ink) !important;
+    border-color: var(--op-border-strong) !important;
+}
+.cat-chip.active,
+.cat-chip.cat-chip-promo.active {
+    background-color: var(--op-accent) !important;
+    color: var(--op-accent-contrast) !important;
+    border-color: var(--op-accent) !important;
+}
+.cat-chip.cat-chip-promo {
+    background-color: var(--op-badge-danger-bg) !important;
+    color: var(--op-badge-danger-text) !important;
+    border-color: var(--op-badge-danger-border) !important;
+}
+
+.product-card {
+    background-color: var(--op-surface) !important;
+    border: 1px solid var(--op-border-hairline) !important;
+    border-radius: var(--op-radius-editorial) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    transition: transform var(--op-dur-slow) var(--op-ease),
+                border-color var(--op-dur-base) var(--op-ease),
+                box-shadow var(--op-dur-slow) var(--op-ease) !important;
+}
+.product-card:hover {
+    border-color: var(--op-border-strong) !important;
+    transform: translateY(-4px) !important;
+    box-shadow: var(--op-shadow-md) !important;
+}
+.product-img-wrap {
+    border-radius: 0 !important;
+    background-color: var(--op-studio) !important;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+}
+.product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform var(--op-dur-reveal) var(--op-ease);
+    will-change: transform;
+}
+.product-card:hover .product-img-wrap img {
+    transform: scale(1.045);
+}
+.product-stock-pill {
+    background-color: var(--op-surface-glass) !important;
+    color: var(--op-ink) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    backdrop-filter: blur(8px);
+}
+.product-title-clamp,
+.product-title-link,
+.pdp-title {
+    color: var(--op-ink);
+}
+.product-price-row {
+    border-top: 1px solid var(--op-border-hairline);
+}
+.product-rating-row {
+    background-color: var(--op-surface-subtle) !important;
+    border: 1px solid var(--op-border-hairline) !important;
+    border-radius: var(--op-radius-sm) !important;
+    color: var(--op-ink-secondary);
+}
+.size-chip {
+    background-color: var(--op-surface);
+    color: var(--op-ink);
+    border: 1px solid var(--op-border-subtle);
+    border-radius: var(--op-radius-xs) !important;
+}
+.size-chip:hover {
+    background-color: var(--op-surface-subtle);
+    border-color: var(--op-ink);
+}
+.size-chip.active {
+    background-color: var(--op-accent) !important;
+    color: var(--op-accent-contrast) !important;
+    border-color: var(--op-accent) !important;
+}
+.pdp-gallery-main,
+.pdp-thumb-btn,
+.album-stage,
+.album-thumb,
+.inv-thumb,
+.inv-thumb-fallback {
+    border-radius: var(--op-radius-editorial) !important;
+    border-color: var(--op-border-hairline);
+    background-color: var(--op-studio) !important;
+}
+.pdp-qty-stepper {
+    background-color: var(--op-surface);
+    border: 1px solid var(--op-border-strong);
+    border-radius: var(--op-radius-md);
+    overflow: hidden;
+}
+.pdp-qty-stepper button {
+    color: var(--op-ink);
+}
+.pdp-qty-stepper button:hover {
+    background-color: var(--op-accent);
+    color: var(--op-accent-contrast);
+}
+.wardrobe-toolbar,
+.wardrobe-caption-bar {
+    background-color: var(--op-surface);
+    border-color: var(--op-border-hairline);
+    color: var(--op-ink);
+}
+
+/* --- 7. BẢO VỆ TƯƠNG PHẢN DARK MODE CHO CÁC TIỆN ÍCH BOOTSTRAP --- */
+[data-bs-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white,
+body.dark-mode .bg-white {
+    background-color: var(--op-surface) !important;
+}
+[data-bs-theme="dark"] .bg-light,
+[data-theme="dark"] .bg-light,
+body.dark-mode .bg-light {
+    background-color: var(--op-surface-subtle) !important;
+}
+[data-bs-theme="dark"] .text-dark,
+[data-theme="dark"] .text-dark,
+body.dark-mode .text-dark {
+    color: var(--op-ink) !important;
+}
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom,
+[data-theme="dark"] .border,
+body.dark-mode .border {
+    border-color: var(--op-border-hairline) !important;
+}
+[data-bs-theme="dark"] .btn-close,
+[data-theme="dark"] .btn-close,
+body.dark-mode .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+[data-bs-theme="dark"] .op-hscroll-bar,
+[data-theme="dark"] .op-hscroll-bar,
+body.dark-mode .op-hscroll-bar {
+    background-color: var(--op-surface-subtle);
+    border-color: var(--op-border-subtle);
+}
+[data-bs-theme="dark"] .op-hscroll-btn,
+[data-theme="dark"] .op-hscroll-btn,
+body.dark-mode .op-hscroll-btn {
+    background-color: var(--op-surface);
+    color: var(--op-ink);
+    border-color: var(--op-border-subtle);
+}
+[data-bs-theme="dark"] .wardrobe-stage-scroll,
+[data-theme="dark"] .wardrobe-stage-scroll,
+body.dark-mode .wardrobe-stage-scroll {
+    background: radial-gradient(ellipse at 50% 12%, #1E2430 0%, #141820 65%, #0C0F14 100%);
+}
+[data-bs-theme="dark"] .wardrobe-front img,
+[data-theme="dark"] .wardrobe-front img,
+body.dark-mode .wardrobe-front img {
+    mix-blend-mode: normal;
+}
+[data-bs-theme="dark"] .login-panel,
+[data-theme="dark"] .login-panel,
+body.dark-mode .login-panel {
+    background-color: var(--op-canvas) !important;
+}
+[data-bs-theme="dark"] .login-card,
+[data-theme="dark"] .login-card,
+body.dark-mode .login-card {
+    background-color: var(--op-surface) !important;
+    border: 1px solid var(--op-border-subtle) !important;
+    box-shadow: var(--op-shadow-lg) !important;
+}
+
+/* --- 8. NÚT ? / ! VÀ BOOTSTRAP 5.3 TOOLTIP / POPOVER --- */
+.op-help-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin-left: 6px;
+    border-radius: var(--op-radius-pill) !important;
+    border: 1px solid var(--op-border-subtle);
+    background-color: var(--op-surface-subtle);
+    color: var(--op-muted);
+    font-size: 0.78rem;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform var(--op-dur-fast) var(--op-ease),
+                background-color var(--op-dur-fast) var(--op-ease),
+                border-color var(--op-dur-fast) var(--op-ease),
+                color var(--op-dur-fast) var(--op-ease);
+}
+
+.op-help-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.op-help-btn:hover,
+.op-help-btn:focus-visible,
+.op-help-btn[aria-describedby] {
+    background-color: var(--op-accent);
+    border-color: var(--op-accent);
+    color: var(--op-accent-contrast);
+    transform: scale(1.06);
+}
+.op-help-btn:active {
+    transform: scale(0.95);
+}
+
+.op-help-btn--warn {
+    background-color: var(--op-badge-warning-bg);
+    border-color: var(--op-badge-warning-border);
+    color: var(--op-badge-warning-text);
+}
+.op-help-btn--warn:hover,
+.op-help-btn--warn:focus-visible,
+.op-help-btn--warn[aria-describedby] {
+    background-color: var(--op-accent-amber);
+    border-color: var(--op-accent-amber);
+    color: #FFFFFF;
+}
+
+.op-help-btn--danger {
+    background-color: var(--op-badge-danger-bg);
+    border-color: var(--op-badge-danger-border);
+    color: var(--op-badge-danger-text);
+}
+.op-help-btn--danger:hover,
+.op-help-btn--danger:focus-visible,
+.op-help-btn--danger[aria-describedby] {
+    background-color: var(--op-accent-red);
+    border-color: var(--op-accent-red);
+    color: #FFFFFF;
+}
+
+.tooltip {
+    --bs-tooltip-bg: var(--op-tooltip-bg);
+    --bs-tooltip-color: var(--op-tooltip-text);
+    --bs-tooltip-opacity: 0.98;
+    --bs-tooltip-border-radius: var(--op-radius-md);
+    --bs-tooltip-padding-y: 0.45rem;
+    --bs-tooltip-padding-x: 0.7rem;
+    --bs-tooltip-font-size: 0.78rem;
+    --bs-tooltip-max-width: 260px;
+}
+.tooltip .tooltip-inner {
+    text-align: left;
+    line-height: 1.45;
+    font-weight: 500;
+    box-shadow: var(--op-shadow-md);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.popover {
+    --bs-popover-bg: var(--op-popover-bg);
+    --bs-popover-border-color: var(--op-popover-border);
+    --bs-popover-border-radius: var(--op-radius-lg);
+    --bs-popover-header-bg: var(--op-popover-header-bg);
+    --bs-popover-header-color: var(--op-ink);
+    --bs-popover-body-color: var(--op-ink-secondary);
+    --bs-popover-font-size: 0.82rem;
+    --bs-popover-max-width: 320px;
+    --bs-popover-header-padding-y: 0.6rem;
+    --bs-popover-header-padding-x: 0.9rem;
+    --bs-popover-body-padding-y: 0.75rem;
+    --bs-popover-body-padding-x: 0.9rem;
+    box-shadow: var(--op-shadow-lg);
+}
+.popover .popover-header {
+    font-family: var(--op-font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    border-bottom: 1px solid var(--op-border-hairline);
+}
+.popover .popover-body {
+    line-height: 1.55;
+}
+
+/* --- 9. HỆ THỐNG CHUYỂN ĐỘNG MƯỢT 60FPS (CHỈ TRANSFORM & OPACITY) --- */
+.modal.fade .modal-dialog {
+    transform: translateY(12px) scale(0.985);
+    opacity: 0;
+    transition: transform var(--op-dur-base) var(--op-ease),
+                opacity var(--op-dur-base) var(--op-ease);
+}
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.offcanvas {
+    transition: transform var(--op-dur-slow) var(--op-ease) !important;
+}
+
+.tab-pane.fade {
+    transform: translateY(6px);
+    transition: opacity var(--op-dur-base) var(--op-ease),
+                transform var(--op-dur-base) var(--op-ease);
+}
+.tab-pane.fade.show {
+    transform: translateY(0);
+}
+
+.op-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity var(--op-dur-reveal) var(--op-ease),
+                transform var(--op-dur-reveal) var(--op-ease);
+}
+.op-reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.sidebar .nav-link {
+    transition: color var(--op-dur-fast) var(--op-ease),
+                background-color var(--op-dur-fast) var(--op-ease),
+                transform var(--op-dur-fast) var(--op-ease);
+}
+@media (max-width: 991.98px) {
+    .sidebar .nav-link:hover {
+        padding-left: 16px;
+        transform: translateX(4px);
+    }
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        background: var(--op-nav-bg) !important;
+        border-bottom: 1px solid var(--op-nav-border) !important;
+    }
+    .sidebar ul.nav {
+        background: var(--op-nav-sub-bg) !important;
+        border-top: 1px solid var(--op-nav-border) !important;
+    }
+    .sidebar #sidebarStoreBox select,
+    .sidebar #btnExportGithubData,
+    .sidebar > .mt-auto,
+    .sidebar > button[onclick*="logoutSystem"],
+    .sidebar > button[onclick*="openQuickLoginModal"],
+    .sidebar > a[href="login.html"].btn {
+        border-radius: var(--op-radius-sm) !important;
+    }
+}
+
+/* --- 10. TÔN TRỌNG PREFERS-REDUCED-MOTION (BẮT BUỘC) --- */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+    .op-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .product-card:hover,
+    .pitch-card:hover,
+    .ad-bf-cat-card:hover,
+    .ad-carousel-card:hover,
+    .ad-ed-card:hover,
+    .ad-spot-item:hover,
+    .btn:hover,
+    .btn:active {
+        transform: none !important;
+    }
+    .product-card:hover .product-img-wrap img,
+    .pdp-gallery-main:hover img,
+    .ad-bf-cat-card:hover .ad-bf-inset-photo,
+    .ad-carousel-card:hover .ad-carousel-img-box img,
+    .ad-ed-card:hover .ad-ed-visual.is-photo img,
+    .ad-lifestyle-hero:hover img.ad-lifestyle-bg,
+    .ad-spot-item:hover .ad-spot-circle img {
+        transform: none !important;
     }
 }

@@ -1,0 +1,25 @@
+﻿STT,Ca kiểm tra,Kết quả,Chi tiết khi đạt,Ngày chạy,Môi trường
+1,Phiếu nháp không tăng tồn,Đạt,SP08 còn 100 đôi,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+2,Từ chối toàn phiếu khi dòng thứ hai thiếu hạn dùng,Đạt,Tồn và nhật ký giữ nguyên,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+3,Xác nhận phiếu nhiều dòng và ngăn ghi lặp,Đạt,"110 đôi tất, 5 đôi giày, 2 dòng nhập",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+4,Tồn theo cỡ và quỹ chung,Đạt,"41 còn 1, 42 còn 4, 39 hết",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+5,FEFO bỏ qua lô hết hạn và bảo toàn giá vốn lẻ,Đạt,"A × 2 + B × 1, vốn 22.000đ, C bị khóa",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+6,Hàng cận hạn được ưu tiên,Đạt,"SP01 còn 3 ngày, đề xuất 30%, cần 450 chai nhưng chỉ có 102",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+7,Mùa cũ độc lập với bán chậm,Đạt,Vừa bán nhưng vẫn có thể là mẫu mùa trước,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+8,Lô nước phải còn hạn đến ngày sử dụng,Đạt,"Ngày +3 còn 102 chai, ngày +4 chỉ còn 12",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+9,Xuất hủy chỉ lấy hàng quá hạn,Đạt,Giữ nguyên toàn bộ hàng còn hạn,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+10,Giảm dưới giá vốn chỉ cảnh báo lúc xem thử,Đạt,"Giá thử 14.000đ, vốn 18.000đ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+11,Xác nhận giảm giá cho sản phẩm bán chậm,Đạt,"Giảm 20%, còn 28.000đ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+12,Giỏ hàng và địa chỉ bắt buộc,Đạt,Chặn địa chỉ quá ngắn,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+13,"Đặt đơn giữ hàng, chưa ghi doanh thu",Đạt,"108 còn bán, 2 đã giữ, thu 0đ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+14,"Khách không xác nhận đơn, hủy hoàn đúng lô",Đạt,"110 đôi, lô và giá vốn như cũ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+15,Ngăn nhảy bước và ngăn hủy khi đang giao,Đạt,"Đang giao, chưa thu",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+16,Hoàn thành đúng một lần,Đạt,"Thu 56.000đ, vốn 36.000đ, giảm 14.000đ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+17,Lãi gộp trên màn hình và CSV,Đạt,"Lãi gộp 20.000đ, biên 35,71%",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+18,Đúng người mua mới được đánh giá,Đạt,Đơn đã hoàn tất khớp khách mua,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+19,Vượt tồn không ghi dở đơn,Đạt,Cỡ 41 chỉ còn 1,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+20,"Thu tại quầy, voucher và giảm sản phẩm",Đạt,"112.000đ trừ 11.200đ, thu 100.800đ",23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+21,Đơn không phụ thuộc giá mới,Đạt,Doanh thu cũ giữ ở 56.000đ,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+22,Đơn nhiều dòng thiếu hàng không làm thay đổi kho,Đạt,Không sinh phiếu xuất dở dang,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+23,Tách doanh thu hàng hóa và tiền sân,Đạt,Lãi hàng hóa 48.800đ dù có thêm 300.000đ tiền sân,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
+24,Bài thử không ghi đè dữ liệu làm việc,Đạt,Dữ liệu localStorage không đổi,23/12/2026,Qt WebEngine · HTTP tĩnh · dữ liệu diễn tập
